@@ -120,10 +120,13 @@ Why the main exclusions matter for this project:
 
 1. **Small classes.** Classes with fewer than 1,000 rows in the file are dropped. On the pinned
    file this removes the two bed-and-breakfast classes (218 and 219, modeling group `BB`).
-2. **Single-card, non-prorated parcels.** Rows are building cards, not sales: a multi-card home
-   has one row per card, and the CCAO splits the sale price across cards. Rows with a missing
-   multi-card flag, multi-card rows and prorated rows are dropped, so each remaining row is one
-   sale of one building.
+2. **Single-card, non-prorated parcels.** Rows are building cards, not sales: a multi-card parcel
+   has one row per card, and each card row repeats the parcel's full sale price (section 4), so a
+   per-card row would pair one building with the price of all of them. Prorated rows are the
+   reverse case: a building that spans several parcels, which the CCAO values as a share per
+   parcel (`meta_tieback_proration_rate`; model-res-avm README, "Handle prorated PINs"), so a sale
+   price does not map cleanly to one parcel. Rows with a missing multi-card flag, multi-card rows
+   and prorated rows are dropped, so each remaining row is one sale of one building on one parcel.
 3. **An assertion, not a filter.** After step 2 every hashed document ID appears once; duplicate
    document numbers occur only on multi-card rows.
 4. **Validation flag.** Training and calibration use validated sales only (algorithmic flag = 0),
@@ -158,7 +161,8 @@ test by hand and checked against the file on 2026-12-09; it does not read them b
 - Rows 405,195; distinct sale documents (sales) 400,935; rows without a document number 0.
 - Sale dates 2017-01-01 to 2025-12-31; 38 townships; 848 neighborhoods (`meta_nbhd_code`).
 - Multi-card rows 7,245, belonging to 2,985 sale documents; rows with a missing multi-card flag 3; rows whose document number repeats 7,245, all of them multi-card: yes.
-- Prorated rows 812.
+- Multi-card documents with more than one sale price across their rows: 0 (every card row repeats the full price); spanning more than one PIN: 0; with one row per card (`meta_pin_num_cards`): 2,985 of 2,985.
+- Prorated rows 812: `meta_tieback_proration_rate` below 1 on 778 and equal to 1 on 34; also multi-card 57; rows not flagged as prorated with a rate below 1: 0.
 - Price: minimum $10,001, 1st percentile $25,100, median $290,000, 99th percentile $1,865,000, maximum $32,500,000.
 - Classes with fewer than 1,000 rows: 218 (7 rows, modeling group BB), 219 (1 row, modeling group BB).
 - `meta_year` equals the sale year on 405,195 of 405,195 rows.
@@ -256,21 +260,67 @@ sale, short-term owner, or home flip) and (c) a price reason plus only "Non-pers
 
 ## 6. The 2025 validation-regime change (human review)
 
-For assessment year 2026 the CCAO added analyst hand-review to sale validation, and analyst
-decisions now override the algorithm (model-res-avm README, assessment-year-2026 changelog). The
-review fields exist only in the 2026 file and only for sales in 2025.
+For assessment year 2026 the CCAO added analyst hand-review to sale validation; the
+model-res-avm README's assessment-year-2026 changelog says analyst decisions now supersede
+conflicting algorithmic outcomes. The review fields exist only in the 2026 file and only for sales
+in 2025. Each reviewed sale carries two things:
+
+- **the analyst's answers** in `sv_review_json`: `is_arms_length`, `is_flip`,
+  `has_characteristic_change` (`no`, `yes_minor` or `yes_major`) and `has_class_change`;
+- **the final review label** in `sv_outlier_reason` (`Review: <label>`), with the final
+  `sv_is_outlier`: the result of the CCAO's rule combining the analyst's answers with the
+  algorithm.
+
+On the pinned file that rule is asymmetric. It reproduces the final label on every reviewed row
+(counts in the block below; `avmcp.data.final_label_rule`, asserted in `tests/test_contract.py`):
+
+1. A major characteristic change or a class change makes the sale an outlier, labelled
+   `Major Characteristic Change`, whatever the algorithm said. So it overrides an
+   algorithm-valid result.
+2. If the algorithm flagged the price, the answers decide: a flip gives `Flip`, a sale that is not
+   arm's-length gives `Non-Arms-Length`, and any other sale is cleared as `Valid Sale`. So an
+   analyst's "valid" overrides an algorithm flag.
+3. If the algorithm kept the sale, it stays `Valid Sale` even when the analyst answered that it
+   was not arm's-length or was a flip. Those two answers count only when the algorithm also
+   flagged the price.
+
+This matches the README's description of sale validation, which says the only sales excluded
+because of analyst review are homes whose square footage or age an analyst finds significantly
+wrong in the CCAO's data.
 
 <!-- BEGIN GENERATED: review_2025 -->
 - Rows with a human review (`sv_review_json`): 6,268, all with sale year 2025 and sale dates 2025-01-01 to 2025-10-23: 16.5% of that year's rows.
-- Every reviewed row's `sv_outlier_reason` starts with `Review:`: yes. Analyst labels: Valid Sale 4,958, Major Characteristic Change 743, Non-Arms-Length 508, Flip 59.
+- Every reviewed row's `sv_outlier_reason` starts with `Review:`: yes. Final review labels (the CCAO's rule combining the analyst's answers with the algorithm): Valid Sale 4,958, Major Characteristic Change 743, Non-Arms-Length 508, Flip 59.
 - `has_characteristic_change` in the review JSON: `no` 4,029, `yes_minor` 1,749, `yes_major` 490.
-- After the filters: 6,249 reviewed sales. Of the 907 the algorithm flagged, 188 (21%) were judged valid; of the 5,342 it kept, 587 were judged outliers (Major Characteristic Change 587). Analyst labels after the filters: Valid Sale 4,943, Major Characteristic Change 740, Non-Arms-Length 507, Flip 59.
+- The rule above reproduces the final review label on 6,268 of 6,268 reviewed rows; `sv_is_outlier` is true exactly when the final label is not `Valid Sale`: yes.
+- After the filters: 6,249 reviewed sales (rule reproduces 6,249). Of the 907 the algorithm flagged, 188 (21%) carry the final label `Valid Sale`; of the 5,342 it kept, 587 carry an outlier label (Major Characteristic Change 587). Final review labels after the filters: Valid Sale 4,943, Major Characteristic Change 740, Non-Arms-Length 507, Flip 59; by algorithmic flag: algorithm kept: Valid Sale 4,755, Major Characteristic Change 587; algorithm flagged: Non-Arms-Length 507, Valid Sale 188, Major Characteristic Change 153, Flip 59.
+
+The analyst's answers by algorithmic flag, filtered reviewed sales (groups overlap; 'final' is the CCAO's final review label):
+
+| Analyst's answer (review JSON) | Algorithm kept: sales | final outlier | final valid | Algorithm flagged: sales | final outlier | final valid |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All reviewed sales | 5,342 | 587 | 4,755 | 907 | 719 | 188 |
+| Not arm's-length (`is_arms_length` false) | 1,132 | 115 | 1,017 | 561 | 561 | 0 |
+| Flip (`is_flip` true) | 431 | 114 | 317 | 109 | 109 | 0 |
+| Not arm's-length, or flip | 1,480 | 209 | 1,271 | 659 | 659 | 0 |
+| Major characteristic change (`has_characteristic_change` = `yes_major`) | 392 | 392 | 0 | 97 | 97 | 0 |
+| Minor characteristic change (`yes_minor`) | 1,549 | 113 | 1,436 | 196 | 105 | 91 |
+| Class change (`has_class_change` true) | 287 | 287 | 0 | 98 | 98 | 0 |
+| None of these concerns (arm's-length, no flip, no major or class change) | 3,484 | 0 | 3,484 | 188 | 0 | 188 |
 <!-- END GENERATED: review_2025 -->
 
 The reviewed sales are not a random sample, so these shares do not generalize to other sales.
-The review shows that the price filter errs in both directions: it flags sales an analyst judged
-valid, and it keeps sales an analyst excluded, almost all for a major characteristic change. The
-primary flag stays algorithmic in every year; 2025 is also reported under the final flag (R12).
+The review shows that the price filter errs in both directions. It flags sales the analyst judged
+to be arm's-length, ordinary sales. And it keeps sales the review rejected: every algorithm-kept
+sale with an outlier label was rejected for a major characteristic or class change, and the
+algorithm also keeps sales the analyst judged not arm's-length or a flip, which the final label
+still calls `Valid Sale` (table above).
+
+So the 2025 human-review cross-check (a secondary readout) groups sales by the analyst's answers,
+not by the final label: `avmcp.data.analyst_review_groups`, fixed before any model in
+PREREGISTRATION.md, Amendment 1. `avmcp.data.final_review_label` returns the final label and is
+used only to report it. The primary flag stays algorithmic in every year; 2025 is also reported
+under the final flag (R12).
 
 ## 7. ACS vintage: look-ahead that differs by test year
 
@@ -397,7 +447,10 @@ Rows by modeling group and class (2026 file, before filters):
 
 - **PIN.** Property index number, the parcel ID. Here only as a salted hash (`pin_id`).
 - **Card.** One building on a parcel. A multi-card parcel has several buildings and one row per
-  card in the training data; the CCAO prorates the sale price across them.
+  card in the training data; every card row repeats the parcel's full sale price.
+- **Proration.** One building that spans several parcels; the CCAO values each parcel as a share
+  of the building (`meta_tieback_proration_rate`), and `ind_pin_is_prorated` marks such rows. The
+  reverse of a multi-card parcel (one parcel, several buildings).
 - **Township.** The CCAO's assessment geography; every township lies in one triad.
 - **Triad.** Cook County is reassessed in three parts, one each year on a three-year cycle: the
   City of Chicago, the north suburbs and the south and west suburbs.

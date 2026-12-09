@@ -96,9 +96,18 @@
    "rows_missing_flag": 3,
    "documents_with_multicard_rows": 2940,
    "rows_with_duplicated_document": 7195,
-   "duplicated_documents_only_on_multicard_rows": true
+   "duplicated_documents_only_on_multicard_rows": true,
+   "documents_with_more_than_one_price": 0,
+   "documents_spanning_more_than_one_pin": 0,
+   "documents_with_one_row_per_card": 2940
   },
-  "prorated_rows": 832,
+  "proration": {
+   "rows": 832,
+   "rate_below_1": 795,
+   "rate_equal_1": 37,
+   "rows_also_multicard": 59,
+   "unprorated_rows_with_rate_below_1": 0
+  },
   "meta_year_equals_sale_year": 413289,
   "acs5_data_year_minus_sale_year": {
    "-1": 34480,

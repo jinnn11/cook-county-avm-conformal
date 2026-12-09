@@ -183,12 +183,110 @@ def parse_review(json_col: pd.Series | None, n: int) -> pd.DataFrame:
     return out
 
 
-def review_label(sv_outlier_reason: pd.Series) -> pd.Series:
-    """The analyst's decision from 'Review: <label>[, Algorithm: ...]'; NA without a review."""
+def final_review_label(sv_outlier_reason: pd.Series) -> pd.Series:
+    """The final review label from 'Review: <label>[, Algorithm: ...]'; NA without a review.
+
+    This is the CCAO's label after its rule combines the analyst's answers with the algorithm
+    (`final_label_rule`), not the analyst's own answers: a sale the analyst judged not
+    arm's-length or a flip still reads 'Valid Sale' when the algorithm kept it. Use it only to
+    report the final label; group sales by the answers with `analyst_review_groups`.
+    """
     s = sv_outlier_reason.astype("string")
     is_review = s.str.startswith("Review: ").fillna(False)
     lab = s.str.removeprefix("Review: ").str.split(", Algorithm:", n=1).str[0]
     return lab.where(is_review, pd.NA)
+
+
+REVIEW_ANSWER_GROUPS = (
+    "not_arms_length",
+    "flip",
+    "not_arms_length_or_flip",
+    "major_characteristic_change",
+    "minor_characteristic_change",
+    "class_change",
+    "analyst_valid",
+)
+
+
+def analyst_review_groups(df: pd.DataFrame) -> pd.DataFrame:
+    """Groups for the 2025 human-review cross-check, from the analyst's answers (sv_review_json).
+
+    These answers, not the final label, define the cross-check groups (PREREGISTRATION.md,
+    Amendment 1). The groups overlap, and every column is False on rows without a review.
+    `analyst_valid` means arm's-length, not a flip, no major characteristic change and no class
+    change (a minor characteristic change is allowed, as in the CCAO's own label).
+    """
+    has = df["sv_has_review"].to_numpy(dtype=bool)
+
+    def answer(col: str, value: object) -> np.ndarray:
+        return (df[col] == value).fillna(False).to_numpy(dtype=bool) & has
+
+    not_arms = answer("sv_review_is_arms_length", False)
+    flip = answer("sv_review_is_flip", True)
+    major = answer("sv_review_characteristic_change", "yes_major")
+    cls = answer("sv_review_has_class_change", True)
+    return pd.DataFrame(
+        {
+            "not_arms_length": not_arms,
+            "flip": flip,
+            "not_arms_length_or_flip": not_arms | flip,
+            "major_characteristic_change": major,
+            "minor_characteristic_change": answer("sv_review_characteristic_change", "yes_minor"),
+            "class_change": cls,
+            "analyst_valid": has & ~not_arms & ~flip & ~major & ~cls,
+        },
+        index=df.index,
+    )
+
+
+def final_label_rule(df: pd.DataFrame) -> pd.Series:
+    """The final review label rebuilt from the analyst's answers and the algorithmic flag.
+
+    The rule, which reproduces the published label on every reviewed row of the pinned 2026 file
+    (results/data_2026.json; tests/test_contract.py), is asymmetric:
+      1. a major characteristic change or a class change gives 'Major Characteristic Change',
+         whatever the algorithm said;
+      2. otherwise, if the algorithm flagged the price: a flip gives 'Flip', a sale that is not
+         arm's-length 'Non-Arms-Length', and any other sale 'Valid Sale' (the analyst clears it);
+      3. otherwise the sale stays 'Valid Sale', even if the analyst answered not arm's-length or
+         flip: those answers count only when the algorithm also flagged the price.
+    NA on rows without a review.
+    """
+    g = analyst_review_groups(df)
+    algo = df["sv_algo_outlier"].to_numpy(dtype=bool)
+    lab = np.select(
+        [
+            (g["major_characteristic_change"] | g["class_change"]).to_numpy(),
+            algo & g["flip"].to_numpy(),
+            algo & g["not_arms_length"].to_numpy(),
+        ],
+        ["Major Characteristic Change", "Flip", "Non-Arms-Length"],
+        default="Valid Sale",
+    )
+    out = pd.Series(lab, index=df.index, dtype="string")
+    return out.where(df["sv_has_review"].to_numpy(dtype=bool), pd.NA)
+
+
+def review_answers_by_flag(df: pd.DataFrame) -> dict[str, Any]:
+    """Counts of the analyst's answers by algorithmic flag, with the final outcome of each group."""
+    has = df["sv_has_review"].to_numpy(dtype=bool)
+    algo = df["sv_algo_outlier"].to_numpy(dtype=bool)
+    final = df["sv_is_outlier"].astype("boolean").fillna(False).to_numpy(dtype=bool)
+    groups = analyst_review_groups(df)
+    lab = final_review_label(df["sv_outlier_reason"])
+    out: dict[str, Any] = {}
+    for side, m in (("algorithm_valid", has & ~algo), ("algorithm_flagged", has & algo)):
+        cells = {"reviewed": m} | {g: m & groups[g].to_numpy() for g in REVIEW_ANSWER_GROUPS}
+        out[side] = {
+            g: {
+                "sales": int(c.sum()),
+                "final_outlier": int((c & final).sum()),
+                "final_valid": int((c & ~final).sum()),
+            }
+            for g, c in cells.items()
+        }
+        out[side]["final_label_counts"] = {str(k): int(v) for k, v in lab[m].value_counts().items()}
+    return out
 
 
 # --------------------------------------------------------------------------- filters
@@ -259,6 +357,9 @@ def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
     doc = df["doc_id"]
     dup = doc.duplicated(keep=False) & doc.notna()
     mc_true = mc.fillna(False).to_numpy(dtype=bool)
+    by_doc = df.loc[mc_true].groupby("doc_id")
+    pr = df["ind_pin_is_prorated"].astype("boolean").fillna(False).to_numpy(dtype=bool)
+    rate = df["meta_tieback_proration_rate"].to_numpy(dtype=float)
     sale_year = df["sale_year"].to_numpy()
     acs_year = pd.to_numeric(df["loc_census_acs5_data_year"], errors="coerce")
     offset = acs_year - sale_year
@@ -309,8 +410,23 @@ def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
             "duplicated_documents_only_on_multicard_rows": bool(
                 (mc_true | ~dup.to_numpy(dtype=bool)).all()
             ),
+            # each card row repeats the document's full sale price (it is not split across cards)
+            "documents_with_more_than_one_price": int(
+                (by_doc["meta_sale_price"].nunique() > 1).sum()
+            ),
+            "documents_spanning_more_than_one_pin": int((by_doc["pin_id"].nunique() > 1).sum()),
+            "documents_with_one_row_per_card": int(
+                (by_doc.size() == by_doc["meta_pin_num_cards"].first()).sum()
+            ),
         },
-        "prorated_rows": int(df["ind_pin_is_prorated"].astype("boolean").fillna(False).sum()),
+        # prorated rows: parcels sold together with other parcels (meta_tieback_proration_rate)
+        "proration": {
+            "rows": int(pr.sum()),
+            "rate_below_1": int((pr & (rate < 1)).sum()),
+            "rate_equal_1": int((pr & (rate == 1)).sum()),
+            "rows_also_multicard": int((pr & mc_true).sum()),
+            "unprorated_rows_with_rate_below_1": int((~pr & (rate < 1)).sum()),
+        },
         "meta_year_equals_sale_year": int((pd.to_numeric(df["meta_year"]) == sale_year).sum()),
         "acs5_data_year_minus_sale_year": {
             str(int(k)): int(v)
@@ -351,10 +467,19 @@ def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
             "all_reasons_start_with_review": bool(
                 rv["sv_outlier_reason"].astype("string").str.startswith("Review:").all()
             ),
-            "label_counts": {
+            "final_label_counts": {
                 str(k): int(v)
-                for k, v in review_label(rv["sv_outlier_reason"]).value_counts().items()
+                for k, v in final_review_label(rv["sv_outlier_reason"]).value_counts().items()
             },
+            "final_label_rule_matches": int(
+                (final_label_rule(rv) == final_review_label(rv["sv_outlier_reason"])).sum()
+            ),
+            "final_outlier_iff_label_not_valid": bool(
+                (
+                    rv["sv_is_outlier"].astype(bool).to_numpy()
+                    == (final_review_label(rv["sv_outlier_reason"]) != "Valid Sale").to_numpy()
+                ).all()
+            ),
             "characteristic_change_counts": {
                 str(k): int(v)
                 for k, v in rv["sv_review_characteristic_change"].value_counts().items()
@@ -392,17 +517,23 @@ def sample_summary(df: pd.DataFrame, test_years: list[int]) -> dict[str, Any]:
     }
     has_review = df["sv_has_review"].to_numpy(dtype=bool)
     if has_review.any():
-        lab = review_label(df["sv_outlier_reason"])
+        lab = final_review_label(df["sv_outlier_reason"])
         out["review"] = {
             "rows_with_review": int(has_review.sum()),
             "algorithm_flagged": int((has_review & algo).sum()),
-            "algorithm_flagged_judged_valid": int((has_review & algo & ~final).sum()),
+            "algorithm_flagged_final_valid": int((has_review & algo & ~final).sum()),
             "algorithm_valid": int((has_review & ~algo).sum()),
-            "algorithm_valid_judged_outlier": int((has_review & ~algo & final).sum()),
-            "algorithm_valid_judged_outlier_labels": {
+            "algorithm_valid_final_outlier": int((has_review & ~algo & final).sum()),
+            "algorithm_valid_final_outlier_labels": {
                 str(k): int(v) for k, v in lab[has_review & ~algo & final].value_counts().items()
             },
-            "label_counts": {str(k): int(v) for k, v in lab[has_review].value_counts().items()},
+            "final_label_counts": {
+                str(k): int(v) for k, v in lab[has_review].value_counts().items()
+            },
+            "final_label_rule_matches": int(
+                (final_label_rule(df)[has_review] == lab[has_review]).sum()
+            ),
+            "answers_by_algorithmic_flag": review_answers_by_flag(df),
         }
     return out
 

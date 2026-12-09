@@ -107,8 +107,8 @@ def test_review_regime_2025(raw2026: pd.DataFrame, sample2026: pd.DataFrame) -> 
     assert rv["meta_sale_date"].max() <= pd.Timestamp("2025-10-31")
     assert round(100 * len(rv) / (raw2026["sale_year"] == 2025).sum(), 1) == 16.5
     assert rv["sv_outlier_reason"].astype(str).str.startswith("Review:").all()
-    # after the filters (spec 3.3): 188 of 907 algorithm-flagged sales judged valid,
-    # 587 algorithm-valid sales judged outliers
+    # after the filters (spec 3.3): 188 of 907 algorithm-flagged sales carry the final label
+    # 'Valid Sale', and 587 algorithm-valid sales carry an outlier label
     s = sample2026[sample2026["sv_has_review"]]
     algo = s["sv_algo_outlier"].astype(bool)
     final = s["sv_is_outlier"].astype(bool)
@@ -117,22 +117,79 @@ def test_review_regime_2025(raw2026: pd.DataFrame, sample2026: pd.DataFrame) -> 
     assert (~algo & final).sum() == 587
 
 
-def test_filter_cascade(raw2026: pd.DataFrame) -> None:
-    n = len(raw2026)
-    steps = [
-        "flt_class",
-        "flt_multicard_known",
-        "flt_single_card",
-        "flt_prorated_known",
-        "flt_not_prorated",
+def test_review_answers_and_final_label_rule(
+    raw2026: pd.DataFrame, sample2026: pd.DataFrame
+) -> None:
+    """The final review label is the CCAO's asymmetric rule, not the analyst's answers (DATA.md 6)."""
+    for df in (raw2026, sample2026):
+        rv = df[df["sv_has_review"]]
+        label = D.final_review_label(rv["sv_outlier_reason"])
+        assert (D.final_label_rule(rv) == label).all()
+        assert (rv["sv_is_outlier"].astype(bool) == (label != "Valid Sale")).all()
+    rv = raw2026[raw2026["sv_has_review"]]
+    label = D.final_review_label(rv["sv_outlier_reason"])
+    algo = rv["sv_algo_outlier"].astype(bool)
+    # 'Non-Arms-Length' and 'Flip' labels occur only where the algorithm flagged the price
+    assert ((label == "Non-Arms-Length") & algo).sum() == (label == "Non-Arms-Length").sum() == 508
+    assert ((label == "Flip") & algo).sum() == (label == "Flip").sum() == 59
+
+    s = sample2026[sample2026["sv_has_review"]]
+    g = D.analyst_review_groups(s)
+    algo = s["sv_algo_outlier"].astype(bool).to_numpy()
+    final = s["sv_is_outlier"].astype(bool).to_numpy()
+    label = D.final_review_label(s["sv_outlier_reason"]).to_numpy()
+    nal, flip = g["not_arms_length"].to_numpy(), g["flip"].to_numpy()
+    # algorithm-kept: answered not arm's-length or flip, yet final 'Valid Sale' (pinned counts)
+    assert (~algo).sum() == 5_342
+    assert ((~algo & nal).sum(), (~algo & nal & ~final).sum()) == (1_132, 1_017)
+    assert ((~algo & flip).sum(), (~algo & flip & ~final).sum()) == (431, 317)
+    assert ((~algo & (nal | flip)).sum(), (~algo & (nal | flip) & ~final).sum()) == (1_480, 1_271)
+    # algorithm-flagged and answered not arm's-length: all final outliers
+    assert (algo & nal).sum() == (algo & nal & final).sum() == 561
+    # every algorithm-kept sale with an outlier label is a 'Major Characteristic Change'
+    assert (~algo & final).sum() == 587
+    assert set(label[~algo & final]) == {"Major Characteristic Change"}
+
+
+def test_multicard_documents_repeat_one_price(raw2026: pd.DataFrame) -> None:
+    """Each card row repeats the document's full price; proration is a separate mechanism."""
+    mc = raw2026["ind_pin_is_multicard"].astype("boolean").fillna(False).to_numpy(dtype=bool)
+    by_doc = raw2026[mc].groupby("doc_id")
+    assert by_doc.ngroups == 2_985
+    assert (by_doc["meta_sale_price"].nunique() == 1).all()
+    assert (by_doc["pin_id"].nunique() == 1).all()
+    pr = raw2026["ind_pin_is_prorated"].astype("boolean").fillna(False).to_numpy(dtype=bool)
+    rate = raw2026["meta_tieback_proration_rate"].to_numpy(dtype=float)
+    assert (pr.sum(), (pr & (rate < 1)).sum(), (pr & (rate == 1)).sum()) == (812, 778, 34)
+    assert not (~pr & (rate < 1)).any()
+
+
+def test_filter_cascade_recomputed_from_raw_flags(raw2026: pd.DataFrame) -> None:
+    """Rebuild the cascade from meta_class and the two raw flags, not from the stored flt_* columns."""
+    cls = raw2026["meta_class"].astype(str)
+    counts = cls.value_counts()
+    small = set(counts[counts < 1_000].index)
+    assert small == {"218", "219"}
+    mc = raw2026["ind_pin_is_multicard"].astype("boolean")
+    pr = raw2026["ind_pin_is_prorated"].astype("boolean")
+    conditions = [
+        ~cls.isin(small).to_numpy(),
+        mc.notna().to_numpy(),
+        (~mc).fillna(False).to_numpy(dtype=bool),
+        pr.notna().to_numpy(),
+        (~pr).fillna(False).to_numpy(dtype=bool),
     ]
-    remaining = [n]
-    keep = np.ones(n, dtype=bool)
-    for col in steps:
-        keep &= raw2026[col].to_numpy(dtype=bool)
+    keep = np.ones(len(raw2026), dtype=bool)
+    remaining = [len(raw2026)]
+    for cond in conditions:
+        keep &= cond
         remaining.append(int(keep.sum()))
     assert remaining == [405_195, 405_187, 405_184, 397_939, 397_939, 397_184]
     assert (keep == raw2026["in_sample"].to_numpy(dtype=bool)).all()
+    stored = ["flt_class", "flt_multicard_known", "flt_single_card", "flt_prorated_known"]
+    stored += ["flt_not_prorated"]
+    for col, cond in zip(stored, conditions, strict=True):
+        assert (raw2026[col].to_numpy(dtype=bool) == cond).all(), col
 
 
 def test_filtered_by_year(sample2026: pd.DataFrame) -> None:

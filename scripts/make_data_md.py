@@ -135,6 +135,7 @@ def block_raw_facts(d: dict) -> str:
         f"{c} ({r['classes'][c]} row{'s' if r['classes'][c] != 1 else ''}, modeling group {'/'.join(g)})"
         for c, g in r["modeling_group_of_small_classes"].items()
     )
+    pr = r["proration"]
     lines = [
         f"- Rows {n(r['rows'])}; distinct sale documents (sales) {n(r['sales'])}; "
         f"rows without a document number {n(r['rows_missing_document_number'])}.",
@@ -144,7 +145,15 @@ def block_raw_facts(d: dict) -> str:
         f"sale documents; rows with a missing multi-card flag {n(mc['rows_missing_flag'])}; "
         f"rows whose document number repeats {n(mc['rows_with_duplicated_document'])}, all of them "
         f"multi-card: {'yes' if mc['duplicated_documents_only_on_multicard_rows'] else 'NO'}.",
-        f"- Prorated rows {n(r['prorated_rows'])}.",
+        f"- Multi-card documents with more than one sale price across their rows: "
+        f"{n(mc['documents_with_more_than_one_price'])} (every card row repeats the full price); "
+        f"spanning more than one PIN: {n(mc['documents_spanning_more_than_one_pin'])}; with one row "
+        f"per card (`meta_pin_num_cards`): {n(mc['documents_with_one_row_per_card'])} of "
+        f"{n(mc['documents_with_multicard_rows'])}.",
+        f"- Prorated rows {n(pr['rows'])}: `meta_tieback_proration_rate` below 1 on "
+        f"{n(pr['rate_below_1'])} and equal to 1 on {n(pr['rate_equal_1'])}; also multi-card "
+        f"{n(pr['rows_also_multicard'])}; rows not flagged as prorated with a rate below 1: "
+        f"{n(pr['unprorated_rows_with_rate_below_1'])}.",
         f"- Price: minimum {money(p['min'])}, 1st percentile {money(p['p01'])}, median "
         f"{money(p['p50'])}, 99th percentile {money(p['p99'])}, maximum {money(p['max'])}.",
         f"- Classes with fewer than 1,000 rows: {small}.",
@@ -218,26 +227,68 @@ def block_validation(d: dict) -> str:
     return "\n".join(lines)
 
 
+REVIEW_ROWS = {
+    "reviewed": "All reviewed sales",
+    "not_arms_length": "Not arm's-length (`is_arms_length` false)",
+    "flip": "Flip (`is_flip` true)",
+    "not_arms_length_or_flip": "Not arm's-length, or flip",
+    "major_characteristic_change": "Major characteristic change (`has_characteristic_change` = `yes_major`)",
+    "minor_characteristic_change": "Minor characteristic change (`yes_minor`)",
+    "class_change": "Class change (`has_class_change` true)",
+    "analyst_valid": "None of these concerns (arm's-length, no flip, no major or class change)",
+}
+
+
 def block_review(d: dict) -> str:
     rv = d["raw"]["validation"]["review"]
     s = d["sample"]["review"]
-    labels_raw = ", ".join(f"{k} {n(c)}" for k, c in rv["label_counts"].items())
-    labels_f = ", ".join(f"{k} {n(c)}" for k, c in s["label_counts"].items())
+    n_rev = d["raw"]["validation"]["rows_with_review"]
+    labels_raw = ", ".join(f"{k} {n(c)}" for k, c in rv["final_label_counts"].items())
+    labels_f = ", ".join(f"{k} {n(c)}" for k, c in s["final_label_counts"].items())
     cc = ", ".join(f"`{k}` {n(c)}" for k, c in rv["characteristic_change_counts"].items())
-    judged = ", ".join(f"{k} {n(c)}" for k, c in s["algorithm_valid_judged_outlier_labels"].items())
-    share_valid = s["algorithm_flagged_judged_valid"] / s["algorithm_flagged"]
+    kept_out = ", ".join(
+        f"{k} {n(c)}" for k, c in s["algorithm_valid_final_outlier_labels"].items()
+    )
+    share_valid = s["algorithm_flagged_final_valid"] / s["algorithm_flagged"]
+    ab = s["answers_by_algorithmic_flag"]
+    rows = [
+        [label]
+        + [
+            n(ab[side][g][k])
+            for side in ("algorithm_valid", "algorithm_flagged")
+            for k in ("sales", "final_outlier", "final_valid")
+        ]
+        for g, label in REVIEW_ROWS.items()
+    ]
+    head = ["Analyst's answer (review JSON)", "Algorithm kept: sales", "final outlier"]
+    head += ["final valid", "Algorithm flagged: sales", "final outlier", "final valid"]
+    by_flag = "; ".join(
+        f"algorithm {'kept' if side == 'algorithm_valid' else 'flagged'}: "
+        + ", ".join(f"{k} {n(c)}" for k, c in ab[side]["final_label_counts"].items())
+        for side in ("algorithm_valid", "algorithm_flagged")
+    )
     lines = [
-        f"- Rows with a human review (`sv_review_json`): {n(d['raw']['validation']['rows_with_review'])}, "
+        f"- Rows with a human review (`sv_review_json`): {n(n_rev)}, "
         f"all with sale year {', '.join(map(str, rv['sale_years']))} and sale dates "
         f"{rv['sale_date_min']} to {rv['sale_date_max']}: {pct(rv['share_of_year_rows'])} of that year's rows.",
         f"- Every reviewed row's `sv_outlier_reason` starts with `Review:`: "
-        f"{'yes' if rv['all_reasons_start_with_review'] else 'NO'}. Analyst labels: {labels_raw}.",
+        f"{'yes' if rv['all_reasons_start_with_review'] else 'NO'}. Final review labels (the CCAO's "
+        f"rule combining the analyst's answers with the algorithm): {labels_raw}.",
         f"- `has_characteristic_change` in the review JSON: {cc}.",
-        f"- After the filters: {n(s['rows_with_review'])} reviewed sales. Of the "
-        f"{n(s['algorithm_flagged'])} the algorithm flagged, {n(s['algorithm_flagged_judged_valid'])} "
-        f"({pct(share_valid, 0)}) were judged valid; of the {n(s['algorithm_valid'])} it kept, "
-        f"{n(s['algorithm_valid_judged_outlier'])} were judged outliers ({judged}). "
-        f"Analyst labels after the filters: {labels_f}.",
+        f"- The rule above reproduces the final review label on {n(rv['final_label_rule_matches'])} "
+        f"of {n(n_rev)} reviewed rows; `sv_is_outlier` is true exactly when the final label is not "
+        f"`Valid Sale`: {'yes' if rv['final_outlier_iff_label_not_valid'] else 'NO'}.",
+        f"- After the filters: {n(s['rows_with_review'])} reviewed sales (rule reproduces "
+        f"{n(s['final_label_rule_matches'])}). Of the {n(s['algorithm_flagged'])} the algorithm "
+        f"flagged, {n(s['algorithm_flagged_final_valid'])} ({pct(share_valid, 0)}) carry the final "
+        f"label `Valid Sale`; of the {n(s['algorithm_valid'])} it kept, "
+        f"{n(s['algorithm_valid_final_outlier'])} carry an outlier label ({kept_out}). Final review "
+        f"labels after the filters: {labels_f}; by algorithmic flag: {by_flag}.",
+        "",
+        "The analyst's answers by algorithmic flag, filtered reviewed sales (groups overlap; "
+        "'final' is the CCAO's final review label):",
+        "",
+        table(head, rows),
     ]
     return "\n".join(lines)
 

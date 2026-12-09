@@ -96,9 +96,18 @@
    "rows_missing_flag": 3,
    "documents_with_multicard_rows": 2985,
    "rows_with_duplicated_document": 7245,
-   "duplicated_documents_only_on_multicard_rows": true
+   "duplicated_documents_only_on_multicard_rows": true,
+   "documents_with_more_than_one_price": 0,
+   "documents_spanning_more_than_one_pin": 0,
+   "documents_with_one_row_per_card": 2985
   },
-  "prorated_rows": 812,
+  "proration": {
+   "rows": 812,
+   "rate_below_1": 778,
+   "rate_equal_1": 34,
+   "rows_also_multicard": 57,
+   "unprorated_rows_with_rate_below_1": 0
+  },
   "meta_year_equals_sale_year": 405195,
   "acs5_data_year_minus_sale_year": {
    "-2": 37920,
@@ -167,12 +176,14 @@
     "sale_date_max": "2025-10-23",
     "share_of_year_rows": 0.16529535864978903,
     "all_reasons_start_with_review": true,
-    "label_counts": {
+    "final_label_counts": {
      "Valid Sale": 4958,
      "Major Characteristic Change": 743,
      "Non-Arms-Length": 508,
      "Flip": 59
     },
+    "final_label_rule_matches": 6268,
+    "final_outlier_iff_label_not_valid": true,
     "characteristic_change_counts": {
      "no": 4029,
      "yes_minor": 1749,
@@ -294,17 +305,114 @@
   "review": {
    "rows_with_review": 6249,
    "algorithm_flagged": 907,
-   "algorithm_flagged_judged_valid": 188,
+   "algorithm_flagged_final_valid": 188,
    "algorithm_valid": 5342,
-   "algorithm_valid_judged_outlier": 587,
-   "algorithm_valid_judged_outlier_labels": {
+   "algorithm_valid_final_outlier": 587,
+   "algorithm_valid_final_outlier_labels": {
     "Major Characteristic Change": 587
    },
-   "label_counts": {
+   "final_label_counts": {
     "Valid Sale": 4943,
     "Major Characteristic Change": 740,
     "Non-Arms-Length": 507,
     "Flip": 59
+   },
+   "final_label_rule_matches": 6249,
+   "answers_by_algorithmic_flag": {
+    "algorithm_valid": {
+     "reviewed": {
+      "sales": 5342,
+      "final_outlier": 587,
+      "final_valid": 4755
+     },
+     "not_arms_length": {
+      "sales": 1132,
+      "final_outlier": 115,
+      "final_valid": 1017
+     },
+     "flip": {
+      "sales": 431,
+      "final_outlier": 114,
+      "final_valid": 317
+     },
+     "not_arms_length_or_flip": {
+      "sales": 1480,
+      "final_outlier": 209,
+      "final_valid": 1271
+     },
+     "major_characteristic_change": {
+      "sales": 392,
+      "final_outlier": 392,
+      "final_valid": 0
+     },
+     "minor_characteristic_change": {
+      "sales": 1549,
+      "final_outlier": 113,
+      "final_valid": 1436
+     },
+     "class_change": {
+      "sales": 287,
+      "final_outlier": 287,
+      "final_valid": 0
+     },
+     "analyst_valid": {
+      "sales": 3484,
+      "final_outlier": 0,
+      "final_valid": 3484
+     },
+     "final_label_counts": {
+      "Valid Sale": 4755,
+      "Major Characteristic Change": 587
+     }
+    },
+    "algorithm_flagged": {
+     "reviewed": {
+      "sales": 907,
+      "final_outlier": 719,
+      "final_valid": 188
+     },
+     "not_arms_length": {
+      "sales": 561,
+      "final_outlier": 561,
+      "final_valid": 0
+     },
+     "flip": {
+      "sales": 109,
+      "final_outlier": 109,
+      "final_valid": 0
+     },
+     "not_arms_length_or_flip": {
+      "sales": 659,
+      "final_outlier": 659,
+      "final_valid": 0
+     },
+     "major_characteristic_change": {
+      "sales": 97,
+      "final_outlier": 97,
+      "final_valid": 0
+     },
+     "minor_characteristic_change": {
+      "sales": 196,
+      "final_outlier": 105,
+      "final_valid": 91
+     },
+     "class_change": {
+      "sales": 98,
+      "final_outlier": 98,
+      "final_valid": 0
+     },
+     "analyst_valid": {
+      "sales": 188,
+      "final_outlier": 0,
+      "final_valid": 188
+     },
+     "final_label_counts": {
+      "Non-Arms-Length": 507,
+      "Valid Sale": 188,
+      "Major Characteristic Change": 153,
+      "Flip": 59
+     }
+    }
    }
   }
  },

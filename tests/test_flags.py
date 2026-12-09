@@ -77,7 +77,7 @@ def test_review_parsing() -> None:
     assert out["sv_has_review"].tolist() == [False, True]
     assert out["sv_review_is_flip"].isna().iloc[0] and bool(out["sv_review_is_flip"].iloc[1])
     assert out["sv_review_characteristic_change"].iloc[1] == "no"
-    lab = D.review_label(
+    lab = D.final_review_label(
         pd.Series(
             ["Review: Non-Arms-Length, Algorithm: Low price", "Algorithm: Valid Sale", None],
             dtype="string",
@@ -85,6 +85,55 @@ def test_review_parsing() -> None:
     )
     assert lab.iloc[0] == "Non-Arms-Length"
     assert lab.iloc[1:].isna().all()
+
+
+def _reviewed(rows: list[tuple]) -> pd.DataFrame:
+    """(algorithm flag, is_arms_length, is_flip, characteristic change, class change) per row;
+    None as is_arms_length means no review."""
+    has = [r[1] is not None for r in rows]
+    return pd.DataFrame(
+        {
+            "sv_has_review": has,
+            "sv_algo_outlier": [r[0] for r in rows],
+            "sv_review_is_arms_length": pd.array([r[1] for r in rows], dtype="boolean"),
+            "sv_review_is_flip": pd.array([r[2] for r in rows], dtype="boolean"),
+            "sv_review_characteristic_change": pd.array([r[3] for r in rows], dtype="string"),
+            "sv_review_has_class_change": pd.array([r[4] for r in rows], dtype="boolean"),
+        }
+    )
+
+
+def test_final_label_rule_is_asymmetric() -> None:
+    df = _reviewed(
+        [
+            (False, False, False, "no", False),  # kept by the algorithm, not arm's-length
+            (False, True, True, "no", False),  # kept, flip
+            (False, True, False, "yes_major", False),  # kept, major change
+            (False, True, False, "no", True),  # kept, class change
+            (True, False, False, "no", False),  # flagged, not arm's-length
+            (True, False, True, "yes_minor", False),  # flagged, flip wins over non-arm's-length
+            (True, True, False, "yes_minor", False),  # flagged, cleared by the analyst
+            (True, True, False, "yes_major", False),  # flagged, major change
+            (True, None, None, None, None),  # no review
+        ]
+    )
+    got = D.final_label_rule(df)
+    assert got.iloc[:8].tolist() == [
+        "Valid Sale",
+        "Valid Sale",
+        "Major Characteristic Change",
+        "Major Characteristic Change",
+        "Non-Arms-Length",
+        "Flip",
+        "Valid Sale",
+        "Major Characteristic Change",
+    ]
+    assert pd.isna(got.iloc[8])
+    g = D.analyst_review_groups(df)
+    assert g["not_arms_length"].tolist() == [1, 0, 0, 0, 1, 1, 0, 0, 0]
+    assert g["flip"].tolist() == [0, 1, 0, 0, 0, 1, 0, 0, 0]
+    assert g["analyst_valid"].tolist() == [0, 0, 0, 0, 0, 0, 1, 0, 0]
+    assert not g.iloc[8].any()
 
 
 @pytest.mark.slow
