@@ -210,3 +210,111 @@ A re-check of the step-1 work found the issues below; each entry gives the chang
     reason: the kept `ind_land_gte_95_percentile` and `ind_bldg_gte_95_percentile` flags encode a
     home's position against them. The flags share the thresholds' unknown computation window; the
     README's limitations list this mild look-ahead next to the other yearly joined features.
+
+## 2026-12-09 (step 2: point models)
+
+### Splits, features and fitting
+
+40. **Each origin draws its own random split.** Decision 29 left open whether a split's purpose
+    string includes the origin. Arm A's calibration split, its early-stopping subset and
+    sigma-hat's folds use `arm_a_calibration/<t>`, `arm_a_early_stopping/<t>` and
+    `sigma_folds/<t>`, so the five test years are five independent random holdouts rather than one
+    draw carried through all of them. R6 (calibration seeds) still varies the seed on top.
+41. **Feature matrix.** The 34 whitelisted columns typed string or dictionary upstream are LightGBM
+    categoricals; all origins share one dictionary of levels, the sorted distinct values in the
+    filtered file. The dictionary holds codes (neighbourhoods, classes, districts), never a price,
+    and a level first seen after a model's window is simply unseen by that model. A value outside
+    the dictionary (possible only in another file vintage) becomes missing. Booleans become 0/1
+    with missing kept missing; every other input is float64.
+42. **Early stopping.** Arm B's early-stopping months (April-June of t-1) come after the rows its
+    early-stopping fit trains on, so their `time_sale_day` is frozen at 31 March of t-1, the same
+    rule as every forward prediction; no trend correction is added during early stopping, which
+    only counts rounds. Arm A's early-stopping homes lie inside the window and keep their dates.
+    Quantile models stop on the quantile loss, the others on squared error.
+43. **Determinism and caching.** LightGBM runs with `deterministic=true`, `force_col_wise=true`, the
+    config seed and 5 threads, so a rerun on the same machine reproduces every model. Each saved model
+    carries a key over its parameters, inputs and rows (a digest of the row masks, and of the target
+    for sigma-hat); a run loads a saved model only when the key matches, so an interrupted run
+    resumes without mixing settings.
+
+### Tuning (2020 origin)
+
+44. **Grid order and timing.** The 16 configurations with learning rate 0.05 run first, so the
+    pre-registered fallback (fix the rate at 0.05 if the grid runs past two hours) would never
+    discard finished fits. It was not needed: all 32 configurations ran in about seven minutes
+    (`results/runtime.json`). Each configuration was early-stopped, refit, given its own trend
+    correction and scored on validated July-December 2019 sales, as the selection rule asks. The
+    selected settings are in `configs/frozen.yaml` and every configuration's score is in
+    `results/tuning.json`; the grid's scores lie close together, so the choice matters little.
+45. **ACI gamma and TCP rho are chosen in step 3, still on the 2020 origin.** They need the conformal
+    methods (Mondrian quantiles by decile, the ACI update, the time-decay weighted quantile) that
+    step 3 implements and tests. `make tune` already fitted the 2020 origin's arm A and arm B models
+    and cached their predictions (`data/predictions/origin_2020.parquet`), and
+    `configs/frozen.yaml` holds an empty `conformal` block. Step 3 chooses gamma and rho on
+    validated 2020 sales with the registered rule, writes them there and adds that step to
+    `make tune` before computing any 2021-2025 interval. No 2021-2025 interval or coverage exists.
+46. **The 2020 origin fits only what tuning needs** (arm A and arm B). Nothing about 2020 is
+    reported; `results/tuning.json` holds only the grid's July-December 2019 validation scores.
+
+### Companion models
+
+47. **Quantile models (CQR)** get the same forward treatment as every prediction: time frozen at
+    30 June of t-1 plus arm B's point-model trend correction (the market level), not a trend of
+    their own. The uncorrected values are saved too, so R2 can drop the correction for CQR as well.
+    Crossing quantiles are left as fitted; the interval code re-sorts them (decision 22).
+48. **sigma-hat.** The three fold models reuse arm B's number of rounds instead of early stopping
+    of their own (to save compute) and predict their held-out fold at each sale's own date (the
+    rows are inside the window). The sigma-hat model regresses the absolute out-of-fold residuals
+    with squared error, stopping early on the last three fitting months like arm B. Its forward
+    predictions freeze time with no trend correction (it is a scale, not a price level), floored at
+    the 1st percentile of its in-sample predictions on the fitting portion. The fold models are
+    saved as text models too, so the whitelist test sees every model.
+49. **Basic model (R3)** is fitted on both arms, each with its own trend correction, so R3 can
+    compare any method between the basic and the full model.
+
+### Metrics and the ratio study
+
+50. **Ratio-study implementation.** `avmcp.ratio_study` follows the 2026 IAAO standard and
+    reproduces its worked example exactly (Table 10.2: median ratio, COD, PRD, PRB with its 90%
+    interval, VEI with its 90% interval), checked during development. The example's data are not
+    copied into the repo because the standard is a copyrighted document; `tests/test_ratio_study.py`
+    uses hand-computed cases instead. The VEI ranks sales with type-7 positions (the standard
+    allows type 6 or 7; type 7 is numpy's default) and uses the standard's 90% intervals.
+    Pass/fail: COD at most 15 and PRD and PRB inside their ranges, all on the point estimate; the
+    VEI by the standard's outcome table (inside the range, or outside with an interval that
+    overlaps it).
+51. **No outlier trimming for the ratio study.** IAAO ratio studies usually trim ratio outliers. The
+    validated sample is already screened by the CCAO's price-based sale validation, and trimming
+    the model's worst forecasts would flatter a year-ahead forecast, so the statistics use every
+    validated test sale (and, as a check, every test sale).
+52. **What `results/point_metrics.json` holds:** RMSE, MAE and R-squared of log price, MdAPE in
+    dollars, the median and mean log residual, and the ratio study, for arms A and B and the basic
+    model on both arms, each with the trend correction on and off (R2), on validated and on all
+    test sales; by test year, pooled over 2021-2025, and by the reference predicted-price decile
+    (arm B's trend-corrected prediction, cut points from arm B's calibration predictions, the
+    grouping every interval method will use). Fitted rounds, row counts and trend slopes are
+    included; wall-clock times are not (decision 53).
+53. **`results/runtime.json` is volatile.** It holds wall-clock times, which change on every run, so
+    it is the one tracked results file a fresh-clone rerun is not expected to reproduce byte for
+    byte (decision 30).
+54. **Where the trend check lives.** The raw-median slope belongs next to the
+    quality-adjusted one in DATA.md, which until now held no model output. DATA.md gets a section
+    13 with that one generated table and its intro says so; MODEL_CARD.md repeats it with the
+    point metrics. `make point` regenerates both files.
+55. **PRB is not shown by price tier in MODEL_CARD.md.** PRB by tier was planned. Inside a
+    predicted-price decile the predictions are nearly equal, so the value proxy varies mostly with
+    the sale price and the within-decile PRB is pulled strongly negative by sale-price noise;
+    `results/point_metrics.json` keeps it for every decile, but the card shows the median ratio,
+    COD, MdAPE and median residual by tier instead, with generated sentences that contrast the
+    predicted-price grouping with the VEI's value-proxy grouping. The overall PRD, PRB and VEI by
+    year remain the vertical-equity statistics.
+56. **The post-COVID indicator and the trend index (kept as registered, flagged).** The registered
+    time effect moves only `time_sale_day` and keeps the other calendar inputs, including
+    `time_sale_post_covid`, at their actual values. For windows that span March 2020 (the 2021 and
+    2022 origins) a price shift the model assigns to that indicator is then left out of the slope.
+    This was noticed in step 2 after looking at the 2021 forecasts (the full model's slope sat below
+    the basic model's, which has no such indicator). Because it was noticed after test-year output
+    existed, the registered definition stays primary; MODEL_CARD.md and DATA.md show the full and
+    basic models' slopes side by side, and R2 (trend correction off) brackets the effect on
+    coverage. A variant that moves `time_sale_day` and `time_sale_post_covid` together would be a
+    post-hoc sensitivity check, to be labelled as such if a later step runs it.

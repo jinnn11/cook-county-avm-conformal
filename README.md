@@ -3,10 +3,12 @@
 Tier-aware conformal prediction for a Cook County automated valuation model (AVM), tested
 time-forward on each sale year from 2021 to 2025.
 
-**Status: in progress.** The data layer and the pre-registration are done; models, intervals and
-results come next. No result exists yet, and this README will report results only from
-`results/*.json`. [RESULTS.md](RESULTS.md) already lists the pre-registration commit and its one
-amendment, made before any model.
+**Status: in progress.** The data layer, the pre-registration and the point models are done: the
+LightGBM model, its tuning on a separate 2020 origin, its next-year accuracy and its ratio study
+against IAAO guidance are in [MODEL_CARD.md](MODEL_CARD.md). Intervals and the pre-registered
+results come next; no interval or coverage has been computed yet, and this README will report
+results only from `results/*.json`. [RESULTS.md](RESULTS.md) lists the pre-registration commit and
+its one amendment, made before any model.
 
 ## The question
 
@@ -33,6 +35,8 @@ in [DATA.md](DATA.md); prior work is in [docs/prior_work.md](docs/prior_work.md)
 ```bash
 make setup   # uv sync (Python 3.12)
 make data    # version check, column-selective fetch, filters, contract tests, DATA.md tables
+make tune    # 2020 tuning origin only: 32-configuration LightGBM grid -> configs/frozen.yaml
+make point   # 2021-2025 point, quantile, sigma-hat and basic models; point metrics; MODEL_CARD.md
 make test    # fast tests, as in CI
 ```
 
