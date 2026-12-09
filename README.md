@@ -5,7 +5,8 @@ time-forward on each sale year from 2021 to 2025.
 
 **Status: in progress.** The data layer and the pre-registration are done; models, intervals and
 results come next. No result exists yet, and this README will report results only from
-`results/*.json`.
+`results/*.json`. [RESULTS.md](RESULTS.md) already lists the pre-registration commit and its one
+amendment, made before any model.
 
 ## The question
 
@@ -15,7 +16,8 @@ how well split-conformal and tier-aware conformal intervals cover next-year sale
 predicted-price decile, township and income group, how much of any gap comes from the market moving,
 what it costs in interval width to keep every price tier near the target, and how much the
 assessor-standard evaluation sample (validated sales only) flatters coverage. The hypotheses,
-metrics, decision rules and fallbacks are fixed in [PREREGISTRATION.md](PREREGISTRATION.md).
+metrics, decision rules and fallbacks are fixed in [PREREGISTRATION.md](PREREGISTRATION.md),
+with a clarifying amendment appended before any model was fitted.
 
 ## Data
 

@@ -98,3 +98,114 @@ this file.
 27. **PLAN.md is tracked** as the build log (one line per finished step), so the history of the
     build is visible with the code.
 28. **LICENSE holder** uses the name in the repo's git identity.
+
+## 2026-12-09 (corrections to step 1)
+
+A re-check of the step-1 work found the issues below; each entry gives the change and its reason.
+
+### Reproducibility on a fresh clone
+
+29. **Salt-free split keys.** The salted `pin_id` and `doc_id` change with every
+    new `.salt`, so a split drawn from their values or their sort order would differ on a fresh
+    clone, and step 6's fresh-clone `make all` would not reproduce `results/`. The fetch now also
+    stores `pin_bucket` and `doc_bucket`: the first 14 bits of SHA-256 over a fixed public key
+    (`configs/default.yaml`, `splits.key`), the ID type and the raw ID, computed before the raw IDs
+    are dropped. `avmcp.splits.in_split(buckets, share, seed, purpose, bits)` maps
+    SHA-256(seed, purpose, bucket) to a uniform number. A uniform key per PIN was considered;
+    a 14-bit bucket is used instead because a full-precision key from a public key is a
+    reversible, unique identifier (PINs are public and few), while a bucket holds about two dozen
+    homes and is still fine-grained enough for 10% and 20% splits. Rules for every later step:
+    - never derive randomness from `pin_id` or `doc_id` values or their order;
+    - PIN-grouped splits (arm A, its early-stopping subset, the H1 in-window halves, R6) use
+      `pin_bucket`; R5's row-level split uses `doc_bucket`;
+    - each split is named by its purpose string, which must include the origin if a split should
+      differ between origins (step 2 decides and records which).
+30. **The tracked manifest is salt-free.** `results/manifest.json` keeps the pins,
+    counts and, per interim file, a content fingerprint (`avmcp.data.content_fingerprint`): SHA-256
+    over every column except the salted IDs (pandas `hash_pandas_object`, with names and dtypes)
+    plus the IDs' grouping as first-appearance codes, which are the same under any salt. The
+    fetch time, read seconds and the size and SHA-256 of the salted files go to the untracked
+    `data/interim/fetch_<year>.json`. The fingerprint depends on the pandas version, which
+    `uv.lock` pins and the manifest records. A slow test recomputes it from the interim files.
+    Checked on 2026-12-09: a fresh clone with its own new salt ran `make data`, left every
+    tracked file unchanged (manifest, both data JSONs and DATA.md byte-identical) and gave the
+    same buckets and the same PIN-grouped split, while its salted IDs and file hashes differed.
+
+### Data description
+
+31. **The 2025 review is the CCAO's asymmetric rule, not "analyst decisions override the
+    algorithm".** The final review label (`sv_outlier_reason`, `Review: ...`) and
+    the final `sv_is_outlier` follow a rule that `avmcp.data.final_label_rule` reproduces on every
+    reviewed row: a major characteristic or class change makes any sale an outlier; for an
+    algorithm-flagged sale the answers decide (flip, then not arm's-length, else cleared); an
+    algorithm-kept sale stays valid even when the analyst answered not arm's-length or flip. The
+    model-res-avm README's sale-validation section agrees: the only sales it excludes because of
+    analyst review are homes whose square footage or age is badly wrong. `review_label()` is
+    renamed `final_review_label()` so it cannot be mistaken for the analyst's answers;
+    `analyst_review_groups()` gives the answer-based groups. DATA.md section 6 now calls the labels
+    final review labels, states the rule, says "all" where it said "almost all", and has a
+    generated cross-tab of the answers by algorithmic flag. The slow contract test pins the counts.
+    A precision note on the review: the algorithm kept 1,132 reviewed sales the analyst answered
+    not arm's-length; 1,017 of them keep the final label `Valid Sale` and
+    the other 115 are outliers for a characteristic or class change. The test pins both.
+32. **Clarification, dated 2026-12-09 and made before any model:** the 2025 human-review
+    cross-check groups sales by the analyst's answers (`is_arms_length`, `is_flip`,
+    `has_characteristic_change`, `has_class_change`), not by the final label. It is item 5 of
+    PREREGISTRATION.md, Amendment 1, and RESULTS.md lists it.
+33. **Multi-card prices.** Every multi-card document repeats one sale price on all
+    its card rows (none has two prices, none spans two PINs), so DATA.md no longer says the price
+    is split or prorated across cards. Proration is described separately: a building spanning
+    several parcels, valued as a share per parcel (`meta_tieback_proration_rate`; model-res-avm
+    README). The pooled facts are in `results/data_<year>.json` and asserted in the contract test.
+34. **Footer statistics.** The column data of names, addresses, `meta_pin10` and
+    `meta_tieback_key_pin` is never requested, but the Parquet footer every reader fetches carries
+    min/max statistics for those columns (re-checked by reading the footer and printing booleans
+    only). DATA.md and the README now say that the footer passes through memory and its statistics
+    are never accessed or written, instead of "never downloaded, decoded or written". Item 2 above
+    ("never read") refers to column data in the same sense.
+
+### Tests
+
+35. **Privacy tests.** The PIN pattern also catches PINs written as floats (`.0`
+    and e-notation), and JSON numbers are checked by value. The scan covers every git-tracked text
+    file except `uv.lock`, plus every file under `results/`, `figures/` and `docs/`, tracked or
+    not. `pin_id`, `doc_id`, `pin_bucket` and `doc_bucket` are forbidden JSON keys. CSV and TSV are
+    banned outside `data/` outright (all results are JSON), so a row cap for CSV files is not
+    needed; JSON lists in `results/` and `docs/` are capped at 1,000 entries. The largest planned
+    aggregate list is the 848 neighbourhoods, and bootstrap replicate draws are not stored, only
+    their CIs. A later step that needs a longer aggregate list must raise the cap and say why here.
+    A legitimate 10- or 14-digit whole number in an output (for example a sum of sale prices) must
+    be stored in other units, such as millions. Test fixtures build synthetic PINs at run time so
+    the repo holds no PIN-shaped literal. DATA.md section 2 lists what the tests check and what they
+    cannot.
+36. **Tests that checked less than their names:**
+    - `tests/test_fetch.py` runs `scripts/01_fetch.py`'s `main()` with the network stubbed: a pin
+      mismatch stops before any read, and a change between the HEADs before and after the read
+      aborts with nothing written. urllib raises `HTTPError` on a 403 before the status branch is
+      reached, so `fetch.head` now turns it into a `VersionMismatch`; both paths are tested.
+    - **Checks for the point-model step:** call `avmcp.features.check_model_features` on every model's feature
+      names at fit time, and save every model as LightGBM text under `data/models/` (nothing else
+      there: every `.txt` file there must be a LightGBM model, and pickled or binary model files
+      fail the test). `test_saved_models_use_only_whitelisted_columns` fails instead of skipping
+      once `results/point_metrics.json` exists without such models. Paths containing `r11` may add
+      `acs5_*` inputs and paths containing `r9` a derived, non-upstream input.
+    - The contract test rebuilds the filter cascade from `meta_class`, `ind_pin_is_multicard` and
+      `ind_pin_is_prorated` and compares it with the stored `flt_*` columns.
+
+### Pre-registration and the feature table
+
+37. **Amendment 1** is appended to PREREGISTRATION.md under "Amendments" in its
+    own commit, with the registered text untouched, instead of living only in this file: the
+    project's rule for changing the pre-registration asks for a dated Amendments section in a new
+    commit. This entry and a listing in RESULTS.md point to it. It defines the best tier-aware method (the H2 winner, else
+    MCP-dec), has H4 report coverage and both miss shares for both groups, lists in full the
+    test-year facts known at registration, writes out the interval score, fixes the cross-check
+    groups (item 32) and records the split keys (item 29). It was checked first that no model,
+    interval or evaluation code or result existed.
+38. **RESULTS.md exists from now on** as a stub with the registration commit, the amendments and a
+    deviations list, and no numbers. `scripts/make_report.py` writes only between
+    generated markers and keeps those sections.
+39. **The 95th-percentile thresholds** stay excluded, now with redundancy as the
+    reason: the kept `ind_land_gte_95_percentile` and `ind_bldg_gte_95_percentile` flags encode a
+    home's position against them. The flags share the thresholds' unknown computation window; the
+    README's limitations list this mild look-ahead next to the other yearly joined features.
