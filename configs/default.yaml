@@ -1,0 +1,110 @@
+# Project configuration. Values here are fixed before any test-year (2021-2025) outcome is
+# looked at; PREREGISTRATION.md cites this file by commit hash.
+
+seed: 20261209
+threads: 5            # cap for LightGBM num_threads, OMP/MKL/OpenBLAS, joblib and pyarrow
+
+data:
+  bucket: ccao-data-public-us-east-1
+  region: us-east-1
+  https_base: https://ccao-data-public-us-east-1.s3.amazonaws.com
+  # Pins from the spec (section 3.1), re-checked by HEAD before and after every fetch.
+  files:
+    2026:
+      role: primary
+      key: models/inputs/res/2026/run_id=2026-07-30-ecstatic-carly/training_data.parquet
+      etag: '"50cba9805fac8f76290ce401a610c43f-12"'
+      content_length: 200667891
+      version_id: 8fg2WipdMtVuMg1Ewh9UcOHLVWf9L4zK
+      last_modified: "Tue, 04 Aug 2026 17:30:54 GMT"
+      num_rows: 405195
+      num_columns: 203
+    2025:
+      role: robustness R7 (optional)
+      key: models/inputs/res/2025/training_data.parquet
+      etag: '"c62a225b78016e1de8124ca61188eeac-12"'
+      content_length: 205524817
+      version_id: HzamrxgpFKJk0OQQTs23PM00VaRpekGR
+      last_modified: "Thu, 20 Feb 2025 17:27:22 GMT"
+      num_rows: 413289
+      num_columns: 201
+  interim_dir: data/interim
+  salt_file: .salt
+
+filters:
+  # Step 1: drop property classes with fewer than this many rows in the file.
+  min_class_rows: 1000
+  # Step 2: keep single-card, non-prorated parcels (a missing multi-card flag is dropped).
+
+validation_flag:
+  # The algorithmic outlier flag: any price reason in sv_outlier_reason1-3 (spec 3.3, 3.5).
+  price_reasons:
+    - Low price
+    - High price
+    - Low price per square foot
+    - High price per square foot
+    - Raw price threshold
+  # H3 decomposition of flagged sales.
+  non_market_reasons:      # group (b) when present together with a price reason
+    - PTAX-203 Exclusion
+    - Family Sale
+    - Short-term owner
+    - Price swing / Home flip
+  supplementary_reasons:   # group (c) when these are the only non-price reasons
+    - Non-person sale
+    - Statistical Anomaly
+
+protocol:
+  test_years: [2021, 2022, 2023, 2024, 2025]
+  tuning_origin: 2020          # window 2017-2019; never reported
+  window_years: 4              # training window for test year t: Jan 1 of t-4 to Dec 31 of t-1
+  arm_a:
+    calibration_pin_share: 0.20    # PIN-grouped random split of the window
+    early_stopping_pin_share: 0.10 # PIN-grouped random share of the fitting portion
+  arm_b:
+    calibration_start_month: 7     # fit Jan 1 t-4 .. Jun 30 t-1; calibrate Jul 1 .. Dec 31 t-1
+    early_stopping_months: 3       # last 3 months of the fitting window
+
+alpha: 0.10
+robustness_levels: [0.80, 0.95]    # R4 nominal coverage levels
+
+point_model:
+  objective: regression            # L2 on log(sale price)
+  max_rounds: 5000
+  early_stopping_rounds: 100
+  grid:                            # tuned on the 2020 origin only, validated on Jul-Dec 2019
+    num_leaves: [63, 255]
+    learning_rate: [0.03, 0.05]
+    min_data_in_leaf: [20, 100]
+    feature_fraction: [0.7, 1.0]
+    lambda_l2: [0, 10]
+  grid_fallback_learning_rate: 0.05   # if the 32-fit grid runs past 2 hours
+  trend:
+    window_months: 24              # last 24 months of the fitting portion
+    estimator: theil_sen           # slope of the monthly median quality-adjusted time effect
+
+sigma_model:
+  folds: 3                         # PIN-grouped out-of-fold absolute residuals
+
+conformal:
+  aci:
+    gamma_grid: [0.05, 0.1, 0.2]
+    alpha_clip: [0.005, 0.5]
+    update: monthly
+    reporting_lag_months: 1
+  tcp:
+    rho_grid: [0.90, 0.95, 0.98]
+  mondrian_township_min_calibration: 200
+
+groups:
+  price_deciles: 10
+  income_quintiles: 5
+  income_acs_vintage: 2019
+  min_test_sales_for_worst_group: 300
+  h2_threshold: 0.88
+
+bootstrap:
+  replicates_primary: 2000
+  replicates_robustness: 500
+  ci_level: 0.95
+  block: nbhd_month          # sensitivity: nbhd_year

@@ -1,0 +1,337 @@
+# Column classification for the CCAO residential training data (assessment years 2025 and 2026).
+#
+# Every upstream column appears exactly once: in `features` (the 113 model inputs), as the
+# `target`, as the `sale_date`, or in `excluded` (88 columns, each group with its reason).
+# tests/test_features.py enforces this against the stored upstream schemas in
+# configs/upstream_schema_{2025,2026}.json, and scripts/01_fetch.py refuses to run if the live
+# file has a column that is not classified here.
+#
+# Feature types follow the upstream Parquet types: string and dictionary columns are
+# categorical (LightGBM native categorical handling); double, int and bool columns are numeric.
+
+target: meta_sale_price
+sale_date: meta_sale_date
+
+features:
+  characteristics:
+    # all char_* columns except char_recent_renovation, char_class and the two 95th-percentile
+    # thresholds (excluded below), plus the CCAO's size flags and the land-line count
+    - char_yrblt
+    - char_bldg_sf
+    - char_land_sf
+    - char_beds
+    - char_rooms
+    - char_fbath
+    - char_hbath
+    - char_frpl
+    - char_type_resd
+    - char_cnst_qlty
+    - char_apts
+    - char_tp_dsgn
+    - char_attic_fnsh
+    - char_gar1_att
+    - char_gar1_area
+    - char_gar1_size
+    - char_gar1_cnst
+    - char_attic_type
+    - char_bsmt
+    - char_ext_wall
+    - char_heat
+    - char_bsmt_fin
+    - char_roof_cnst
+    - char_use
+    - char_porch
+    - char_air
+    - char_ncu
+    - char_tp_plan
+    - ind_land_gte_95_percentile
+    - ind_bldg_gte_95_percentile
+    - ind_land_bldg_ratio_gte_10
+    - meta_pin_num_landlines
+  location:
+    - loc_longitude
+    - loc_latitude
+    - loc_x_3435
+    - loc_y_3435
+    - loc_tax_municipality_name
+    - loc_ward_num
+    - loc_chicago_community_area_name
+    - loc_school_elementary_district_geoid
+    - loc_school_secondary_district_geoid
+    - loc_school_unified_district_geoid
+  environment_access_proximity_shape:
+    - loc_env_flood_fema_sfha
+    - loc_env_flood_fs_factor
+    - loc_env_flood_fs_risk_direction
+    - loc_env_ohare_noise_contour_no_buffer_bool
+    - loc_env_airport_noise_dnl
+    - loc_access_cmap_walk_nta_score
+    - loc_access_cmap_walk_total_score
+    - prox_num_pin_in_half_mile
+    - prox_num_bus_stop_in_half_mile
+    - prox_num_foreclosure_per_1000_pin_past_5_years
+    - prox_num_school_in_half_mile
+    - prox_num_school_with_rating_in_half_mile
+    - prox_avg_school_rating_in_half_mile
+    - prox_airport_dnl_total
+    - prox_nearest_bike_trail_dist_ft
+    - prox_nearest_cemetery_dist_ft
+    - prox_nearest_cta_route_dist_ft
+    - prox_nearest_cta_stop_dist_ft
+    - prox_nearest_golf_course_dist_ft
+    - prox_nearest_grocery_store_dist_ft
+    - prox_nearest_hospital_dist_ft
+    - prox_lake_michigan_dist_ft
+    - prox_nearest_major_road_dist_ft
+    - prox_nearest_metra_route_dist_ft
+    - prox_nearest_metra_stop_dist_ft
+    - prox_nearest_new_construction_dist_ft
+    - prox_nearest_park_dist_ft
+    - prox_nearest_railroad_dist_ft
+    - prox_nearest_road_arterial_daily_traffic
+    - prox_nearest_road_arterial_dist_ft
+    - prox_nearest_road_arterial_lanes
+    - prox_nearest_road_arterial_speed_limit
+    - prox_nearest_road_arterial_surface_type
+    - prox_nearest_road_collector_daily_traffic
+    - prox_nearest_road_collector_dist_ft
+    - prox_nearest_road_collector_lanes
+    - prox_nearest_road_collector_speed_limit
+    - prox_nearest_road_collector_surface_type
+    - prox_nearest_road_highway_daily_traffic
+    - prox_nearest_road_highway_dist_ft
+    - prox_nearest_road_highway_lanes
+    - prox_nearest_road_highway_speed_limit
+    - prox_nearest_road_highway_surface_type
+    - prox_nearest_secondary_road_dist_ft
+    - prox_nearest_stadium_dist_ft
+    - prox_nearest_university_dist_ft
+    - prox_nearest_vacant_land_dist_ft
+    - prox_nearest_water_dist_ft
+    - shp_parcel_centroid_dist_ft_sd
+    - shp_parcel_edge_len_ft_sd
+    - shp_parcel_interior_angle_sd
+    - shp_parcel_mrr_area_ratio
+    - shp_parcel_mrr_side_ratio
+    - shp_parcel_num_vertices
+  neighborhood_and_assessment_geography:
+    - meta_class
+    - meta_modeling_group
+    - meta_triad_code
+    - meta_township_code
+    - meta_nbhd_code
+    - other_distressed_community_index
+    - other_affordability_risk_index
+    - other_school_district_elementary_avg_rating
+    - other_school_district_secondary_avg_rating
+    - ccao_is_corner_lot
+  sale_timing:
+    # time_sale_day is frozen at the end of the fitting window for forward predictions
+    - time_sale_day
+    - time_sale_quarter_of_year
+    - time_sale_month_of_year
+    - time_sale_day_of_year
+    - time_sale_day_of_month
+    - time_sale_day_of_week
+    - time_sale_post_covid
+
+# Whitelisted columns the spec names as categoricals; the test checks they are all typed as
+# string/dictionary upstream, so the type rule above classifies them as categorical.
+spec_named_categoricals:
+  - loc_school_elementary_district_geoid
+  - loc_school_secondary_district_geoid
+  - loc_school_unified_district_geoid
+  - loc_tax_municipality_name
+  - loc_ward_num
+  - loc_chicago_community_area_name
+  - meta_class
+  - meta_township_code
+  - meta_nbhd_code
+  - meta_modeling_group
+  - meta_triad_code
+
+excluded:
+  personal:
+    reason: Personal data (names, addresses); never requested from S3
+    columns:
+      - meta_sale_seller_name
+      - meta_sale_buyer_name
+      - loc_property_address
+      - loc_property_city
+      - loc_property_state
+      - loc_property_zip
+  identifiers:
+    reason: Identifiers; meta_pin and meta_sale_document_num are read and replaced by salted hashes at once (grouping only); the others are never read
+    columns:
+      - meta_pin
+      - meta_pin10
+      - meta_tieback_key_pin
+      - meta_sale_document_num
+  assessed_values:
+    reason: Assessed values, which may themselves be informed by the sale (leakage); never read
+    columns:
+      - meta_mailed_bldg
+      - meta_mailed_land
+      - meta_mailed_tot
+      - meta_certified_bldg
+      - meta_certified_land
+      - meta_certified_tot
+      - meta_board_bldg
+      - meta_board_land
+      - meta_board_tot
+      - meta_1yr_pri_board_bldg
+      - meta_1yr_pri_board_land
+      - meta_1yr_pri_board_tot
+      - meta_2yr_pri_board_bldg
+      - meta_2yr_pri_board_land
+      - meta_2yr_pri_board_tot
+  sale_year_price_index:
+    reason: Price index for the sale year (look-ahead); a one-year-lagged version is allowed only in robustness R9
+    columns:
+      - other_ihs_avg_year_index
+  acs:
+    reason: ACS 5-year data joined by sale year (look-ahead for 2017-2023 sales, lagged 1-2 years for 2024-2025 sales); used only for fixed-vintage income groups and robustness R11
+    columns:
+      - acs5_count_sex_total
+      - acs5_percent_age_children
+      - acs5_percent_age_senior
+      - acs5_median_age_total
+      - acs5_percent_mobility_no_move
+      - acs5_percent_mobility_moved_in_county
+      - acs5_percent_mobility_moved_from_other_state
+      - acs5_percent_household_family_married
+      - acs5_percent_household_nonfamily_alone
+      - acs5_percent_education_high_school
+      - acs5_percent_education_bachelor
+      - acs5_percent_education_graduate
+      - acs5_percent_income_below_poverty_level
+      - acs5_median_income_household_past_year
+      - acs5_median_income_per_capita_past_year
+      - acs5_percent_income_household_received_snap_past_year
+      - acs5_percent_employment_unemployed
+      - acs5_median_household_total_occupied_year_built
+      - acs5_median_household_renter_occupied_gross_rent
+      - acs5_median_household_owner_occupied_value
+      - acs5_percent_household_owner_occupied
+      - acs5_percent_household_total_occupied_w_sel_cond
+  recent_renovation:
+    reason: Renovated within 3 years of the data year, so its timing relative to the sale is unknown; a post-purchase flip signal
+    columns:
+      - char_recent_renovation
+  condition_code:
+    reason: Assessor-coded condition/desirability; can be revised after a sale or an appeal, which would leak into the low-price tier
+    columns:
+      - meta_cdu
+  duplicates:
+    reason: Duplicates of meta_class, meta_township_code and meta_triad_code
+    columns:
+      - char_class
+      - meta_township_name
+      - meta_triad_name
+  size_thresholds:
+    reason: Group thresholds computed by the CCAO over an unknown window; the ind_*_gte_95_percentile flags carry the information
+    columns:
+      - char_land_sf_95_percentile
+      - char_bldg_sf_95_percentile
+  tax_and_census_ids:
+    reason: Tax-district, subdivision and census identifiers; little beyond the location features and high-cardinality IDs invite memorizing small groups (tract geoid kept for grouping only)
+    columns:
+      - meta_tax_code
+      - loc_tax_special_service_area_num
+      - loc_tax_tif_district_num
+      - loc_misc_subdivision_id
+      - loc_census_puma_geoid
+      - loc_census_tract_geoid
+      - loc_census_acs5_puma_geoid
+      - loc_census_acs5_tract_geoid
+  card_and_proration:
+    reason: Used by the filters; constant or near-constant afterwards (meta_pin_num_landlines carries the multi-land information)
+    columns:
+      - meta_tieback_proration_rate
+      - meta_card_num
+      - meta_pin_num_cards
+      - ind_pin_is_multicard
+      - ind_pin_is_prorated
+      - ind_pin_is_multiland
+  owner_status:
+    reason: Owner or exemption status can change after the sale
+    columns:
+      - ccao_is_active_exe_homeowner
+      - ccao_n_years_exe_homeowner
+      - hie_num_active
+  tax_bill:
+    reason: Functions of the assessed value
+    columns:
+      - other_tax_bill_amount_total
+      - other_tax_bill_rate
+  sale_process:
+    reason: Attributes of the sale process, or of unclear timing
+    columns:
+      - meta_sale_deed_type
+      - meta_sale_count_past_n_years
+  sale_validation:
+    reason: Outputs of sale validation; used only to define samples
+    columns:
+      - sv_is_outlier
+      - sv_outlier_reason
+      - sv_outlier_reason1
+      - sv_outlier_reason2
+      - sv_outlier_reason3
+      - sv_run_id
+      - sv_review_json
+  redundant_time:
+    reason: Redundant with time_sale_day (both census data-year columns are listed by name)
+    columns:
+      - year
+      - meta_year
+      - time_sale_year
+      - loc_census_data_year
+      - loc_census_acs5_data_year
+
+# Excluded columns that 01_fetch.py still reads from S3, by role. Nothing outside the
+# features, the target, the sale date and these lists is ever requested.
+read_for:
+  ids_to_hash:
+    - meta_pin
+    - meta_sale_document_num
+  validation:
+    - sv_is_outlier
+    - sv_outlier_reason
+    - sv_outlier_reason1
+    - sv_outlier_reason2
+    - sv_outlier_reason3
+    - sv_run_id
+    - sv_review_json
+  filters:
+    - ind_pin_is_multicard
+    - ind_pin_is_prorated
+    - meta_pin_num_cards
+    - meta_tieback_proration_rate
+    - ind_pin_is_multiland
+  acs_and_grouping:
+    # all acs5_* columns (R11, income groups) plus the tract keys and data years
+    - loc_census_tract_geoid
+    - loc_census_acs5_tract_geoid
+    - loc_census_data_year
+    - loc_census_acs5_data_year
+  audit:
+    # contract checks, the R9 index lookup and labels; never model inputs
+    - meta_year
+    - year
+    - time_sale_year
+    - other_ihs_avg_year_index
+    - loc_census_puma_geoid
+    - loc_census_acs5_puma_geoid
+    - char_recent_renovation
+    - meta_township_name
+
+# Columns that must never be requested from S3, appear in data/interim, results/ or docs/data.
+never_read:
+  - meta_sale_seller_name
+  - meta_sale_buyer_name
+  - loc_property_address
+  - loc_property_city
+  - loc_property_state
+  - loc_property_zip
+  - meta_pin10
+  - meta_tieback_key_pin

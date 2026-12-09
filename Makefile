@@ -1,0 +1,66 @@
+# Cook County AVM conformal intervals. Every target runs inside the locked uv environment.
+# Thread caps keep the pipeline at 5 cores on a shared laptop (configs/default.yaml: threads).
+
+UV      ?= uv
+PY      := $(UV) run python
+PYTEST  := $(UV) run pytest
+ROBUST  ?= must
+
+export OMP_NUM_THREADS=5
+export MKL_NUM_THREADS=5
+export OPENBLAS_NUM_THREADS=5
+export VECLIB_MAXIMUM_THREADS=5
+export NUMEXPR_NUM_THREADS=5
+export LOKY_MAX_CPU_COUNT=5
+
+.PHONY: setup data tune point intervals evaluate robust figures demo report all test lint format clean-interim
+
+setup:            ## install the locked environment
+	$(UV) sync
+
+data:             ## version check, column-selective fetch (2026 + 2025), filters, contract tests, DATA.md tables
+	$(PY) scripts/01_fetch.py --year 2026
+	$(PY) scripts/01_fetch.py --year 2025
+	$(PYTEST) -q -m slow tests/test_contract.py tests/test_flags.py
+	$(PYTEST) -q tests/test_privacy.py tests/test_features.py
+	$(PY) scripts/make_data_md.py
+
+tune:             ## 2020 tuning origin: LightGBM grid, ACI gamma, TCP rho (Day 2)
+	$(PY) scripts/02_point_models.py --tune
+
+point:            ## 5 origins x 2 arms, quantile, sigma and basic models, point metrics (Day 2)
+	$(PY) scripts/02_point_models.py
+
+intervals:        ## every interval method per origin (Day 3)
+	$(PY) scripts/03_intervals.py
+
+evaluate:         ## coverage tables and the paired block bootstrap (Day 4)
+	$(PY) scripts/04_evaluate.py
+
+robust:           ## must-have robustness checks; ROBUST=all adds the optional ones (Day 4)
+	$(PY) scripts/05_robustness.py --tier $(ROBUST)
+
+figures:          ## Figure 1 and result plots (Day 5)
+	$(PY) scripts/06_figures.py
+
+demo:             ## aggregates and synthetic profiles for the static demo (Day 5)
+	$(PY) scripts/07_export_demo.py
+
+report:           ## README and RESULTS numbers from results/*.json (Day 5)
+	$(PY) scripts/make_report.py
+
+all: data tune point intervals evaluate robust figures demo report
+
+test:             ## fast tests (no data needed), as in CI
+	$(PYTEST) -q -m "not slow"
+
+lint:
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+
+format:
+	$(UV) run ruff format .
+	$(UV) run ruff check --fix .
+
+clean-interim:    ## remove fetched interim tables (re-run `make data` to rebuild)
+	rm -f data/interim/sales_*.parquet
