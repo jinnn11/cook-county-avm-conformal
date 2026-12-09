@@ -24,5 +24,8 @@
  },
  "tune_conformal": {
   "seconds": 0.2
+ },
+ "intervals": {
+  "seconds": 1.1
  }
 }

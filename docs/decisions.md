@@ -318,3 +318,49 @@ A re-check of the step-1 work found the issues below; each entry gives the chang
     basic models' slopes side by side, and R2 (trend correction off) brackets the effect on
     coverage. A variant that moves `time_sale_day` and `time_sale_post_covid` together would be a
     post-hoc sensitivity check, to be labelled as such if a later step runs it.
+
+## 2026-12-09 (step 3: intervals)
+
+57. **ACI gamma and TCP rho, chosen on the 2020 origin before any 2021-2025 interval** (decision
+    45). `scripts/03_intervals.py --tune` (now the second step of `make tune`) reads only
+    `data/predictions/origin_2020.parquet` and applies the registered rule to validated 2020 sales.
+    ACI-dec: gamma 0.05 is the narrowest value whose worst 2020 decile reaches 88%. TCP: no rho
+    reaches 88% (its worst 2020 decile stays near 56-57%, like SCP-A's), so the rule's fallback
+    takes the highest worst-decile coverage, rho 0.98. Scores: `results/tuning_conformal.json`;
+    values: `configs/frozen.yaml`. Committed in dc0919f before the default run first executed.
+58. **Conventions in `avmcp.conformal`.** Intervals are closed (covered when l <= y <= u). Ranks and
+    weighted shares carry a 1e-9 tolerance so floating error in (n+1)(1-alpha) never moves a rank.
+    The weighted quantile puts the test point's weight at +inf (+inf when the calibration weight
+    cannot reach the level), so unit weights reproduce split conformal exactly (tested). A Mondrian
+    group without calibration scores gets +inf; none occurred (each decile has about 10% of arm
+    B's calibration set by construction; `results/intervals.json`, `n_cal_b_by_decile`).
+59. **Mondrian groups and ACI.** MCP-dec, MCQR-dec and ACI-dec group arm B's calibration rows by
+    the same reference deciles as the test rows. ACI-dec runs one monthly path per decile on
+    MCP-dec's calibration scores, learns only from that decile's validated test sales, and gives
+    flagged sales the same monthly quantile (decision 20). Every path (alpha and q by month) is in
+    `results/intervals.json`.
+60. **Relative width** uses the method's own arm's trend-corrected prediction as the centre: arm
+    A's for SCP-A and TCP, arm B's for every other method, including CQR-B and MCQR-dec, whose
+    bounds are not centred on it. A constant-width method has one relative width per year, so its
+    pooled median depends on the mix of years in the group: SCP-B's bottom-decile width ratio to
+    SCP-A (0.952) differs from its overall ratio (0.994) for that reason alone.
+61. **What step 3 wrote, and what it left for step 4.** `data/intervals/origin_<t>.parquet`
+    (git-ignored) holds every test sale, validated and flagged, with both centres and each method's
+    bounds. `results/intervals.json` records calibration sizes, quantiles and ACI paths.
+    `results/coverage_first.json` is the first coverage table: validated test sales only, point
+    estimates only. Coverage of all sales (H3), the H1 decomposition, H2's rule, H4 and every
+    robustness variant are left to step 4. `build(columns=...)` swaps the prediction columns for R2 and R3
+    while keeping the reference deciles fixed.
+62. **Methods built:** the six must-have methods and both next-tier methods (NCP-B, MCQR-dec) for
+    all five test years. MCP-twp (optional) and WCP-oracle and CC (stretch) are not built; step 6
+    may add them. Only methods built for all five years are H2 candidates.
+63. **A bug check against the planning-stage spot check (not a finding).** Before the bootstrap,
+    the first coverage table (`results/coverage_first.json`, `methods.<id>.summary`) was compared
+    cell by cell with a rough spot check made while the project was planned (an untuned
+    HistGradientBoosting model). Its numbers are not results of this project and are not cited
+    here (PREREGISTRATION.md, "What was known when this was written"), and no cell differed enough
+    to suggest a bug. The largest differences were CQR-B's coverage and width in the cheapest
+    decile, which move together (more coverage, wider intervals). Checked: the
+    conformal correction is small (q 0.037-0.060 log points by year) and no quantile prediction
+    crosses (`results/intervals.json`), so the width comes from the tuned LightGBM quantile models
+    themselves spreading more in the cheapest tier than the spot check's model did.
