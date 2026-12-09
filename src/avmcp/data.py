@@ -37,21 +37,70 @@ def load_or_create_salt(path: Path | None = None) -> bytes:
     return salt.encode()
 
 
+def _is_missing(v: object) -> bool:
+    return v is None or (isinstance(v, float) and np.isnan(v))
+
+
 def salted_ids(values: list[str | None], salt: bytes, domain: str) -> pd.Series:
     """Salted SHA-256 of each value, as a nullable int64 (first 8 bytes of the digest).
 
-    `domain` separates ID types, so a PIN and a document number never share a hash.
+    `domain` separates ID types, so a PIN and a document number never share a hash. The values
+    change with the salt, so nothing random may be derived from them (see `id_buckets`).
     """
     prefix = salt + b"\x00" + domain.encode() + b"\x00"
     out = np.zeros(len(values), dtype=np.int64)
     missing = np.zeros(len(values), dtype=bool)
     for i, v in enumerate(values):
-        if v is None or (isinstance(v, float) and np.isnan(v)):
+        if _is_missing(v):
             missing[i] = True
             continue
         digest = hashlib.sha256(prefix + str(v).strip().encode()).digest()
         out[i] = int.from_bytes(digest[:8], "big", signed=True)
     return pd.Series(pd.arrays.IntegerArray(out, missing))
+
+
+def id_buckets(values: list[str | None], key: str, domain: str, bits: int) -> pd.Series:
+    """Salt-free split key: a `bits`-bit bucket of SHA-256(key, domain, raw ID), nullable int32.
+
+    `key` is a fixed, public string (configs/default.yaml, `splits.key`), so the bucket of a home is
+    the same on every machine and every clone, unlike the salted IDs. With 2**14 buckets each holds
+    about two dozen PINs, so a bucket is not an identifier; it only decides which side of a random
+    split a home falls on (avmcp.splits). Computed at fetch time, before the raw IDs are dropped.
+    """
+    if not 1 <= bits <= 30:
+        raise ValueError("bits must be between 1 and 30")
+    prefix = key.encode() + b"\x00" + domain.encode() + b"\x00"
+    out = np.zeros(len(values), dtype=np.int32)
+    missing = np.zeros(len(values), dtype=bool)
+    for i, v in enumerate(values):
+        if _is_missing(v):
+            missing[i] = True
+            continue
+        digest = hashlib.sha256(prefix + str(v).strip().encode()).digest()
+        out[i] = int.from_bytes(digest[:4], "big") >> (32 - bits)
+    return pd.Series(pd.arrays.IntegerArray(out, missing))
+
+
+def content_fingerprint(df: pd.DataFrame, salted: tuple[str, ...] = ("pin_id", "doc_id")) -> str:
+    """SHA-256 of a table's content that does not depend on the salt.
+
+    Every column except the salted IDs enters through pandas' `hash_pandas_object` (with its name
+    and dtype, in column order). The salted IDs enter only through their grouping: the codes of
+    `pd.factorize` in order of first appearance, which are the same under any salt. So a fresh
+    clone with a new `.salt` reproduces the fingerprint, while any change to the rows, the columns
+    or which rows share a PIN or a document changes it.
+    """
+    h = hashlib.sha256(f"rows={len(df)}\n".encode())
+    for col in df.columns:
+        s = df[col]
+        if col in salted:
+            codes, _ = pd.factorize(s, sort=False, use_na_sentinel=True)
+            kind, arr = "first-appearance codes", codes.astype(np.int64)
+        else:
+            kind, arr = str(s.dtype), pd.util.hash_pandas_object(s, index=False).to_numpy()
+        h.update(f"{col}\x00{kind}\x00".encode())
+        h.update(np.ascontiguousarray(arr).tobytes())
+    return h.hexdigest()
 
 
 # ------------------------------------------------------------------ validation flag

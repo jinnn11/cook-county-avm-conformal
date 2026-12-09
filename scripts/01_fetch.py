@@ -9,12 +9,16 @@ Steps (spec section 3.2):
  1. Read only the whitelisted features, the target and sale date, the two ID columns, the
     validation columns and a few audit columns (configs/features.yaml) from anonymous S3.
     Name and address columns are never requested.
- 2. Replace meta_pin and meta_sale_document_num with salted SHA-256 integer IDs at once.
+ 2. Replace meta_pin and meta_sale_document_num with salted SHA-256 integer IDs at once, and
+    derive the salt-free split buckets (pin_bucket, doc_bucket) before the raw IDs are dropped.
  3. Add the algorithmic validation flag, the H3 flag type and the parsed 2025 review fields;
     apply the sample filters.
  4. Write data/interim/sales_<year>_all.parquet (every row, with filter flags) and
-    data/interim/sales_<year>.parquet (the filtered sample), then record pins, counts and file
-    hashes in results/manifest.json and the data-contract facts in results/data_<year>.json.
+    data/interim/sales_<year>.parquet (the filtered sample). Record pins, counts and a salt-free
+    content fingerprint of each file in results/manifest.json, the data-contract facts in
+    results/data_<year>.json, and the run's volatile details (time, read seconds, bytes and
+    SHA-256 of the salted files) in the untracked data/interim/fetch_<year>.json. A fresh clone
+    with a new salt therefore rewrites the tracked files byte for byte.
 """
 
 from __future__ import annotations
@@ -177,15 +181,23 @@ def main() -> int:
     if after["observed"] != ver["observed"]:
         sys.exit("The S3 object changed during the read; re-run the fetch")
 
-    # 2. hash the IDs and drop the raw values ------------------------------------------------
+    # 2. hash the IDs, derive the salt-free split buckets, drop the raw values ---------------
     salt = D.load_or_create_salt()
-    pin_id = D.salted_ids(table.column("meta_pin").to_pylist(), salt, "pin")
-    doc_id = D.salted_ids(table.column("meta_sale_document_num").to_pylist(), salt, "doc")
+    key, bits = cfg["splits"]["key"], int(cfg["splits"]["bucket_bits"])
+    raw_pin = table.column("meta_pin").to_pylist()
+    raw_doc = table.column("meta_sale_document_num").to_pylist()
+    ids = {
+        "pin_id": D.salted_ids(raw_pin, salt, "pin"),
+        "doc_id": D.salted_ids(raw_doc, salt, "doc"),
+        "pin_bucket": D.id_buckets(raw_pin, key, "pin", bits),
+        "doc_bucket": D.id_buckets(raw_doc, key, "doc", bits),
+    }
+    del raw_pin, raw_doc
     table = table.drop_columns(["meta_pin", "meta_sale_document_num"])
     df = table.to_pandas(date_as_object=False, types_mapper={pa.bool_(): pd.BooleanDtype()}.get)
     del table
-    df.insert(0, "pin_id", pin_id)
-    df.insert(1, "doc_id", doc_id)
+    for i, (name, values) in enumerate(ids.items()):
+        df.insert(i, name, values)
 
     # 3. derived columns: sale year, validation flags, review fields -------------------------
     df["meta_sale_date"] = pd.to_datetime(df["meta_sale_date"])
@@ -211,6 +223,8 @@ def main() -> int:
     # step 3 of the spec's filters is an assertion: each hashed document appears once
     assert sample["doc_id"].notna().all(), "filtered sample has rows without a document number"
     assert sample["doc_id"].is_unique, "a document appears more than once after the filters"
+    for c in ("pin_id", "pin_bucket", "doc_bucket"):
+        assert sample[c].notna().all(), f"filtered sample has rows without {c}"
     assert (sample["meta_sale_price"] > 0).all()
 
     raw = D.raw_summary(df)
@@ -223,7 +237,7 @@ def main() -> int:
 
     # write interim files ------------------------------------------------------------------------
     INTERIM_DIR.mkdir(parents=True, exist_ok=True)
-    files = {}
+    files, local_files = {}, {}
     for kind, frame in (("all", df), ("sample", sample)):
         path = D.interim_path(year, kind)
         pq.write_table(pa.Table.from_pandas(frame, preserve_index=False), path, compression="zstd")
@@ -231,9 +245,10 @@ def main() -> int:
             "path": str(path.relative_to(ROOT)),
             "rows": int(len(frame)),
             "columns": int(frame.shape[1]),
-            "bytes": path.stat().st_size,
-            "sha256": sha256_file(path),
+            "content_fingerprint": D.content_fingerprint(pd.read_parquet(path)),
         }
+        # the file bytes hold the salted IDs, so their size and hash differ on every clone
+        local_files[kind] = {"bytes": path.stat().st_size, "sha256": sha256_file(path)}
 
     # extra descriptive facts on the training-only years 2017-2020 ------------------------------
     pre = sample[sample["sale_year"].isin(TRAIN_ONLY_YEARS)]
@@ -261,9 +276,9 @@ def main() -> int:
         f.write("\n")
 
     manifest_path = RESULTS_DIR / "manifest.json"
+    local_log = INTERIM_DIR / f"fetch_{year}.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     manifest[str(year)] = {
-        "fetched_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": FE.object_url(cfg, year),
         "pins_expected": ver["expected"],
         "pins_observed": {k: ver["observed"][k] for k in ("etag", "content_length", "version_id")},
@@ -272,16 +287,28 @@ def main() -> int:
         "upstream_columns": len(names),
         "columns_read": len(columns),
         "never_read_columns_requested": sorted(set(columns) & set(F.never_read())),
-        "read_seconds": round(read_seconds, 1),
         "rows_raw": raw["rows"],
         "sales_raw": raw["sales"],
         "rows_filtered": smp["rows"],
         "validated_filtered": smp["validated_algorithmic"],
         "interim_files": files,
+        "content_fingerprint_method": (
+            "avmcp.data.content_fingerprint: SHA-256 over every column except the salted pin_id "
+            "and doc_id (pandas hash_pandas_object), plus their grouping as first-appearance codes; "
+            "the same under any salt"
+        ),
+        "volatile_details": str(local_log.relative_to(ROOT)),
         "versions": {"pyarrow": pa.__version__, "pandas": pd.__version__, "numpy": np.__version__},
     }
     manifest = dict(sorted(manifest.items()))
     manifest_path.write_text(json.dumps(manifest, indent=1) + "\n")
+    local = {
+        "note": "Untracked: details of this machine's last fetch, which differ between runs or salts.",
+        "fetched_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "read_seconds": round(read_seconds, 1),
+        "interim_files": local_files,
+    }
+    local_log.write_text(json.dumps(local, indent=1) + "\n")
     print(
         f"[{year}] wrote {files['all']['path']} and {files['sample']['path']} ({read_seconds:.0f} s read)"
     )

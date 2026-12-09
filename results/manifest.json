@@ -1,6 +1,5 @@
 {
  "2025": {
-  "fetched_at_utc": "2026-12-09T21:50:25Z",
   "source": "https://ccao-data-public-us-east-1.s3.amazonaws.com/models/inputs/res/2025/training_data.parquet",
   "pins_expected": {
    "etag": "\"c62a225b78016e1de8124ca61188eeac-12\"",
@@ -17,7 +16,6 @@
   "upstream_columns": 201,
   "columns_read": 161,
   "never_read_columns_requested": [],
-  "read_seconds": 3.6,
   "rows_raw": 413289,
   "sales_raw": 409034,
   "rows_filtered": 405311,
@@ -26,18 +24,18 @@
    "all": {
     "path": "data/interim/sales_2025_all.parquet",
     "rows": 413289,
-    "columns": 176,
-    "bytes": 146929237,
-    "sha256": "d99505fdeed29b107d4abe95c6c7ffdd3aa2d045d7276fb9d1af1d5850bf224a"
+    "columns": 178,
+    "content_fingerprint": "3b478bc31b09a4a7630501cf977d9a49bd04ef4f265d8dbca8d3c25137f0ecf0"
    },
    "sample": {
     "path": "data/interim/sales_2025.parquet",
     "rows": 405311,
-    "columns": 170,
-    "bytes": 145290212,
-    "sha256": "5ddb08731b2921293d0451a2940ce2f3ed6bf2f2dcc34ef35b69c225a7dd0393"
+    "columns": 172,
+    "content_fingerprint": "cefae4f928d0d12f8c6a5cecd5ecc1d049d66625e1c463e4127008b8b983234c"
    }
   },
+  "content_fingerprint_method": "avmcp.data.content_fingerprint: SHA-256 over every column except the salted pin_id and doc_id (pandas hash_pandas_object), plus their grouping as first-appearance codes; the same under any salt",
+  "volatile_details": "data/interim/fetch_2025.json",
   "versions": {
    "pyarrow": "26.0.1",
    "pandas": "3.1.2",
@@ -45,7 +43,6 @@
   }
  },
  "2026": {
-  "fetched_at_utc": "2026-12-09T21:50:15Z",
   "source": "https://ccao-data-public-us-east-1.s3.amazonaws.com/models/inputs/res/2026/run_id=2026-07-30-ecstatic-carly/training_data.parquet",
   "pins_expected": {
    "etag": "\"50cba9805fac8f76290ce401a610c43f-12\"",
@@ -62,7 +59,6 @@
   "upstream_columns": 203,
   "columns_read": 163,
   "never_read_columns_requested": [],
-  "read_seconds": 3.2,
   "rows_raw": 405195,
   "sales_raw": 400935,
   "rows_filtered": 397184,
@@ -71,18 +67,18 @@
    "all": {
     "path": "data/interim/sales_2026_all.parquet",
     "rows": 405195,
-    "columns": 176,
-    "bytes": 143891345,
-    "sha256": "678fe31445b35321f20e5139d8fecbec67b97c80950fb43cc12801ac163c6664"
+    "columns": 178,
+    "content_fingerprint": "67a7aab2c4c34f366b170a6ebe9dea9bfd34efa84135f2cb50ae4f42e66f3762"
    },
    "sample": {
     "path": "data/interim/sales_2026.parquet",
     "rows": 397184,
-    "columns": 170,
-    "bytes": 142411185,
-    "sha256": "0d5f694432d48303ad5a57e275662d1b22576eeb9c2c224e8331d1f2a43bc8b0"
+    "columns": 172,
+    "content_fingerprint": "a4208082cf0f7be62735839515ff280ceaee7e50d0c9815d9b039678ed02d65c"
    }
   },
+  "content_fingerprint_method": "avmcp.data.content_fingerprint: SHA-256 over every column except the salted pin_id and doc_id (pandas hash_pandas_object), plus their grouping as first-appearance codes; the same under any salt",
+  "volatile_details": "data/interim/fetch_2026.json",
   "versions": {
    "pyarrow": "26.0.1",
    "pandas": "3.1.2",

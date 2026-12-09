@@ -31,6 +31,14 @@ data:
   interim_dir: data/interim
   salt_file: .salt
 
+# Salt-free split key (added 2026-12-09, before any model; docs/decisions.md 29). The salted
+# pin_id/doc_id change with every new .salt, so random splits never use them. 01_fetch.py stores
+# pin_bucket and doc_bucket: the first `bucket_bits` bits of SHA-256(key, ID type, raw ID).
+# avmcp.splits turns (seed, purpose, bucket) into a uniform number for each split.
+splits:
+  key: cook-county-avm-conformal/split-key/v1
+  bucket_bits: 14
+
 filters:
   # Step 1: drop property classes with fewer than this many rows in the file.
   min_class_rows: 1000

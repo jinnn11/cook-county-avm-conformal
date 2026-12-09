@@ -6,11 +6,15 @@ Expected values are typed in from the spec, which re-checked them against the fi
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
 
+from avmcp import data as D
 from avmcp import features as F
+from avmcp.config import RESULTS_DIR
 
 pytestmark = pytest.mark.slow
 
@@ -172,3 +176,31 @@ def test_2025_vintage_file(raw2025: pd.DataFrame, sample2025: pd.DataFrame) -> N
     # snapshot of the first measured run (2026-12-09); guards the optional R7 input
     assert len(sample2025) == 405_311
     assert (~sample2025["sv_algo_outlier"].astype(bool)).sum() == 381_079
+
+
+def test_split_buckets(raw2026: pd.DataFrame, sample2026: pd.DataFrame, cfg: dict) -> None:
+    """Salt-free split keys (docs/decisions.md 29): present, in range, one per home and document."""
+    bits = int(cfg["splits"]["bucket_bits"])
+    for df in (raw2026, sample2026):
+        for c in ("pin_bucket", "doc_bucket"):
+            assert df[c].notna().all(), c
+            assert int(df[c].min()) >= 0 and int(df[c].max()) < 2**bits, c
+    assert (raw2026.groupby("pin_id")["pin_bucket"].nunique() == 1).all()
+    assert (raw2026.groupby("doc_id")["doc_bucket"].nunique() == 1).all()
+
+
+@pytest.mark.parametrize(
+    ("year", "kind"), [(2026, "all"), (2026, "sample"), (2025, "all"), (2025, "sample")]
+)
+def test_manifest_fingerprint_matches_interim_file(year: int, kind: str) -> None:
+    """results/manifest.json holds only salt-free facts, and they match the files on disk."""
+    path = D.interim_path(year, kind)
+    if not path.exists():
+        pytest.skip(f"{path.name} not found; run `make data` first")
+    man = json.loads((RESULTS_DIR / "manifest.json").read_text())[str(year)]
+    entry = man["interim_files"][kind]
+    df = pd.read_parquet(path)
+    assert (entry["rows"], entry["columns"]) == df.shape
+    assert entry["content_fingerprint"] == D.content_fingerprint(df)
+    assert not {"sha256", "bytes"} & set(entry)
+    assert not {"fetched_at_utc", "read_seconds"} & set(man)
