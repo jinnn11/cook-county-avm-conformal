@@ -229,7 +229,7 @@ excluded:
       - meta_township_name
       - meta_triad_name
   size_thresholds:
-    reason: Group thresholds computed by the CCAO over an unknown window; the ind_*_gte_95_percentile flags carry the information
+    reason: Redundant with the kept ind_land_gte_95_percentile and ind_bldg_gte_95_percentile flags, which encode each home's position against these thresholds (the flags share the thresholds' unknown computation window, a mild look-ahead noted in the README limitations)
     columns:
       - char_land_sf_95_percentile
       - char_bldg_sf_95_percentile

@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 
 from avmcp import features as F
-from avmcp.config import DATA_DIR
+from avmcp.config import DATA_DIR, RESULTS_DIR
+
+MODEL_DIR = DATA_DIR / "models"
+NON_TEXT_MODEL_SUFFIXES = {".pkl", ".pickle", ".joblib", ".bin", ".lgb", ".model"}
 
 LEAKY_PREFIXES = (
     "acs5_",
@@ -83,24 +86,49 @@ def test_categoricals_follow_upstream_types() -> None:
 def _saved_model_feature_names() -> list[tuple[Path, list[str]]]:
     """feature_names from LightGBM text models saved under data/models (none before Day 2)."""
     out = []
-    for path in sorted((DATA_DIR / "models").glob("**/*.txt")):
+    for path in sorted(MODEL_DIR.glob("**/*.txt")):
         with open(path) as f:
             for line in f:
                 if line.startswith("feature_names="):
                     out.append((path, line.strip().split("=", 1)[1].split(" ")))
                     break
+            else:
+                raise AssertionError(f"{path} is not a LightGBM text model (no feature_names line)")
     return out
 
 
-def test_saved_models_use_no_excluded_column() -> None:
+def test_saved_models_use_only_whitelisted_columns() -> None:
+    """Every saved model (Day 2 on) is LightGBM text under data/models and uses only whitelisted
+    inputs; R11 models may add acs5_* columns and R9 models a derived (non-upstream) column."""
+    other = sorted(p for p in MODEL_DIR.rglob("*") if p.suffix in NON_TEXT_MODEL_SUFFIXES)
+    assert not other, f"save models as LightGBM text (.txt) under data/models: {other[:3]}"
     models = _saved_model_feature_names()
     if not models:
-        pytest.skip("no saved models yet")
-    excluded = set(F.excluded_flat())
+        assert not (RESULTS_DIR / "point_metrics.json").exists(), (
+            "results/point_metrics.json exists, so Day 2 ran, but data/models holds no "
+            "LightGBM text model to check"
+        )
+        pytest.skip("no saved models yet (Day 2 saves every model as LightGBM text in data/models)")
+    upstream = {n for y in (2025, 2026) for n, _ in F.load_upstream_schema(y)}
     for path, names in models:
-        robustness_acs = "r11" in path.as_posix().lower()
-        bad = {n for n in names if n in excluded and not (robustness_acs and n.startswith("acs5_"))}
-        assert not bad, (path, sorted(bad))
+        where = path.relative_to(MODEL_DIR).as_posix().lower()
+        extra = tuple(F.acs_columns()) if "r11" in where else ()
+        if "r9" in where:
+            extra += tuple(n for n in names if n not in upstream)
+        F.check_model_features(names, extra_allowed=extra)
+
+
+def test_check_model_features() -> None:
+    F.check_model_features(F.feature_columns())
+    F.check_model_features(F.spec()["basic_model"])
+    for bad in (["meta_cdu"], ["acs5_median_income_household_past_year"], ["sv_is_outlier"]):
+        with pytest.raises(ValueError, match="outside the whitelist"):
+            F.check_model_features(F.feature_columns() + bad)
+    acs = tuple(F.acs_columns())
+    F.check_model_features(F.feature_columns() + list(acs), extra_allowed=acs)
+    F.check_model_features(["char_yrblt", "ihs_index_lag1"], extra_allowed=("ihs_index_lag1",))
+    with pytest.raises(ValueError, match="cannot be allowed"):
+        F.check_model_features(["meta_cdu"], extra_allowed=("meta_cdu",))
 
 
 def test_basic_model_features_are_whitelisted() -> None:

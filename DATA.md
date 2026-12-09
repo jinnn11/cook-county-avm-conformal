@@ -99,7 +99,7 @@ Excluded groups:
 | `recent_renovation` | 1 | Renovated within 3 years of the data year, so its timing relative to the sale is unknown; a post-purchase flip signal |
 | `condition_code` | 1 | Assessor-coded condition/desirability; can be revised after a sale or an appeal, which would leak into the low-price tier |
 | `duplicates` | 3 | Duplicates of meta_class, meta_township_code and meta_triad_code |
-| `size_thresholds` | 2 | Group thresholds computed by the CCAO over an unknown window; the ind_*_gte_95_percentile flags carry the information |
+| `size_thresholds` | 2 | Redundant with the kept ind_land_gte_95_percentile and ind_bldg_gte_95_percentile flags, which encode each home's position against these thresholds (the flags share the thresholds' unknown computation window, a mild look-ahead noted in the README limitations) |
 | `tax_and_census_ids` | 8 | Tax-district, subdivision and census identifiers; little beyond the location features and high-cardinality IDs invite memorizing small groups (tract geoid kept for grouping only) |
 | `card_and_proration` | 6 | Used by the filters; constant or near-constant afterwards (meta_pin_num_landlines carries the multi-land information) |
 | `owner_status` | 3 | Owner or exemption status can change after the sale |

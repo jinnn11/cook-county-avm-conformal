@@ -111,3 +111,19 @@ def columns_to_read(upstream: list[str]) -> list[str]:
     if bad:
         raise ValueError(f"config would read never-read columns: {bad}")
     return out
+
+
+def check_model_features(names: list[str], extra_allowed: tuple[str, ...] = ()) -> None:
+    """Raise unless every model input is whitelisted (spec 5.3, leakage guards 3 and 5).
+
+    Call at fit time on the model's feature names. `extra_allowed` admits the inputs of a
+    robustness check: acs5_* columns (R11) or derived columns that are not upstream columns (R9's
+    lagged index). It cannot admit any other excluded upstream column.
+    """
+    excluded = set(excluded_flat())
+    bad_extra = sorted(c for c in extra_allowed if c in excluded and not c.startswith(ACS_PREFIX))
+    if bad_extra:
+        raise ValueError(f"excluded columns cannot be allowed as model inputs: {bad_extra}")
+    outside = sorted(set(names) - set(feature_columns()) - set(extra_allowed))
+    if outside:
+        raise ValueError(f"model inputs outside the whitelist: {outside}")
