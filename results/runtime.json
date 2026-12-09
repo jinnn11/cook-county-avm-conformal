@@ -6,5 +6,20 @@
  },
  "tune_origin_2020_models": {
   "seconds": 44.2
+ },
+ "point_origin_2021": {
+  "seconds": 198.2
+ },
+ "point_origin_2022": {
+  "seconds": 335.0
+ },
+ "point_origin_2023": {
+  "seconds": 303.9
+ },
+ "point_origin_2024": {
+  "seconds": 249.3
+ },
+ "point_origin_2025": {
+  "seconds": 339.6
  }
 }

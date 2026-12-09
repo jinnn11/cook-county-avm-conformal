@@ -181,6 +181,8 @@ def ratio_study(pred, sale, confidence: float = CONFIDENCE) -> dict[str, Any]:
         "vei_ci": [ve["ci_low"], ve["ci_high"]],
         "vei_groups": ve["groups"],
         "vei_outcome": ve["outcome"],
+        "vei_median_ratio_first_group": ve.get("median_ratio_first_group", float("nan")),
+        "vei_median_ratio_last_group": ve.get("median_ratio_last_group", float("nan")),
     }
     out["meets"] = {
         "cod": bool(out["cod"] <= COD_MAX),
