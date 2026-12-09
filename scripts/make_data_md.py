@@ -136,6 +136,7 @@ def block_raw_facts(d: dict) -> str:
         for c, g in r["modeling_group_of_small_classes"].items()
     )
     pr = r["proration"]
+    sb = r["split_buckets"]
     lines = [
         f"- Rows {n(r['rows'])}; distinct sale documents (sales) {n(r['sales'])}; "
         f"rows without a document number {n(r['rows_missing_document_number'])}.",
@@ -150,6 +151,9 @@ def block_raw_facts(d: dict) -> str:
         f"spanning more than one PIN: {n(mc['documents_spanning_more_than_one_pin'])}; with one row "
         f"per card (`meta_pin_num_cards`): {n(mc['documents_with_one_row_per_card'])} of "
         f"{n(mc['documents_with_multicard_rows'])}.",
+        f"- Salt-free split buckets (`pin_bucket`): {n(sb['distinct_pins'])} distinct PINs in "
+        f"{n(sb['buckets_used'])} buckets, {n(sb['pins_per_bucket_min'])} to "
+        f"{n(sb['pins_per_bucket_max'])} PINs per bucket (median {sb['pins_per_bucket_median']:g}).",
         f"- Prorated rows {n(pr['rows'])}: `meta_tieback_proration_rate` below 1 on "
         f"{n(pr['rate_below_1'])} and equal to 1 on {n(pr['rate_equal_1'])}; also multi-card "
         f"{n(pr['rows_also_multicard'])}; rows not flagged as prorated with a rate below 1: "

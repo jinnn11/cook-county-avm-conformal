@@ -53,9 +53,10 @@ parts the tests check.
   integer IDs (`pin_id`, `doc_id`), used only for grouping. The salt lives in the git-ignored
   `.salt` file; the raw IDs are dropped before anything is written.
 - **Salt-free split keys.** At the same moment the fetch stores `pin_bucket` and `doc_bucket`:
-  14-bit buckets of SHA-256 over a fixed public key and the raw ID, about two dozen homes per
-  bucket, so a bucket is not an identifier. Random splits use them (`avmcp.splits`), so they come
-  out the same on every clone, whatever its salt. They stay in `data/interim` with the hashes.
+  14-bit buckets of SHA-256 over a fixed public key and the raw ID. Every bucket holds several
+  homes (section 4 gives the range), so a bucket is not an identifier. Random splits use them
+  (`avmcp.splits`), so they come out the same on every clone, whatever its salt. They stay in
+  `data/interim` with the hashes.
 - **No row-level output.** Interim tables stay in the git-ignored `data/` directory. `results/`
   and the demo hold aggregates only; the demo will use synthetic "typical homes".
 - **Assessed values are never requested** (leakage, see below).
@@ -181,6 +182,7 @@ test by hand and checked against the file on 2026-12-09; it does not read them b
 - Sale dates 2017-01-01 to 2025-12-31; 38 townships; 848 neighborhoods (`meta_nbhd_code`).
 - Multi-card rows 7,245, belonging to 2,985 sale documents; rows with a missing multi-card flag 3; rows whose document number repeats 7,245, all of them multi-card: yes.
 - Multi-card documents with more than one sale price across their rows: 0 (every card row repeats the full price); spanning more than one PIN: 0; with one row per card (`meta_pin_num_cards`): 2,985 of 2,985.
+- Salt-free split buckets (`pin_bucket`): 318,541 distinct PINs in 16,384 buckets, 4 to 40 PINs per bucket (median 19).
 - Prorated rows 812: `meta_tieback_proration_rate` below 1 on 778 and equal to 1 on 34; also multi-card 57; rows not flagged as prorated with a rate below 1: 0.
 - Price: minimum $10,001, 1st percentile $25,100, median $290,000, 99th percentile $1,865,000, maximum $32,500,000.
 - Classes with fewer than 1,000 rows: 218 (7 rows, modeling group BB), 219 (1 row, modeling group BB).

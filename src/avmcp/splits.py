@@ -9,7 +9,8 @@ the same config gives the same split on any machine.
 
 Every sale of a home shares its `pin_bucket`, so a split on it never separates two sales of the
 same home. Homes in the same bucket move together, which keeps the split random (buckets are
-arbitrary sets of about two dozen homes) at a granularity of 2**-14.
+arbitrary sets of homes; results/data_<year>.json, raw.split_buckets, gives their sizes) at a
+granularity of 2**-14.
 """
 
 from __future__ import annotations

@@ -108,6 +108,13 @@
    "rows_also_multicard": 57,
    "unprorated_rows_with_rate_below_1": 0
   },
+  "split_buckets": {
+   "distinct_pins": 318541,
+   "buckets_used": 16384,
+   "pins_per_bucket_min": 4,
+   "pins_per_bucket_median": 19.0,
+   "pins_per_bucket_max": 40
+  },
   "meta_year_equals_sale_year": 405195,
   "acs5_data_year_minus_sale_year": {
    "-2": 37920,

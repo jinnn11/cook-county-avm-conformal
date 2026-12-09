@@ -63,9 +63,10 @@ def id_buckets(values: list[str | None], key: str, domain: str, bits: int) -> pd
     """Salt-free split key: a `bits`-bit bucket of SHA-256(key, domain, raw ID), nullable int32.
 
     `key` is a fixed, public string (configs/default.yaml, `splits.key`), so the bucket of a home is
-    the same on every machine and every clone, unlike the salted IDs. With 2**14 buckets each holds
-    about two dozen PINs, so a bucket is not an identifier; it only decides which side of a random
-    split a home falls on (avmcp.splits). Computed at fetch time, before the raw IDs are dropped.
+    the same on every machine and every clone, unlike the salted IDs. With 2**14 buckets every
+    bucket holds several PINs (raw_summary reports the range), so a bucket is not an identifier;
+    it only decides which side of a random split a home falls on (avmcp.splits). Computed at fetch
+    time, before the raw IDs are dropped.
     """
     if not 1 <= bits <= 30:
         raise ValueError("bits must be between 1 and 30")
@@ -350,6 +351,18 @@ def _year_table(df: pd.DataFrame, cols: dict[str, Any]) -> dict[str, dict[str, A
     return out
 
 
+def _bucket_sizes(df: pd.DataFrame) -> dict[str, Any]:
+    homes = df[["pin_id", "pin_bucket"]].dropna().drop_duplicates()
+    per_bucket = homes.groupby("pin_bucket").size()
+    return {
+        "distinct_pins": int(homes["pin_id"].nunique()),
+        "buckets_used": int(len(per_bucket)),
+        "pins_per_bucket_min": int(per_bucket.min()),
+        "pins_per_bucket_median": float(per_bucket.median()),
+        "pins_per_bucket_max": int(per_bucket.max()),
+    }
+
+
 def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
     """Data-contract facts about the file before the project's filters (spec section 3.3)."""
     price = df["meta_sale_price"].to_numpy(dtype=float)
@@ -427,6 +440,8 @@ def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
             "rows_also_multicard": int((pr & mc_true).sum()),
             "unprorated_rows_with_rate_below_1": int((~pr & (rate < 1)).sum()),
         },
+        # salt-free split keys: how many homes share a bucket (a bucket must not be an identifier)
+        "split_buckets": _bucket_sizes(df),
         "meta_year_equals_sale_year": int((pd.to_numeric(df["meta_year"]) == sale_year).sum()),
         "acs5_data_year_minus_sale_year": {
             str(int(k)): int(v)

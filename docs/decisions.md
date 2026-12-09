@@ -111,10 +111,11 @@ A re-check of the step-1 work found the issues below; each entry gives the chang
     stores `pin_bucket` and `doc_bucket`: the first 14 bits of SHA-256 over a fixed public key
     (`configs/default.yaml`, `splits.key`), the ID type and the raw ID, computed before the raw IDs
     are dropped. `avmcp.splits.in_split(buckets, share, seed, purpose, bits)` maps
-    SHA-256(seed, purpose, bucket) to a uniform number. A uniform key per PIN was considered;
-    a 14-bit bucket is used instead because a full-precision key from a public key is a
-    reversible, unique identifier (PINs are public and few), while a bucket holds about two dozen
-    homes and is still fine-grained enough for 10% and 20% splits. Rules for every later step:
+    SHA-256(seed, purpose, bucket) to a uniform number. A uniform key per PIN was considered; a
+    14-bit bucket is used instead because a full-precision key from a public key is a
+    reversible, unique identifier (PINs are public and few), while a bucket holds several homes
+    (4 to 40 PINs, median 19, in the 2026 file: `results/data_2026.json`, `raw.split_buckets`)
+    and is still fine-grained enough for 10% and 20% splits. Rules for every later step:
     - never derive randomness from `pin_id` or `doc_id` values or their order;
     - PIN-grouped splits (arm A, its early-stopping subset, the H1 in-window halves, R6) use
       `pin_bucket`; R5's row-level split uses `doc_bucket`;
