@@ -6,6 +6,7 @@ S3 versionId are checked with an HTTPS HEAD request before the read and again af
 
 from __future__ import annotations
 
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from typing import Any
@@ -37,11 +38,21 @@ def expected_pins(cfg: dict[str, Any], year: int) -> dict[str, Any]:
 def head(
     url: str, opener: Callable[..., Any] = urllib.request.urlopen, timeout: float = 30
 ) -> dict[str, Any]:
-    """HEAD the object and return the pin fields plus Last-Modified."""
+    """HEAD the object and return the pin fields plus Last-Modified.
+
+    urllib raises HTTPError for 4xx/5xx answers (a removed object or a wrong path gives 403 on this
+    bucket); that becomes a VersionMismatch. The status check below covers openers that return a
+    non-200 response without raising.
+    """
     req = urllib.request.Request(url, method="HEAD")
-    with opener(req, timeout=timeout) as resp:
-        status = getattr(resp, "status", 200)
-        headers = {k.lower(): v for k, v in resp.headers.items()}
+    try:
+        with opener(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", 200)
+            headers = {k.lower(): v for k, v in resp.headers.items()}
+    except urllib.error.HTTPError as err:
+        raise VersionMismatch(
+            f"HEAD {url} returned HTTP {err.code}; the pinned object is not available"
+        ) from err
     if status != 200:
         raise VersionMismatch(f"HEAD {url} returned HTTP {status}")
     length = headers.get("content-length")

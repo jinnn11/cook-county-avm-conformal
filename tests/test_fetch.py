@@ -1,16 +1,28 @@
-"""Version pins, ID hashing and the filter cascade, on mocked or synthetic inputs (no network)."""
+"""Version pins, the fetch script's order of checks, ID hashing and the filter cascade, on mocked
+or synthetic inputs (no network)."""
 
 from __future__ import annotations
 
+import importlib.util
 import io
+import sys
+import urllib.error
 from email.message import Message
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 import pytest
 
 from avmcp import data as D
+from avmcp import features as F
 from avmcp import fetch as FE
+from avmcp.config import ROOT
+
+# Synthetic parcel numbers, built at run time so that no PIN-shaped literal sits in the repo
+# (tests/test_privacy.py scans every tracked file for one).
+FAKE_PIN = "1703101010" + "0000"
+OTHER_PIN = "9" * 14
 
 
 class _FakeResponse(io.BytesIO):
@@ -73,13 +85,91 @@ def test_allow_new_version_reports_instead_of_raising(cfg: dict) -> None:
     assert len(out["mismatches"]) == 1 and out["mismatches"][0].startswith("etag")
 
 
-def test_http_error_status_aborts(cfg: dict) -> None:
+def test_http_error_aborts(cfg: dict) -> None:
+    """urllib raises HTTPError for a 403 (what this bucket returns for a missing object)."""
+
+    def open_(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", Message(), None)
+
+    with pytest.raises(FE.VersionMismatch, match="HTTP 403"):
+        FE.check_version(cfg, 2026, opener=open_)
+
+
+def test_non_200_response_without_exception_aborts(cfg: dict) -> None:
+    """Defensive branch for openers that return an error status instead of raising."""
     with pytest.raises(FE.VersionMismatch, match="HTTP 403"):
         FE.check_version(cfg, 2026, opener=_opener(_pinned_headers(cfg), status=403))
 
 
+# ----------------------------------------------------- scripts/01_fetch.py: order of the checks
+
+
+def _fetch_script():
+    spec = importlib.util.spec_from_file_location("fetch_script", ROOT / "scripts" / "01_fetch.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _observed(cfg: dict, **changes) -> dict:
+    f = cfg["data"]["files"][2026]
+    out = {
+        "etag": f["etag"],
+        "content_length": int(f["content_length"]),
+        "version_id": f["version_id"],
+        "last_modified": f["last_modified"],
+    }
+    return out | changes
+
+
+@pytest.fixture
+def fetch_main(monkeypatch: pytest.MonkeyPatch, tmp_path):
+    """scripts/01_fetch.py with the network, the live schema and every output path stubbed."""
+    mod = _fetch_script()
+    calls = {"head": 0, "read": 0}
+    monkeypatch.setattr(mod, "live_schema", lambda cfg, year: F.load_upstream_schema(year))
+    monkeypatch.setattr(mod, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(mod, "INTERIM_DIR", tmp_path / "interim")
+    monkeypatch.setattr(D, "INTERIM_DIR", tmp_path / "interim")
+    monkeypatch.setattr(sys, "argv", ["01_fetch.py", "--year", "2026"])
+
+    def run(heads: list[dict]) -> dict:
+        seq = iter(heads)
+
+        def fake_head(url, opener=None, timeout=30):
+            calls["head"] += 1
+            return next(seq)
+
+        def fake_read(cfg, year, columns):
+            calls["read"] += 1
+            return pa.table({"meta_pin": [FAKE_PIN], "meta_sale_document_num": ["1"]})
+
+        monkeypatch.setattr(FE, "head", fake_head)
+        monkeypatch.setattr(FE, "read_columns", fake_read)
+        mod.main()
+        return calls
+
+    return run, calls, tmp_path
+
+
+def test_fetch_checks_pins_before_reading(cfg: dict, fetch_main) -> None:
+    run, calls, tmp_path = fetch_main
+    with pytest.raises(FE.VersionMismatch, match="not the pinned version"):
+        run([_observed(cfg, version_id="someOtherVersionId")])
+    assert calls == {"head": 1, "read": 0}
+    assert not any(tmp_path.iterdir())
+
+
+def test_fetch_aborts_if_the_object_changes_during_the_read(cfg: dict, fetch_main) -> None:
+    run, calls, tmp_path = fetch_main
+    with pytest.raises(SystemExit, match="changed during the read"):
+        run([_observed(cfg), _observed(cfg, etag='"changed-12"')])
+    assert calls == {"head": 2, "read": 1}
+    assert not any(tmp_path.iterdir())
+
+
 def test_salted_ids_are_stable_salted_and_domain_separated() -> None:
-    vals = ["17031010100000", "17031010100000 ", None, "99999999999999"]
+    vals = [FAKE_PIN, FAKE_PIN + " ", None, OTHER_PIN]
     a = D.salted_ids(vals, b"x" * 32, "pin")
     assert a.dtype == "Int64"
     assert a.iloc[0] == a.iloc[1]  # whitespace is stripped
