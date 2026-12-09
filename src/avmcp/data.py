@@ -1,0 +1,376 @@
+"""Hashing, the algorithmic validation flag, the sample filters and data-contract summaries.
+
+Nothing here fits a model or looks at model outputs. Row-level data stays in data/interim.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import secrets
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from avmcp.config import INTERIM_DIR, ROOT
+
+REASON_COLS = ("sv_outlier_reason1", "sv_outlier_reason2", "sv_outlier_reason3")
+FLAG_TYPES = ("valid", "a_price_only", "b_price_nonmarket", "c_price_supplementary")
+REVIEW_KEYS = ("is_arms_length", "is_flip", "has_characteristic_change", "has_class_change")
+
+
+# --------------------------------------------------------------------------- hashing
+
+
+def load_or_create_salt(path: Path | None = None) -> bytes:
+    """Read the git-ignored salt, creating a random one on first use."""
+    path = ROOT / ".salt" if path is None else Path(path)
+    if not path.exists():
+        path.write_text(secrets.token_hex(32) + "\n")
+        os.chmod(path, 0o600)
+    salt = path.read_text().strip()
+    if len(salt) < 32:
+        raise ValueError(f"salt in {path} is too short")
+    return salt.encode()
+
+
+def salted_ids(values: list[str | None], salt: bytes, domain: str) -> pd.Series:
+    """Salted SHA-256 of each value, as a nullable int64 (first 8 bytes of the digest).
+
+    `domain` separates ID types, so a PIN and a document number never share a hash.
+    """
+    prefix = salt + b"\x00" + domain.encode() + b"\x00"
+    out = np.zeros(len(values), dtype=np.int64)
+    missing = np.zeros(len(values), dtype=bool)
+    for i, v in enumerate(values):
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            missing[i] = True
+            continue
+        digest = hashlib.sha256(prefix + str(v).strip().encode()).digest()
+        out[i] = int.from_bytes(digest[:8], "big", signed=True)
+    return pd.Series(pd.arrays.IntegerArray(out, missing))
+
+
+# ------------------------------------------------------------------ validation flag
+
+
+def reason_catalog(df: pd.DataFrame) -> dict[str, int]:
+    """Count of rows carrying each reason string in any of sv_outlier_reason1-3."""
+    counts: dict[str, int] = {}
+    for col in REASON_COLS:
+        for k, v in df[col].dropna().value_counts().items():
+            counts[str(k)] = counts.get(str(k), 0) + int(v)
+    return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
+
+
+def check_known_reasons(df: pd.DataFrame, flag_cfg: dict[str, Any]) -> None:
+    known = (
+        set(flag_cfg["price_reasons"])
+        | set(flag_cfg["non_market_reasons"])
+        | set(flag_cfg["supplementary_reasons"])
+    )
+    unknown = sorted(set(reason_catalog(df)) - known)
+    if unknown:
+        raise ValueError(f"unclassified sale-validation reasons: {unknown}")
+
+
+def _any_reason(df: pd.DataFrame, reasons: list[str]) -> np.ndarray:
+    m = np.zeros(len(df), dtype=bool)
+    for col in REASON_COLS:
+        m |= df[col].isin(reasons).to_numpy(dtype=bool)
+    return m
+
+
+def algorithmic_flag(df: pd.DataFrame, price_reasons: list[str]) -> np.ndarray:
+    """True when any price reason appears in sv_outlier_reason1-3 (same rule in every year)."""
+    return _any_reason(df, price_reasons)
+
+
+def flag_type(df: pd.DataFrame, flag_cfg: dict[str, Any]) -> pd.Categorical:
+    """H3 groups: (a) price only, (b) price plus a non-market reason, (c) price plus only
+    'Non-person sale' / 'Statistical Anomaly'. Unflagged rows are 'valid'."""
+    price = _any_reason(df, flag_cfg["price_reasons"])
+    nonmarket = _any_reason(df, flag_cfg["non_market_reasons"])
+    supp = _any_reason(df, flag_cfg["supplementary_reasons"])
+    out = np.where(
+        ~price,
+        "valid",
+        np.where(
+            nonmarket, "b_price_nonmarket", np.where(supp, "c_price_supplementary", "a_price_only")
+        ),
+    )
+    return pd.Categorical(out, categories=FLAG_TYPES)
+
+
+def parse_review(json_col: pd.Series | None, n: int) -> pd.DataFrame:
+    """Expand sv_review_json (2026 file only) into four columns; NA where there is no review."""
+    out = pd.DataFrame(
+        {
+            "sv_has_review": np.zeros(n, dtype=bool),
+            "sv_review_is_arms_length": pd.array([pd.NA] * n, dtype="boolean"),
+            "sv_review_is_flip": pd.array([pd.NA] * n, dtype="boolean"),
+            "sv_review_has_class_change": pd.array([pd.NA] * n, dtype="boolean"),
+            "sv_review_characteristic_change": pd.Series([None] * n, dtype="string"),
+        }
+    )
+    if json_col is None:
+        return out
+    present = json_col.notna().to_numpy()
+    idx = np.flatnonzero(present)
+    parsed = [json.loads(s) for s in json_col.to_numpy()[idx]]
+    for d in parsed:
+        if set(d) != set(REVIEW_KEYS):
+            raise ValueError(f"unexpected review keys: {sorted(d)}")
+    out.loc[idx, "sv_has_review"] = True
+    out.loc[idx, "sv_review_is_arms_length"] = [bool(d["is_arms_length"]) for d in parsed]
+    out.loc[idx, "sv_review_is_flip"] = [bool(d["is_flip"]) for d in parsed]
+    out.loc[idx, "sv_review_has_class_change"] = [bool(d["has_class_change"]) for d in parsed]
+    out.loc[idx, "sv_review_characteristic_change"] = [
+        str(d["has_characteristic_change"]) for d in parsed
+    ]
+    return out
+
+
+def review_label(sv_outlier_reason: pd.Series) -> pd.Series:
+    """The analyst's decision from 'Review: <label>[, Algorithm: ...]'; NA without a review."""
+    s = sv_outlier_reason.astype("string")
+    is_review = s.str.startswith("Review: ").fillna(False)
+    lab = s.str.removeprefix("Review: ").str.split(", Algorithm:", n=1).str[0]
+    return lab.where(is_review, pd.NA)
+
+
+# --------------------------------------------------------------------------- filters
+
+
+def filter_cascade(
+    df: pd.DataFrame, min_class_rows: int
+) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
+    """Apply the sample filters in order and return per-step keep columns and counts.
+
+    1. drop property classes with fewer than `min_class_rows` rows in the file;
+    2. keep single-card, non-prorated parcels (missing flags are dropped, counted separately);
+    3. (assertion, checked by the caller) each hashed document ID appears once.
+    """
+    n = len(df)
+    class_counts = df["meta_class"].astype("string").value_counts()
+    small = sorted(str(c) for c in class_counts[class_counts < min_class_rows].index)
+    keep = pd.DataFrame(index=df.index)
+    keep["flt_class"] = ~df["meta_class"].astype("string").isin(small).to_numpy(dtype=bool)
+    mc = df["ind_pin_is_multicard"].astype("boolean")
+    pr = df["ind_pin_is_prorated"].astype("boolean")
+    keep["flt_multicard_known"] = mc.notna().to_numpy(dtype=bool)
+    keep["flt_single_card"] = (~mc).fillna(False).to_numpy(dtype=bool)
+    keep["flt_prorated_known"] = pr.notna().to_numpy(dtype=bool)
+    keep["flt_not_prorated"] = (~pr).fillna(False).to_numpy(dtype=bool)
+
+    steps = [
+        (
+            "flt_class",
+            f"drop classes with fewer than {min_class_rows:,} rows: {', '.join(small) or 'none'}",
+        ),
+        ("flt_multicard_known", "drop rows with a missing multi-card flag"),
+        ("flt_single_card", "drop multi-card rows (ind_pin_is_multicard == True)"),
+        ("flt_prorated_known", "drop rows with a missing proration flag"),
+        ("flt_not_prorated", "drop prorated rows (ind_pin_is_prorated == True)"),
+    ]
+    cascade = [{"step": "start", "rule": "all rows in the file", "dropped": 0, "remaining": n}]
+    running = np.ones(n, dtype=bool)
+    for col, rule in steps:
+        new = running & keep[col].to_numpy()
+        cascade.append(
+            {
+                "step": col,
+                "rule": rule,
+                "dropped": int(running.sum() - new.sum()),
+                "remaining": int(new.sum()),
+            }
+        )
+        running = new
+    keep["in_sample"] = running
+    return keep, cascade
+
+
+# ------------------------------------------------------------------------- summaries
+
+
+def _year_table(df: pd.DataFrame, cols: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for y, g in df.groupby("sale_year", sort=True):
+        out[str(int(y))] = {k: f(g) for k, f in cols.items()}
+    return out
+
+
+def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
+    """Data-contract facts about the file before the project's filters (spec section 3.3)."""
+    price = df["meta_sale_price"].to_numpy(dtype=float)
+    mc = df["ind_pin_is_multicard"].astype("boolean")
+    doc = df["doc_id"]
+    dup = doc.duplicated(keep=False) & doc.notna()
+    mc_true = mc.fillna(False).to_numpy(dtype=bool)
+    sale_year = df["sale_year"].to_numpy()
+    acs_year = pd.to_numeric(df["loc_census_acs5_data_year"], errors="coerce")
+    offset = acs_year - sale_year
+    has_review = df["sv_has_review"].to_numpy(dtype=bool)
+    algo = df["sv_algo_outlier"].to_numpy(dtype=bool)
+    final = df["sv_is_outlier"].astype("boolean").fillna(False).to_numpy(dtype=bool)
+    nr = ~has_review
+    run_missing = df["sv_run_id"].isna().to_numpy()
+    out: dict[str, Any] = {
+        "rows": int(len(df)),
+        "sales": int(doc.nunique()),
+        "rows_missing_document_number": int(doc.isna().sum()),
+        "sale_year_min": int(sale_year.min()),
+        "sale_year_max": int(sale_year.max()),
+        "sale_date_min": str(df["meta_sale_date"].min().date()),
+        "sale_date_max": str(df["meta_sale_date"].max().date()),
+        "townships": int(df["meta_township_code"].nunique()),
+        "neighborhoods": int(df["meta_nbhd_code"].nunique()),
+        "by_sale_year": _year_table(
+            df,
+            {
+                "rows": len,
+                "share_sv_is_outlier": lambda g: float(g["sv_is_outlier"].astype(bool).mean()),
+                "median_price": lambda g: float(np.median(g["meta_sale_price"])),
+            },
+        ),
+        "classes": {
+            str(k): int(v)
+            for k, v in df["meta_class"].astype("string").value_counts().sort_index().items()
+        },
+        "modeling_group_of_small_classes": {
+            str(k): sorted(map(str, v.unique()))
+            for k, v in df.groupby(df["meta_class"].astype("string"))["meta_modeling_group"]
+            if k in ("218", "219")
+        },
+        "price": {
+            "min": float(price.min()),
+            "p01": float(np.percentile(price, 1)),
+            "p50": float(np.percentile(price, 50)),
+            "p99": float(np.percentile(price, 99)),
+            "max": float(price.max()),
+        },
+        "multicard": {
+            "rows_true": int(mc_true.sum()),
+            "rows_missing_flag": int(mc.isna().sum()),
+            "documents_with_multicard_rows": int(doc[mc_true].nunique()),
+            "rows_with_duplicated_document": int(dup.sum()),
+            "duplicated_documents_only_on_multicard_rows": bool(
+                (mc_true | ~dup.to_numpy(dtype=bool)).all()
+            ),
+        },
+        "prorated_rows": int(df["ind_pin_is_prorated"].astype("boolean").fillna(False).sum()),
+        "meta_year_equals_sale_year": int((pd.to_numeric(df["meta_year"]) == sale_year).sum()),
+        "acs5_data_year_minus_sale_year": {
+            str(int(k)): int(v)
+            for k, v in offset.dropna().astype(int).value_counts().sort_index().items()
+        },
+        "acs5_data_year_missing": int(acs_year.isna().sum()),
+        "acs5_data_year_by_sale_year": {
+            str(int(y)): {
+                str(int(k)): int(v) for k, v in g.dropna().astype(int).value_counts().items()
+            }
+            for y, g in acs_year.groupby(sale_year)
+        },
+        "validation": {
+            "reason_catalog_rows": reason_catalog(df),
+            "rows_without_validation_run": int(run_missing.sum()),
+            "rows_without_validation_run_single_card": int(
+                (run_missing & (~mc).fillna(False).to_numpy(dtype=bool)).sum()
+            ),
+            "rows_without_validation_run_flagged": int((run_missing & final).sum()),
+            "rows_with_review": int(has_review.sum()),
+            "algorithmic_vs_final_on_unreviewed_rows": {
+                "valid_valid": int((nr & ~algo & ~final).sum()),
+                "valid_flagged": int((nr & ~algo & final).sum()),
+                "flagged_valid": int((nr & algo & ~final).sum()),
+                "flagged_flagged": int((nr & algo & final).sum()),
+            },
+        },
+    }
+    if has_review.any():
+        rv = df.loc[has_review]
+        out["validation"]["review"] = {
+            "sale_years": sorted(int(y) for y in rv["sale_year"].unique()),
+            "sale_date_min": str(rv["meta_sale_date"].min().date()),
+            "sale_date_max": str(rv["meta_sale_date"].max().date()),
+            "share_of_year_rows": float(
+                has_review.sum() / (sale_year == rv["sale_year"].iloc[0]).sum()
+            ),
+            "all_reasons_start_with_review": bool(
+                rv["sv_outlier_reason"].astype("string").str.startswith("Review:").all()
+            ),
+            "label_counts": {
+                str(k): int(v)
+                for k, v in review_label(rv["sv_outlier_reason"]).value_counts().items()
+            },
+            "characteristic_change_counts": {
+                str(k): int(v)
+                for k, v in rv["sv_review_characteristic_change"].value_counts().items()
+            },
+        }
+    return out
+
+
+def sample_summary(df: pd.DataFrame, test_years: list[int]) -> dict[str, Any]:
+    """Counts for the filtered sample: per-year sizes and validated counts (spec section 3.3)."""
+    algo = df["sv_algo_outlier"].to_numpy(dtype=bool)
+    final = df["sv_is_outlier"].astype("boolean").fillna(False).to_numpy(dtype=bool)
+    in_test = df["sale_year"].isin(test_years).to_numpy()
+    out: dict[str, Any] = {
+        "rows": int(len(df)),
+        "validated_algorithmic": int((~algo).sum()),
+        "validated_final": int((~final).sum()),
+        "by_sale_year": _year_table(
+            df,
+            {
+                "rows": len,
+                "validated_algorithmic": lambda g: int((~g["sv_algo_outlier"].astype(bool)).sum()),
+                "validated_final": lambda g: int((~g["sv_is_outlier"].astype(bool)).sum()),
+                "share_flagged_algorithmic": lambda g: float(
+                    g["sv_algo_outlier"].astype(bool).mean()
+                ),
+            },
+        ),
+        "test_years": {
+            "years": list(test_years),
+            "rows": int(in_test.sum()),
+            "validated_algorithmic": int((in_test & ~algo).sum()),
+        },
+        "rows_without_validation_run": int(df["sv_run_id"].isna().sum()),
+    }
+    has_review = df["sv_has_review"].to_numpy(dtype=bool)
+    if has_review.any():
+        lab = review_label(df["sv_outlier_reason"])
+        out["review"] = {
+            "rows_with_review": int(has_review.sum()),
+            "algorithm_flagged": int((has_review & algo).sum()),
+            "algorithm_flagged_judged_valid": int((has_review & algo & ~final).sum()),
+            "algorithm_valid": int((has_review & ~algo).sum()),
+            "algorithm_valid_judged_outlier": int((has_review & ~algo & final).sum()),
+            "algorithm_valid_judged_outlier_labels": {
+                str(k): int(v) for k, v in lab[has_review & ~algo & final].value_counts().items()
+            },
+            "label_counts": {str(k): int(v) for k, v in lab[has_review].value_counts().items()},
+        }
+    return out
+
+
+# --------------------------------------------------------------------------- loaders
+
+
+def interim_path(year: int, kind: str = "sample") -> Path:
+    """kind='sample' is the filtered modeling sample; kind='all' keeps every row with filter flags."""
+    suffix = "" if kind == "sample" else "_all"
+    return INTERIM_DIR / f"sales_{year}{suffix}.parquet"
+
+
+def load_sales(
+    year: int = 2026, kind: str = "sample", columns: list[str] | None = None
+) -> pd.DataFrame:
+    path = interim_path(year, kind)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing; run `make data` first")
+    return pd.read_parquet(path, columns=columns)

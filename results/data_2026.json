@@ -1,0 +1,420 @@
+{
+ "assessment_year": 2026,
+ "note": "Data-contract facts and filter counts written by scripts/01_fetch.py; no model output.",
+ "raw": {
+  "rows": 405195,
+  "sales": 400935,
+  "rows_missing_document_number": 0,
+  "sale_year_min": 2017,
+  "sale_year_max": 2025,
+  "sale_date_min": "2017-01-01",
+  "sale_date_max": "2025-12-31",
+  "townships": 38,
+  "neighborhoods": 848,
+  "by_sale_year": {
+   "2017": {
+    "rows": 48840,
+    "share_sv_is_outlier": 0.061998361998362,
+    "median_price": 234000.0
+   },
+   "2018": {
+    "rows": 49252,
+    "share_sv_is_outlier": 0.06306342889628848,
+    "median_price": 239000.0
+   },
+   "2019": {
+    "rows": 47452,
+    "share_sv_is_outlier": 0.0635589648486892,
+    "median_price": 249000.0
+   },
+   "2020": {
+    "rows": 48797,
+    "share_sv_is_outlier": 0.05553620099596287,
+    "median_price": 275000.0
+   },
+   "2021": {
+    "rows": 50368,
+    "share_sv_is_outlier": 0.058191709021601014,
+    "median_price": 310000.0
+   },
+   "2022": {
+    "rows": 47373,
+    "share_sv_is_outlier": 0.06482595571316994,
+    "median_price": 319300.0
+   },
+   "2023": {
+    "rows": 38566,
+    "share_sv_is_outlier": 0.06238655810817819,
+    "median_price": 320000.0
+   },
+   "2024": {
+    "rows": 36627,
+    "share_sv_is_outlier": 0.05651568515029896,
+    "median_price": 350000.0
+   },
+   "2025": {
+    "rows": 37920,
+    "share_sv_is_outlier": 0.0675632911392405,
+    "median_price": 370000.0
+   }
+  },
+  "classes": {
+   "202": 41473,
+   "203": 122538,
+   "204": 17711,
+   "205": 28961,
+   "206": 13562,
+   "207": 9618,
+   "208": 4487,
+   "209": 2171,
+   "210": 5601,
+   "211": 58899,
+   "212": 3650,
+   "218": 7,
+   "219": 1,
+   "234": 33402,
+   "278": 33988,
+   "295": 29126
+  },
+  "modeling_group_of_small_classes": {
+   "218": [
+    "BB"
+   ],
+   "219": [
+    "BB"
+   ]
+  },
+  "price": {
+   "min": 10001.0,
+   "p01": 25100.0,
+   "p50": 290000.0,
+   "p99": 1865000.0,
+   "max": 32500000.0
+  },
+  "multicard": {
+   "rows_true": 7245,
+   "rows_missing_flag": 3,
+   "documents_with_multicard_rows": 2985,
+   "rows_with_duplicated_document": 7245,
+   "duplicated_documents_only_on_multicard_rows": true
+  },
+  "prorated_rows": 812,
+  "meta_year_equals_sale_year": 405195,
+  "acs5_data_year_minus_sale_year": {
+   "-2": 37920,
+   "-1": 36626,
+   "0": 330642
+  },
+  "acs5_data_year_missing": 7,
+  "acs5_data_year_by_sale_year": {
+   "2017": {
+    "2017": 48836
+   },
+   "2018": {
+    "2018": 49250
+   },
+   "2019": {
+    "2019": 47452
+   },
+   "2020": {
+    "2020": 48797
+   },
+   "2021": {
+    "2021": 50368
+   },
+   "2022": {
+    "2022": 47373
+   },
+   "2023": {
+    "2023": 38566
+   },
+   "2024": {
+    "2023": 36626
+   },
+   "2025": {
+    "2023": 37920
+   }
+  },
+  "validation": {
+   "reason_catalog_rows": {
+    "Non-person sale": 167103,
+    "Statistical Anomaly": 69274,
+    "Short-term owner": 29299,
+    "PTAX-203 Exclusion": 24614,
+    "Low price per square foot": 13498,
+    "Low price": 13063,
+    "High price": 5234,
+    "High price per square foot": 4625,
+    "Family Sale": 3225,
+    "Price swing / Home flip": 70,
+    "Raw price threshold": 4
+   },
+   "rows_without_validation_run": 7249,
+   "rows_without_validation_run_single_card": 13,
+   "rows_without_validation_run_flagged": 0,
+   "rows_with_review": 6268,
+   "algorithmic_vs_final_on_unreviewed_rows": {
+    "valid_valid": 375337,
+    "valid_flagged": 0,
+    "flagged_valid": 0,
+    "flagged_flagged": 23590
+   },
+   "review": {
+    "sale_years": [
+     2025
+    ],
+    "sale_date_min": "2025-01-01",
+    "sale_date_max": "2025-10-23",
+    "share_of_year_rows": 0.16529535864978903,
+    "all_reasons_start_with_review": true,
+    "label_counts": {
+     "Valid Sale": 4958,
+     "Major Characteristic Change": 743,
+     "Non-Arms-Length": 508,
+     "Flip": 59
+    },
+    "characteristic_change_counts": {
+     "no": 4029,
+     "yes_minor": 1749,
+     "yes_major": 490
+    }
+   }
+  }
+ },
+ "filter_cascade": [
+  {
+   "step": "start",
+   "rule": "all rows in the file",
+   "dropped": 0,
+   "remaining": 405195
+  },
+  {
+   "step": "flt_class",
+   "rule": "drop classes with fewer than 1,000 rows: 218, 219",
+   "dropped": 8,
+   "remaining": 405187
+  },
+  {
+   "step": "flt_multicard_known",
+   "rule": "drop rows with a missing multi-card flag",
+   "dropped": 3,
+   "remaining": 405184
+  },
+  {
+   "step": "flt_single_card",
+   "rule": "drop multi-card rows (ind_pin_is_multicard == True)",
+   "dropped": 7245,
+   "remaining": 397939
+  },
+  {
+   "step": "flt_prorated_known",
+   "rule": "drop rows with a missing proration flag",
+   "dropped": 0,
+   "remaining": 397939
+  },
+  {
+   "step": "flt_not_prorated",
+   "rule": "drop prorated rows (ind_pin_is_prorated == True)",
+   "dropped": 755,
+   "remaining": 397184
+  }
+ ],
+ "sample": {
+  "rows": 397184,
+  "validated_algorithmic": 372779,
+  "validated_final": 372380,
+  "by_sale_year": {
+   "2017": {
+    "rows": 47533,
+    "validated_algorithmic": 44517,
+    "validated_final": 44517,
+    "share_flagged_algorithmic": 0.06345065533418888
+   },
+   "2018": {
+    "rows": 48358,
+    "validated_algorithmic": 45262,
+    "validated_final": 45262,
+    "share_flagged_algorithmic": 0.06402249886264941
+   },
+   "2019": {
+    "rows": 46526,
+    "validated_algorithmic": 43521,
+    "validated_final": 43521,
+    "share_flagged_algorithmic": 0.06458754244938314
+   },
+   "2020": {
+    "rows": 47945,
+    "validated_algorithmic": 45241,
+    "validated_final": 45241,
+    "share_flagged_algorithmic": 0.056397955991239965
+   },
+   "2021": {
+    "rows": 49497,
+    "validated_algorithmic": 46579,
+    "validated_final": 46579,
+    "share_flagged_algorithmic": 0.05895306786269875
+   },
+   "2022": {
+    "rows": 46519,
+    "validated_algorithmic": 43460,
+    "validated_final": 43460,
+    "share_flagged_algorithmic": 0.06575807734474086
+   },
+   "2023": {
+    "rows": 37834,
+    "validated_algorithmic": 35444,
+    "validated_final": 35444,
+    "share_flagged_algorithmic": 0.06317069302743564
+   },
+   "2024": {
+    "rows": 36019,
+    "validated_algorithmic": 33957,
+    "validated_final": 33957,
+    "share_flagged_algorithmic": 0.05724756378577973
+   },
+   "2025": {
+    "rows": 36953,
+    "validated_algorithmic": 34798,
+    "validated_final": 34399,
+    "share_flagged_algorithmic": 0.05831732200362623
+   }
+  },
+  "test_years": {
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "rows": 206822,
+   "validated_algorithmic": 194238
+  },
+  "rows_without_validation_run": 13,
+  "review": {
+   "rows_with_review": 6249,
+   "algorithm_flagged": 907,
+   "algorithm_flagged_judged_valid": 188,
+   "algorithm_valid": 5342,
+   "algorithm_valid_judged_outlier": 587,
+   "algorithm_valid_judged_outlier_labels": {
+    "Major Characteristic Change": 587
+   },
+   "label_counts": {
+    "Valid Sale": 4943,
+    "Major Characteristic Change": 740,
+    "Non-Arms-Length": 507,
+    "Flip": 59
+   }
+  }
+ },
+ "extras_train_only_years": {
+  "flag_type_counts_2017_2020_filtered": {
+   "2017": {
+    "valid": 44517,
+    "a_price_only": 651,
+    "b_price_nonmarket": 1368,
+    "c_price_supplementary": 997
+   },
+   "2018": {
+    "valid": 45262,
+    "a_price_only": 679,
+    "b_price_nonmarket": 1220,
+    "c_price_supplementary": 1197
+   },
+   "2019": {
+    "valid": 43521,
+    "a_price_only": 644,
+    "b_price_nonmarket": 1139,
+    "c_price_supplementary": 1222
+   },
+   "2020": {
+    "valid": 45241,
+    "a_price_only": 609,
+    "b_price_nonmarket": 811,
+    "c_price_supplementary": 1284
+   }
+  },
+  "ihs_index_area_key": {
+   "years_checked": [
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "rows_missing_index": 608,
+   "distinct_values_per_year": {
+    "2017": 35,
+    "2018": 35,
+    "2019": 35,
+    "2020": 35
+   },
+   "candidates": {
+    "loc_census_tract_geoid": {
+     "groups": 5026,
+     "max_distinct_index_values": 2,
+     "share_groups_single_value": 0.9998010346199762,
+     "share_rows_in_multi_valued_groups": 0.0002469885407608276
+    },
+    "meta_nbhd_code": {
+     "groups": 3348,
+     "max_distinct_index_values": 3,
+     "share_groups_single_value": 0.9208482676224612,
+     "share_rows_in_multi_valued_groups": 0.18788624119460123
+    },
+    "loc_census_puma_geoid": {
+     "groups": 132,
+     "max_distinct_index_values": 3,
+     "share_groups_single_value": 0.4772727272727273,
+     "share_rows_in_multi_valued_groups": 0.5273565536865612
+    },
+    "meta_township_code": {
+     "groups": 152,
+     "max_distinct_index_values": 7,
+     "share_groups_single_value": 0.6381578947368421,
+     "share_rows_in_multi_valued_groups": 0.5741711733499365
+    },
+    "loc_tax_municipality_name": {
+     "groups": 508,
+     "max_distinct_index_values": 20,
+     "share_groups_single_value": 0.6653543307086615,
+     "share_rows_in_multi_valued_groups": 0.6939143052675452
+    }
+   }
+  },
+  "acs_tract_vintage_filtered": {
+   "years_checked": [
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "by_sale_year": {
+    "2017": {
+     "tracts": 1271,
+     "share_rows_tract_equals_acs_tract": 0.9999579239686113,
+     "share_rows_in_a_2019_tract": 0.9995792396861128,
+     "share_rows_missing_acs_income": 4.207603138871942e-05
+    },
+    "2018": {
+     "tracts": 1272,
+     "share_rows_tract_equals_acs_tract": 0.9999586417966003,
+     "share_rows_in_a_2019_tract": 0.9994830224575044,
+     "share_rows_missing_acs_income": 4.135820339964432e-05
+    },
+    "2019": {
+     "tracts": 1269,
+     "share_rows_tract_equals_acs_tract": 1.0,
+     "share_rows_in_a_2019_tract": 1.0,
+     "share_rows_missing_acs_income": 0.0
+    },
+    "2020": {
+     "tracts": 1282,
+     "share_rows_tract_equals_acs_tract": 1.0,
+     "share_rows_in_a_2019_tract": 0.9601001147147773,
+     "share_rows_missing_acs_income": 0.0023360100114714778
+    }
+   }
+  }
+ }
+}
