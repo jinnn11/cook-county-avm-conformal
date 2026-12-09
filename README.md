@@ -5,9 +5,10 @@ time-forward on each sale year from 2021 to 2025.
 
 **Status: in progress.** The data layer, the pre-registration and the point models are done: the
 LightGBM model, its tuning on a separate 2020 origin, its next-year accuracy and its ratio study
-against IAAO guidance are in [MODEL_CARD.md](MODEL_CARD.md). Intervals and the pre-registered
-results come next; no interval or coverage has been computed yet, and this README will report
-results only from `results/*.json`. [RESULTS.md](RESULTS.md) lists the pre-registration commit and
+against IAAO guidance are in [MODEL_CARD.md](MODEL_CARD.md). The conformal intervals are built for
+2021-2025, with a first coverage table that has no confidence intervals yet
+(`results/coverage_first.json`). The block bootstrap and the pre-registered readouts come next, and
+this README will report results only from `results/*.json`. [RESULTS.md](RESULTS.md) lists the pre-registration commit and
 its one amendment, made before any model.
 
 ## The question
