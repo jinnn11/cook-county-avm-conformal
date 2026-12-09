@@ -303,3 +303,81 @@ Optional checks run only after the must-have work is done, in the order R6, R7, 
 - Any deviation from this plan is recorded with its date and reason in `docs/decisions.md` and
   listed in RESULTS.md. Results that differ from the plan are reported as measured, with the
   fallback framing above. The repo never claims to be first.
+
+---
+
+## Amendments
+
+The registered text above is unchanged. Each amendment is dated, committed on its own and listed
+in RESULTS.md with its commit hash.
+
+### Amendment 1 (2026-12-09, before any model)
+
+Made after an adversarial review of the Day-1 work and before any model was fitted: `results/`
+held only the data-contract files (`data_2025.json`, `data_2026.json`, `manifest.json`), and no
+model, interval or evaluation code existed. It clarifies the plan; no hypothesis, threshold,
+method, metric, group or decision rule changes.
+
+1. **The "best tier-aware method"** in the secondary readouts (coverage by township and by income
+   quintile, section 5) is the H2 winner. If no method qualifies under H2, it is MCP-dec.
+
+2. **H4 readouts for both groups.** In the bottom predicted-price decile, report coverage, the
+   below-interval share and the above-interval share for both groups (test sales whose home has a
+   validated sale in the training window, and all other test sales), pooled and by year, under the
+   primary definition and the "any earlier filtered sale" definition. The primary contrast (the
+   above-interval share of repeat sales minus that of the other sales, for SCP-A) and its decision
+   rule are unchanged.
+
+3. **Test-year facts known at registration, in full.** The paragraph "What was known when this was
+   written" named only row counts, flag counts and the contract's yearly medians. The files
+   committed before registration (`results/data_2026.json` and `results/data_2025.json`, commits
+   `cfa44bb` and `be75b9d`, tabulated in DATA.md) also held these facts about sales that include
+   the test years 2021-2025:
+   - by sale year: rows, the share flagged by `sv_is_outlier` and the median price before the
+     filters; filtered sales, validated sales under the algorithmic and the final flag, and the
+     algorithmic flagged share after the filters; the test-year totals;
+   - pooled over all sale years: price percentiles (minimum, 1st, 50th, 99th, maximum), rows by
+     property class and by modeling group, rows carrying each validation reason, the agreement of
+     the algorithmic flag with `sv_is_outlier`, multi-card, proration and missing-validation-run
+     counts, and townships by triad;
+   - the ACS data year of every sale year;
+   - the 2025 human review: reviewed rows, their dates and share of 2025 rows, the final review
+     labels and the characteristic-change answers before and after the filters, and the
+     algorithm-versus-final counts after the filters;
+   - the same per-year and pooled counts for the 2025-vintage file (sale years 2016-2024).
+
+   The data work for this amendment added, still before any model: the analyst's answers by
+   algorithmic flag for reviewed 2025 sales, a check that the CCAO's final-label rule reproduces
+   every reviewed label, and pooled multi-card price and proration counts. None of these facts
+   involves a model, a prediction, a residual, an interval or a coverage. The tract-vintage,
+   IHS-index and flag-type facts used 2017-2020 sales only.
+
+4. **The interval score,** written out (Gneiting & Raftery 2007; build spec section 7.2). In log
+   space at alpha = 0.10, for a sale with log price y and interval [l, u]:
+
+   `IS = (u - l) + (2 / alpha) * (l - y) * 1[y < l] + (2 / alpha) * (y - u) * 1[y > u]`
+
+   averaged over the test sales of a group; lower is better.
+
+5. **Groups for the 2025 human-review cross-check** (registered as "coverage by review outcome").
+   The groups come from the analyst's answers in `sv_review_json`, not from the final review label
+   in `sv_outlier_reason`: not arm's-length (`is_arms_length` false); flip (`is_flip` true); major
+   characteristic change (`has_characteristic_change` = `yes_major`); class change
+   (`has_class_change` true); and none of these concerns (arm's-length, no flip, no major
+   characteristic or class change). Minor characteristic change (`yes_minor`) is reported too. The
+   groups overlap. Each is reported, with N, among the reviewed 2025 test sales the algorithm kept
+   (the validated sample) and among those it flagged, with the final label alongside for reference.
+   Reason: the final label follows an asymmetric rule (DATA.md section 6). A not-arm's-length or
+   flip answer changes it only when the algorithm also flagged the price, so grouping by the final
+   label would count algorithm-kept sales the analyst judged not arm's-length as valid. The groups
+   are computed by `avmcp.data.analyst_review_groups`.
+
+6. **Salt-independent random splits.** The salted `pin_id` and `doc_id` change with every new
+   `.salt`, so a split drawn from them would not reproduce on a fresh clone. The arm-A PIN split,
+   its early-stopping subset, the in-window halves of the H1 decomposition, R5's row-level split
+   and R6's calibration seeds are therefore drawn with the registered seed from salt-free buckets
+   of the raw PIN or document number (`pin_bucket`, `doc_bucket`: 14-bit buckets of SHA-256 over a
+   fixed public key, computed at fetch time) through `avmcp.splits`. The splits stay random and
+   PIN-grouped as registered. This adds a `splits` section to `configs/default.yaml`; no
+   registered value changes. `configs/features.yaml` changed only in the wording of three
+   exclusion reasons; every column keeps its classification.
