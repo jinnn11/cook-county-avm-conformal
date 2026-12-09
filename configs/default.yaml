@@ -72,6 +72,8 @@ point_model:
   objective: regression            # L2 on log(sale price)
   max_rounds: 5000
   early_stopping_rounds: 100
+  refit_full_fitting_portion: true # early stopping picks the rounds; then refit on the whole fitting portion
+  selection_metric: rmse_log_price # on validated Jul-Dec 2019 sales, forward predictions (2020 origin, arm B)
   grid:                            # tuned on the 2020 origin only, validated on Jul-Dec 2019
     num_leaves: [63, 255]
     learning_rate: [0.03, 0.05]
@@ -108,3 +110,9 @@ bootstrap:
   replicates_robustness: 500
   ci_level: 0.95
   block: nbhd_month          # sensitivity: nbhd_year
+
+decision_rules:
+  h1_bottom_decile_material_below: 0.88   # H1 "material gap": pooled bottom-decile coverage below this
+  h4_equivalence_margin: 0.05             # memorization check: |difference| CI inside +/- 5 points = "alike"
+  block_ci_material_widening: 0.25        # report the coarser-block CI if it is >25% wider
+  r11_material_change: 0.01               # ACS robustness: flag coverage changes above 1 point

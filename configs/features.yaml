@@ -335,3 +335,33 @@ never_read:
   - loc_property_zip
   - meta_pin10
   - meta_tieback_key_pin
+
+# Robustness R3: the basic point model. The pilot's exact 25 features are not recorded in the
+# build spec, so this set is fixed here, before any model is fitted: 2 coordinates, the sale day,
+# class, township and 20 characteristics. All are in the whitelist above.
+basic_model:
+  - loc_latitude
+  - loc_longitude
+  - time_sale_day
+  - meta_class
+  - meta_township_code
+  - char_yrblt
+  - char_bldg_sf
+  - char_land_sf
+  - char_beds
+  - char_rooms
+  - char_fbath
+  - char_hbath
+  - char_frpl
+  - char_type_resd
+  - char_cnst_qlty
+  - char_apts
+  - char_tp_dsgn
+  - char_attic_fnsh
+  - char_gar1_size
+  - char_bsmt
+  - char_bsmt_fin
+  - char_ext_wall
+  - char_heat
+  - char_air
+  - char_porch

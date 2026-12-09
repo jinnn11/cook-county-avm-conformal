@@ -101,3 +101,9 @@ def test_saved_models_use_no_excluded_column() -> None:
         robustness_acs = "r11" in path.as_posix().lower()
         bad = {n for n in names if n in excluded and not (robustness_acs and n.startswith("acs5_"))}
         assert not bad, (path, sorted(bad))
+
+
+def test_basic_model_features_are_whitelisted() -> None:
+    basic = F.spec()["basic_model"]
+    assert len(basic) == 25 == len(set(basic))
+    assert set(basic) <= set(F.feature_columns())
