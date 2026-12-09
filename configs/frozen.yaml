@@ -1,0 +1,15 @@
+# Frozen settings, written by `make tune` (scripts/02_point_models.py --tune) from the 2020
+# tuning origin only (results/tuning.json). Every origin, arm and model type uses these
+# LightGBM settings (quantile and sigma-hat models with their own objective); early stopping
+# still picks the number of rounds per fit. The conformal block (ACI gamma, TCP rho) is
+# chosen on the same origin before any test-year interval exists. Do not edit by hand.
+point_model:
+  feature_fraction: 0.7
+  lambda_l2: 10
+  learning_rate: 0.03
+  min_data_in_leaf: 100
+  num_leaves: 255
+grid_fallback_learning_rate_fixed: false
+conformal:
+  aci_gamma: null
+  tcp_rho: null

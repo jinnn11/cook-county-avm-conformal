@@ -1,0 +1,10 @@
+{
+ "note": "Machine-dependent wall-clock times (Apple M3 Pro, 5 threads, shared laptop); they differ between runs, unlike the other results files.",
+ "tune_grid": {
+  "configs": 32,
+  "seconds_total": 442.6
+ },
+ "tune_origin_2020_models": {
+  "seconds": 44.2
+ }
+}

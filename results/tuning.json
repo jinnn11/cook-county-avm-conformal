@@ -1,0 +1,572 @@
+{
+ "note": "LightGBM grid on the 2020 tuning origin (never reported as a result). Arm B fits January 2017 to June 2019 with early stopping on April-June 2019, then refits on the whole fitting portion; each configuration is scored on validated July-December 2019 sales with forward predictions (time frozen at the fitting window's end) plus the trend correction. No 2020-2025 sale is used.",
+ "written_by": "scripts/02_point_models.py --tune",
+ "origin": {
+  "test_year": 2020,
+  "window": [
+   "2016-01-01",
+   "2019-12-31"
+  ],
+  "arm_b_fit": [
+   "2016-01-01",
+   "2019-06-30"
+  ],
+  "arm_b_early_stopping": [
+   "2019-04-01",
+   "2019-06-30"
+  ],
+  "arm_b_calibration": [
+   "2019-07-01",
+   "2019-12-31"
+  ],
+  "test": [
+   "2020-01-01",
+   "2020-12-31"
+  ]
+ },
+ "rows": {
+  "fit": 110850,
+  "early_stopping": 12907,
+  "scored": 22450
+ },
+ "row_dates": {
+  "fit": [
+   "2017-01-01",
+   "2019-06-30"
+  ],
+  "early_stopping": [
+   "2019-04-01",
+   "2019-06-30"
+  ],
+  "scored": [
+   "2019-07-01",
+   "2019-12-31"
+  ]
+ },
+ "selection_rule": "lowest rmse_log (validated July-December 2019 sales, forward predictions plus the trend correction)",
+ "configs_in_grid": 32,
+ "configs_run": 32,
+ "fallback_learning_rate_fixed": false,
+ "selected": {
+  "feature_fraction": 0.7,
+  "lambda_l2": 10,
+  "learning_rate": 0.03,
+  "min_data_in_leaf": 100,
+  "num_leaves": 255
+ },
+ "selected_rmse_log": 0.32092222739344184,
+ "grid": [
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 200,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09910643629511329,
+   "rmse_log": 0.32092222739344184,
+   "rmse_log_no_trend": 0.3209942453836457,
+   "mae_log": 0.2282650972447312,
+   "trend_slope": 0.002294254357212792
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 100,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09988442964705999,
+   "rmse_log": 0.32186797027249786,
+   "rmse_log_no_trend": 0.3219592165273337,
+   "mae_log": 0.22929156619451785,
+   "trend_slope": 0.0021375350417626757
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 278,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10018480336925215,
+   "rmse_log": 0.3219028379393322,
+   "rmse_log_no_trend": 0.32176501476208735,
+   "mae_log": 0.2289662481053068,
+   "trend_slope": 0.002593329878094932
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 163,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09989348478681655,
+   "rmse_log": 0.3219640882132407,
+   "rmse_log_no_trend": 0.3219909631066976,
+   "mae_log": 0.2298210646390426,
+   "trend_slope": 0.0019212999934065285
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 489,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09999391342733091,
+   "rmse_log": 0.32203988318228915,
+   "rmse_log_no_trend": 0.32185196840475827,
+   "mae_log": 0.22875090903806325,
+   "trend_slope": 0.0027744905537866534
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 338,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.1000706384787286,
+   "rmse_log": 0.3220815805240283,
+   "rmse_log_no_trend": 0.3219429057867067,
+   "mae_log": 0.22950491370424925,
+   "trend_slope": 0.0027035737918032522
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 196,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09947970691625724,
+   "rmse_log": 0.32209878436069106,
+   "rmse_log_no_trend": 0.3221607890438257,
+   "mae_log": 0.2289856671355048,
+   "trend_slope": 0.0022999162118559823
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 483,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09977175492946283,
+   "rmse_log": 0.3222305820749303,
+   "rmse_log_no_trend": 0.32205188596708917,
+   "mae_log": 0.22867860576521712,
+   "trend_slope": 0.0027490839182611783
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 394,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10033397840546272,
+   "rmse_log": 0.3222525832157971,
+   "rmse_log_no_trend": 0.3221252846359953,
+   "mae_log": 0.22923380627996037,
+   "trend_slope": 0.002634732439191978
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 97,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10049283784704993,
+   "rmse_log": 0.3222796109034408,
+   "rmse_log_no_trend": 0.32228719251005983,
+   "mae_log": 0.22997444248272148,
+   "trend_slope": 0.00199770802558412
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 287,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10015720782767547,
+   "rmse_log": 0.3223619833421252,
+   "rmse_log_no_trend": 0.3222395420616082,
+   "mae_log": 0.22904484404052017,
+   "trend_slope": 0.0027398825145970346
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 196,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10026641924948483,
+   "rmse_log": 0.3227886081002868,
+   "rmse_log_no_trend": 0.3227714036894793,
+   "mae_log": 0.2293898361100877,
+   "trend_slope": 0.0023313229499173803
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 83,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10007151777255938,
+   "rmse_log": 0.3228610295264171,
+   "rmse_log_no_trend": 0.32300364798037867,
+   "mae_log": 0.23080490357911207,
+   "trend_slope": 0.0017994904257342033
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 258,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.100646537137242,
+   "rmse_log": 0.32308831156192797,
+   "rmse_log_no_trend": 0.322944038389132,
+   "mae_log": 0.22975479248151096,
+   "trend_slope": 0.0027620259722435344
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 409,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.09999313863610024,
+   "rmse_log": 0.32318591700676036,
+   "rmse_log_no_trend": 0.3230373211895178,
+   "mae_log": 0.22891158541997628,
+   "trend_slope": 0.002779340051949607
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 268,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10144414246309028,
+   "rmse_log": 0.32340109337347006,
+   "rmse_log_no_trend": 0.32326357388922256,
+   "mae_log": 0.22975229424169846,
+   "trend_slope": 0.002731890605362869
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 217,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10154266580667513,
+   "rmse_log": 0.32348423055591075,
+   "rmse_log_no_trend": 0.3233614717828344,
+   "mae_log": 0.23017356833364525,
+   "trend_slope": 0.0027154046292209803
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 98,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10029177487869431,
+   "rmse_log": 0.3235539104585875,
+   "rmse_log_no_trend": 0.3236558403860734,
+   "mae_log": 0.230536053389681,
+   "trend_slope": 0.002055828154149708
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 255,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10011772423135112,
+   "rmse_log": 0.32361187836064176,
+   "rmse_log_no_trend": 0.32361329880103223,
+   "mae_log": 0.22892241391083928,
+   "trend_slope": 0.0024605286550492276
+  },
+  {
+   "config": {
+    "feature_fraction": 0.7,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 122,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.1004279962124231,
+   "rmse_log": 0.3236853172692308,
+   "rmse_log_no_trend": 0.3236546200822974,
+   "mae_log": 0.2298778270332596,
+   "trend_slope": 0.00234312673523648
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 388,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10167931061947433,
+   "rmse_log": 0.3236987875687748,
+   "rmse_log_no_trend": 0.3235928455274889,
+   "mae_log": 0.2298811205820497,
+   "trend_slope": 0.0027114591098523805
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 408,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10110171917562588,
+   "rmse_log": 0.3237541250008201,
+   "rmse_log_no_trend": 0.323605996315239,
+   "mae_log": 0.23018624257077183,
+   "trend_slope": 0.002787774702285143
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 156,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10104342368603213,
+   "rmse_log": 0.32380351214762193,
+   "rmse_log_no_trend": 0.3239153219165297,
+   "mae_log": 0.23080401081907045,
+   "trend_slope": 0.0019742171182373955
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 100,
+    "num_leaves": 63
+   },
+   "best_iteration": 436,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10140235430280865,
+   "rmse_log": 0.3238141160937173,
+   "rmse_log_no_trend": 0.3237044686309689,
+   "mae_log": 0.23003347047412503,
+   "trend_slope": 0.0027155161569986683
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 366,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10106810961948215,
+   "rmse_log": 0.32391218457069143,
+   "rmse_log_no_trend": 0.3238087980641527,
+   "mae_log": 0.230375272607099,
+   "trend_slope": 0.002720561391730574
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 211,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.1012805213147599,
+   "rmse_log": 0.3239895096502422,
+   "rmse_log_no_trend": 0.32387486632730855,
+   "mae_log": 0.23051519683479843,
+   "trend_slope": 0.0027244488527384033
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 151,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10058549480213994,
+   "rmse_log": 0.3242965241284011,
+   "rmse_log_no_trend": 0.32433237704753715,
+   "mae_log": 0.23137040528993022,
+   "trend_slope": 0.001740415503026782
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 63
+   },
+   "best_iteration": 231,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10159301685293387,
+   "rmse_log": 0.32453677229707983,
+   "rmse_log_no_trend": 0.32441166397510296,
+   "mae_log": 0.23046168056496544,
+   "trend_slope": 0.0026745536192322875
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 100,
+    "num_leaves": 255
+   },
+   "best_iteration": 86,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10122407327039942,
+   "rmse_log": 0.32479316784569584,
+   "rmse_log_no_trend": 0.3249278198550043,
+   "mae_log": 0.23171308088076437,
+   "trend_slope": 0.0018817352586426041
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 10,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 90,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.1008785584434926,
+   "rmse_log": 0.3249804209673669,
+   "rmse_log_no_trend": 0.32502440693305373,
+   "mae_log": 0.23200109022654877,
+   "trend_slope": 0.0017214180249726175
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.03,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 149,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.1014086686469356,
+   "rmse_log": 0.3250025776126405,
+   "rmse_log_no_trend": 0.3250585950488588,
+   "mae_log": 0.23204634916027672,
+   "trend_slope": 0.0018427637211739047
+  },
+  {
+   "config": {
+    "feature_fraction": 1.0,
+    "lambda_l2": 0,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 20,
+    "num_leaves": 255
+   },
+   "best_iteration": 83,
+   "hit_max_rounds": false,
+   "early_stopping_l2": 0.10135707443750996,
+   "rmse_log": 0.3254862266468802,
+   "rmse_log_no_trend": 0.3255644264351798,
+   "mae_log": 0.23265306753578371,
+   "trend_slope": 0.001680018588192769
+  }
+ ]
+}
