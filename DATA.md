@@ -6,7 +6,9 @@ repo. Tables between `BEGIN GENERATED` and `END GENERATED` markers are written b
 `scripts/make_data_md.py` from `results/data_2026.json`, `results/data_2025.json` and
 `results/manifest.json` (run by `make data`); the hand-written prose holds no counts.
 
-Nothing in this file is a model result. It holds data facts only: row and sale counts, flag
+Apart from section 13, which compares the point models' trend estimate with the raw
+median-price trend, nothing in this file is a model result.
+It holds data facts only: row and sale counts, flag
 counts and shares, price percentiles and yearly medians, schema facts, the ACS data years, and the
 2025 review answers and labels. No model is fitted and no prediction, residual, interval or
 coverage is computed for any year. PREREGISTRATION.md, Amendment 1, lists which of these facts
@@ -562,3 +564,31 @@ tax and house prices; equalized coverage with housing; Mondrian conformal with h
 the CCAO's GitHub issues), the IAAO edition check and the Federal Register check for the AVM rule
 are written up with sources in [docs/prior_work.md](docs/prior_work.md). The repo never claims to
 be first.
+
+## 13. Market trend: quality-adjusted index vs raw median price
+
+Trees cannot extrapolate the sale date, so every forward prediction freezes `time_sale_day` at the
+end of the model's fitting window and adds a trend correction (PREREGISTRATION.md section 2.3). The
+correction's slope comes from the model's own time effect, `yhat(x, actual sale day) - yhat(x,
+window-end day)`, over the fitting sales of the window's last 24 months: a quality-adjusted index
+that holds each home's characteristics fixed. The raw monthly median of log price over the same
+sales moves with which homes sell as well as with prices, so it is shown only as a check.
+
+<!-- BEGIN GENERATED: trend -->
+Log points per year (x 100, about % per year): 12 x the Theil-Sen slope of 24 monthly medians over the fitting portion's last 24 months (results/point_metrics.json, `trend`).
+
+| Test year | Arm | Fitting window ends | Sales in the last 24 months | Quality-adjusted trend | Raw median-price trend |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2021 | A | 2020-12-31 | 71,119 | 4.3 | 9.7 |
+| 2021 | B | 2020-06-30 | 83,783 | 1.8 | 5.6 |
+| 2022 | A | 2021-12-31 | 73,674 | 9.2 | 10.9 |
+| 2022 | B | 2021-06-30 | 90,482 | 7.9 | 14.3 |
+| 2023 | A | 2022-12-31 | 71,960 | 5.8 | 1.2 |
+| 2023 | B | 2022-06-30 | 97,876 | 9.8 | 7.5 |
+| 2024 | A | 2023-12-31 | 63,601 | 2.0 | 0.1 |
+| 2024 | B | 2023-06-30 | 84,928 | 2.1 | 1.3 |
+| 2025 | A | 2024-12-31 | 55,156 | 3.7 | 7.6 |
+| 2025 | B | 2024-06-30 | 71,583 | 3.5 | 6.6 |
+<!-- END GENERATED: trend -->
+
+The point models, their metrics and the ratio study are in [MODEL_CARD.md](MODEL_CARD.md).

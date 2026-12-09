@@ -1,4 +1,5 @@
-"""Fill the generated blocks of DATA.md from results/data_<year>.json and results/manifest.json.
+"""Fill the generated blocks of DATA.md from results/data_<year>.json, results/manifest.json and
+(section 13 only) results/point_metrics.json.
 
     uv run python scripts/make_data_md.py
 
@@ -417,6 +418,38 @@ def block_geography(d: dict) -> str:
     )
 
 
+def block_trend() -> str:
+    """Quality-adjusted vs raw-median trend (spec 6.2 asks for the raw slope here as a check)."""
+    path = RESULTS_DIR / "point_metrics.json"
+    if not path.exists():
+        return "Written by `make point` (results/point_metrics.json does not exist yet)."
+    with open(path) as f:
+        pm = json.load(f)
+    rows = []
+    for t, by_model in pm["trend"].items():
+        for m, label in (("full_a", "A"), ("full_b", "B")):
+            tr = by_model.get(m)
+            if tr is None:
+                continue
+            rows.append(
+                [
+                    t,
+                    label,
+                    tr["window_end"],
+                    n(tr["rows"]),
+                    f"{100 * 12 * tr['slope_quality_adjusted']:.1f}",
+                    f"{100 * 12 * tr['slope_raw_median_log_price']:.1f}",
+                ]
+            )
+    head = ["Test year", "Arm", "Fitting window ends", "Sales in the last 24 months"]
+    head += ["Quality-adjusted trend", "Raw median-price trend"]
+    return (
+        "Log points per year (x 100, about % per year): 12 x the Theil-Sen slope of 24 monthly "
+        "medians over the fitting portion's last 24 months (results/point_metrics.json, `trend`).\n\n"
+        + table(head, rows, align="llrrrr")
+    )
+
+
 def main() -> int:
     d26, d25 = load(2026), load(2025)
     with open(RESULTS_DIR / "manifest.json") as f:
@@ -436,6 +469,7 @@ def main() -> int:
         "flag_types_2017_2020": block_flag_types(d26),
         "file_2025": block_file_2025(d25),
         "geography": block_geography(d26),
+        "trend": block_trend(),
     }
     text = DATA_MD.read_text()
     for name, body in blocks.items():
