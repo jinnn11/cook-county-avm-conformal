@@ -21,5 +21,8 @@
  },
  "point_origin_2025": {
   "seconds": 339.6
+ },
+ "tune_conformal": {
+  "seconds": 0.2
  }
 }

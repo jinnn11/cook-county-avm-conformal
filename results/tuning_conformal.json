@@ -1,0 +1,146 @@
+{
+ "note": "Tuning record for ACI's gamma and TCP's rho on the 2020 tuning origin (never reported as a result). Calibration rows come from 2017-2019; candidates are scored on validated 2020 sales, grouped by the reference predicted-price deciles (arm B's trend-corrected prediction, cut points from arm B's July-December 2019 calibration predictions). Rule: among candidates whose worst-decile coverage is at least the threshold, the smallest median relative width; otherwise the highest worst-decile coverage (ties to the narrower). No 2021-2025 sale is used.",
+ "written_by": "scripts/03_intervals.py --tune",
+ "origin": 2020,
+ "alpha": 0.1,
+ "threshold": 0.88,
+ "min_sales_per_decile": 300,
+ "selected": {
+  "gamma": 0.05,
+  "rho": 0.98
+ },
+ "methods": {
+  "aci_dec": {
+   "parameter": "gamma",
+   "candidates": [
+    {
+     "gamma": 0.05,
+     "worst_decile_coverage": 0.881971,
+     "worst_decile": 1,
+     "median_rel_width": 0.69531,
+     "coverage": 0.902323,
+     "n": 45241,
+     "coverage_by_decile": [
+      0.881971,
+      0.897386,
+      0.898172,
+      0.902853,
+      0.905265,
+      0.897005,
+      0.910781,
+      0.913199,
+      0.911557,
+      0.89804
+     ]
+    },
+    {
+     "gamma": 0.1,
+     "worst_decile_coverage": 0.883528,
+     "worst_decile": 1,
+     "median_rel_width": 0.706379,
+     "coverage": 0.902544,
+     "n": 45241,
+     "coverage_by_decile": [
+      0.883528,
+      0.899564,
+      0.899739,
+      0.901825,
+      0.903539,
+      0.900181,
+      0.91099,
+      0.911316,
+      0.909984,
+      0.898794
+     ]
+    },
+    {
+     "gamma": 0.2,
+     "worst_decile_coverage": 0.889235,
+     "worst_decile": 1,
+     "median_rel_width": 0.706646,
+     "coverage": 0.90219,
+     "n": 45241,
+     "coverage_by_decile": [
+      0.889235,
+      0.901258,
+      0.901305,
+      0.899512,
+      0.900302,
+      0.903358,
+      0.908274,
+      0.907739,
+      0.907429,
+      0.899548
+     ]
+    }
+   ],
+   "selected": 0.05
+  },
+  "tcp": {
+   "parameter": "rho",
+   "candidates": [
+    {
+     "rho": 0.9,
+     "worst_decile_coverage": 0.563165,
+     "worst_decile": 1,
+     "median_rel_width": 1.119847,
+     "coverage": 0.906191,
+     "n": 45241,
+     "coverage_by_decile": [
+      0.563165,
+      0.699177,
+      0.86423,
+      0.94423,
+      0.971946,
+      0.977541,
+      0.984538,
+      0.984372,
+      0.979953,
+      0.982661
+     ]
+    },
+    {
+     "rho": 0.95,
+     "worst_decile_coverage": 0.566018,
+     "worst_decile": 1,
+     "median_rel_width": 1.12567,
+     "coverage": 0.907075,
+     "n": 45241,
+     "coverage_by_decile": [
+      0.566018,
+      0.702323,
+      0.865796,
+      0.944744,
+      0.972162,
+      0.978448,
+      0.984747,
+      0.984372,
+      0.979953,
+      0.983038
+     ]
+    },
+    {
+     "rho": 0.98,
+     "worst_decile_coverage": 0.567056,
+     "worst_decile": 1,
+     "median_rel_width": 1.128998,
+     "coverage": 0.90765,
+     "n": 45241,
+     "coverage_by_decile": [
+      0.567056,
+      0.703775,
+      0.867102,
+      0.945515,
+      0.972378,
+      0.978902,
+      0.984956,
+      0.984749,
+      0.980346,
+      0.983038
+     ]
+    }
+   ],
+   "selected": 0.98
+  }
+ }
+}

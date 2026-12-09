@@ -11,5 +11,5 @@ point_model:
   num_leaves: 255
 grid_fallback_learning_rate_fixed: false
 conformal:
-  aci_gamma: null
-  tcp_rho: null
+  aci_gamma: 0.05
+  tcp_rho: 0.98
