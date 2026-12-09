@@ -25,11 +25,14 @@ data:             ## version check, column-selective fetch (2026 + 2025), filter
 	$(PYTEST) -q tests/test_privacy.py tests/test_features.py
 	$(PY) scripts/make_data_md.py
 
-tune:             ## 2020 tuning origin: LightGBM grid, ACI gamma, TCP rho (Day 2)
+tune:             ## 2020 tuning origin only: LightGBM grid -> configs/frozen.yaml, 2020 arm A/B models
 	$(PY) scripts/02_point_models.py --tune
 
-point:            ## 5 origins x 2 arms, quantile, sigma and basic models, point metrics (Day 2)
+point:            ## 2021-2025: arms A/B, CQR quantile, sigma-hat and basic models; point metrics; MODEL_CARD.md
 	$(PY) scripts/02_point_models.py
+	$(PY) scripts/02_point_models.py --metrics
+	$(PY) scripts/make_model_card.py
+	$(PY) scripts/make_data_md.py
 
 intervals:        ## every interval method per origin (Day 3)
 	$(PY) scripts/03_intervals.py
