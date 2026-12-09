@@ -6,9 +6,11 @@ repo. Tables between `BEGIN GENERATED` and `END GENERATED` markers are written b
 `scripts/make_data_md.py` from `results/data_2026.json`, `results/data_2025.json` and
 `results/manifest.json` (run by `make data`); the hand-written prose holds no counts.
 
-Nothing in this file is a model result. Step 1 computes only data-contract facts (row counts, flag
-counts, schema facts and the contract's yearly medians); no model is fitted and no outcome is
-analysed for the test years 2021-2025.
+Nothing in this file is a model result. It holds data facts only: row and sale counts, flag
+counts and shares, price percentiles and yearly medians, schema facts, the ACS data years, and the
+2025 review answers and labels. No model is fitted and no prediction, residual, interval or
+coverage is computed for any year. PREREGISTRATION.md, Amendment 1, lists which of these facts
+about the test years 2021-2025 were known when the hypotheses were registered.
 
 ## 1. Sources and version pins
 
@@ -305,9 +307,9 @@ On the pinned file that rule is asymmetric. It reproduces the final label on eve
    was not arm's-length or was a flip. Those two answers count only when the algorithm also
    flagged the price.
 
-This matches the README's description of sale validation, which says the only sales excluded
+This is close to the README's description of sale validation, which says the only sales excluded
 because of analyst review are homes whose square footage or age an analyst finds significantly
-wrong in the CCAO's data.
+wrong in the CCAO's data; in the file, a class change also excludes a sale.
 
 <!-- BEGIN GENERATED: review_2025 -->
 - Rows with a human review (`sv_review_json`): 6,268, all with sale year 2025 and sale dates 2025-01-01 to 2025-10-23: 16.5% of that year's rows.
