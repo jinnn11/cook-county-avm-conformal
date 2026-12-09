@@ -1,9 +1,27 @@
-"""Privacy rules (spec 3.4, 11.3): no names, addresses or raw IDs anywhere outside S3."""
+"""Privacy rules (spec 3.4, 11.3), as far as a test can check them.
+
+What these tests assert:
+- no interim table holds a name, address or raw-ID column, and the IDs are 64-bit hashes
+  (tests/test_features.py checks that the fetch never requests those columns at all);
+- no git-tracked text file (except uv.lock) and no file under results/, figures/ or docs/ holds a
+  PIN-shaped number: 10 or 14 digits, also written as a float (`...0` or e-notation) or with
+  dashes, or a JSON number with such a value. A legitimate 10-digit total (for example a sum of
+  sale prices) must be stored in other units, such as millions;
+- no JSON file there uses a personal, raw-ID or row-key column (pin_id, doc_id, pin_bucket,
+  doc_bucket) as a key;
+- no row-level file type (Parquet, CSV, TSV, pickle, NumPy, Arrow, Feather) sits outside data/,
+  and no JSON list in results/ or docs/ is longer than MAX_LIST_LEN, which a per-sale dump would be;
+- data/ and .salt are git-ignored.
+
+What they cannot assert: that a figure or an aggregate table does not single out one sale. The
+demo hides groups below 300 test sales, and the demo-profile check arrives with the demo (Day 5).
+"""
 
 from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -13,19 +31,65 @@ from avmcp import features as F
 from avmcp.config import INTERIM_DIR, ROOT
 
 RAW_ID_COLUMNS = {"meta_pin", "meta_pin10", "meta_tieback_key_pin", "meta_sale_document_num"}
-FORBIDDEN_COLUMNS = set(F.never_read()) | RAW_ID_COLUMNS
-PIN_LIKE = re.compile(r"(?<![\w.])(\d{10}|\d{14}|\d{2}-\d{2}-\d{3}-\d{3}-\d{4})(?![\w.])")
-OUTPUT_DIRS = ("results", "docs/data")
-ROW_LEVEL_SUFFIXES = {".parquet", ".feather", ".pkl", ".pickle", ".npy", ".npz", ".arrow"}
+INTERIM_FORBIDDEN = set(F.never_read()) | RAW_ID_COLUMNS
+ROW_KEYS = {"pin_id", "doc_id", "pin_bucket", "doc_bucket"}
+OUTPUT_FORBIDDEN_KEYS = INTERIM_FORBIDDEN | ROW_KEYS
+PIN_LIKE = re.compile(
+    r"(?<![\w.])(?:\d{10}|\d{14})(?:\.0+)?(?![\w.])"  # 10 or 14 digits, also as a float "...0"
+    r"|(?<![\w.])\d{2}-\d{2}-\d{3}-\d{3}-\d{4}(?![\w.])"  # dashed PIN
+    r"|(?<![\w.])\d\.\d+[eE]\+?(?:0?9|13)(?![\w.])"  # e-notation of a 10- or 14-digit number
+)
+SKIP_SCAN = {"uv.lock"}  # package hashes and sizes
+OUTPUT_DIRS = ("results", "figures", "docs")
+CODE_DIRS = ("configs", "scripts", "src", "tests")
+ROW_LEVEL_SUFFIXES = {
+    ".parquet",
+    ".feather",
+    ".arrow",
+    ".pkl",
+    ".pickle",
+    ".npy",
+    ".npz",
+    ".csv",
+    ".tsv",
+}
+MAX_LIST_LEN = 1_000  # results hold aggregates: deciles, townships, years, neighbourhoods (848)
+WALK_SKIP = {".git", ".venv", "data", ".pytest_cache", ".ruff_cache", "__pycache__"}
 
 
-def _output_files() -> list[Path]:
-    files: list[Path] = []
-    for d in OUTPUT_DIRS:
+def _tracked_files() -> list[Path]:
+    """Every git-tracked file; outside a git checkout, every file except data/ and tool caches."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True, timeout=60
+        ).stdout
+        return [ROOT / name for name in out.decode().split("\0") if name]
+    except (OSError, subprocess.SubprocessError):
+        return [
+            p
+            for p in ROOT.rglob("*")
+            if p.is_file() and not WALK_SKIP & set(p.relative_to(ROOT).parts)
+        ]
+
+
+def _files_under(dirs: tuple[str, ...]) -> set[Path]:
+    """Files under these directories, tracked or not (an untracked output is checked too)."""
+    found: set[Path] = set()
+    for d in dirs:
         base = ROOT / d
         if base.exists():
-            files.extend(p for p in base.rglob("*") if p.is_file())
-    return files
+            found |= {p for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    return found
+
+
+def _scanned_files() -> list[Path]:
+    files = set(_tracked_files()) | _files_under(OUTPUT_DIRS)
+    return sorted(p for p in files if p.is_file() and p.name not in SKIP_SCAN)
+
+
+def _text(path: Path) -> str | None:
+    raw = path.read_bytes()
+    return None if b"\0" in raw else raw.decode("utf-8", errors="replace")
 
 
 def _json_keys(obj) -> set[str]:
@@ -40,6 +104,29 @@ def _json_keys(obj) -> set[str]:
     return keys
 
 
+def _pin_valued_numbers(obj) -> list[float]:
+    """JSON numbers whose value is a whole 10- or 14-digit number, however they are written."""
+    if isinstance(obj, bool):
+        return []
+    if isinstance(obj, int | float):
+        x = abs(float(obj))
+        whole = x == x and x != float("inf") and x.is_integer()
+        return [obj] if whole and (1e9 <= x < 1e10 or 1e13 <= x < 1e14) else []
+    if isinstance(obj, dict):
+        return [n for v in obj.values() for n in _pin_valued_numbers(v)]
+    if isinstance(obj, list):
+        return [n for v in obj for n in _pin_valued_numbers(v)]
+    return []
+
+
+def _longest_list(obj) -> int:
+    if isinstance(obj, dict):
+        return max((_longest_list(v) for v in obj.values()), default=0)
+    if isinstance(obj, list):
+        return max([len(obj)] + [_longest_list(v) for v in obj])
+    return 0
+
+
 def test_interim_schemas_hold_no_personal_or_raw_id_columns() -> None:
     files = sorted(INTERIM_DIR.glob("*.parquet")) if INTERIM_DIR.exists() else []
     if not files:
@@ -47,30 +134,40 @@ def test_interim_schemas_hold_no_personal_or_raw_id_columns() -> None:
     for path in files:
         schema = pq.read_schema(path)
         names = set(schema.names)
-        assert not names & FORBIDDEN_COLUMNS, (path.name, sorted(names & FORBIDDEN_COLUMNS))
+        assert not names & INTERIM_FORBIDDEN, (path.name, sorted(names & INTERIM_FORBIDDEN))
         assert str(schema.field("pin_id").type) == "int64"
         assert str(schema.field("doc_id").type) == "int64"
 
 
-def test_outputs_have_no_pin_like_strings_or_forbidden_keys() -> None:
-    for path in _output_files():
-        if path.suffix.lower() in {".png", ".pdf", ".jpg", ".jpeg", ".woff", ".woff2"}:
+def test_tracked_files_and_outputs_hold_no_pin_like_numbers_or_row_keys() -> None:
+    scanned = _scanned_files()
+    assert any(p.name == "DATA.md" for p in scanned)  # the scan really covers the repo
+    for path in scanned:
+        text = _text(path)
+        if text is None:
             continue
-        text = path.read_text(errors="ignore")
+        rel = path.relative_to(ROOT)
         m = PIN_LIKE.search(text)
-        assert m is None, f"PIN-like string {m.group(0)!r} in {path.relative_to(ROOT)}"
+        assert m is None, f"PIN-like number {m.group(0)!r} in {rel}"
         if path.suffix == ".json":
-            keys = _json_keys(json.loads(text))
-            assert not keys & FORBIDDEN_COLUMNS, (path.name, sorted(keys & FORBIDDEN_COLUMNS))
+            obj = json.loads(text)
+            assert not _pin_valued_numbers(obj), (str(rel), _pin_valued_numbers(obj)[:3])
+            bad = _json_keys(obj) & OUTPUT_FORBIDDEN_KEYS
+            assert not bad, (str(rel), sorted(bad))
 
 
 def test_no_row_level_files_outside_data() -> None:
-    for d in ("results", "figures", "docs", "configs", "scripts", "src", "tests"):
-        base = ROOT / d
-        if not base.exists():
+    files = set(_tracked_files()) | _files_under(OUTPUT_DIRS + CODE_DIRS)
+    bad = sorted(str(p.relative_to(ROOT)) for p in files if p.suffix.lower() in ROW_LEVEL_SUFFIXES)
+    assert not bad, bad
+
+
+def test_output_json_holds_no_per_sale_lists() -> None:
+    for path in sorted(_files_under(("results", "docs"))):
+        if path.suffix != ".json":
             continue
-        bad = [p for p in base.rglob("*") if p.suffix.lower() in ROW_LEVEL_SUFFIXES]
-        assert not bad, bad
+        n = _longest_list(json.loads(path.read_text()))
+        assert n <= MAX_LIST_LEN, f"{path.relative_to(ROOT)} has a list of {n:,} entries"
 
 
 def test_data_and_salt_are_git_ignored() -> None:
@@ -79,12 +176,41 @@ def test_data_and_salt_are_git_ignored() -> None:
     assert ".salt" in lines
 
 
-def test_pin_regex_catches_pins() -> None:
-    assert PIN_LIKE.search('{"x": "17031010100123"}')
-    assert PIN_LIKE.search("pin 12-34-567-890-1234 here")
-    assert PIN_LIKE.search("1234567890")
-    assert not PIN_LIKE.search("count 405195, share 0.0612345678901")
-    assert not PIN_LIKE.search('"etag": "50cba9805fac8f76290ce401a610c43f-12"')
+def test_pin_checks_catch_pins_in_any_spelling() -> None:
+    # Built at run time, so no PIN-shaped literal sits in this file.
+    pin14 = "17031" + "01010" + "0123"
+    pin10 = pin14[:10]
+    dashed = "-".join(["12", "34", "567", "890", "1234"])
+    for text in (
+        f'{{"x": "{pin14}"}}',
+        f'{{"pin": {pin14}}}',
+        f'{{"pin": {pin14}.0}}',  # pandas writes this after a NaN upcast
+        repr(float(pin14)),
+        f"{float(pin14):e}",
+        f"{float(pin14):.13e}",
+        f"{float(pin10):e}",
+        pin10,
+        f"pin {dashed} here",
+    ):
+        assert PIN_LIKE.search(text), text
+    for text in (
+        "count 405195, share 0.0612345678901",
+        '"etag": "50cba9805fac8f76290ce401a610c43f-12"',
+        f"{pin14}.5",
+        "1.5e-13",
+        "2026-12-09",
+    ):
+        assert not PIN_LIKE.search(text), text
+    assert _pin_valued_numbers({"a": [1, float(pin14)], "b": {"c": int(pin10)}}) == [
+        float(pin14),
+        int(pin10),
+    ]
+    assert _pin_valued_numbers({"rows": 405_195, "share": 0.25, "flag": True}) == []
+
+
+def test_per_sale_list_guard() -> None:
+    assert _longest_list({"a": {"b": list(range(MAX_LIST_LEN + 1))}}) == MAX_LIST_LEN + 1
+    assert _longest_list({"deciles": list(range(10))}) == 10
 
 
 def test_demo_profiles_are_synthetic() -> None:

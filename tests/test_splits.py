@@ -15,7 +15,7 @@ from avmcp import splits as S
 KEY = "cook-county-avm-conformal/split-key/v1"
 BITS = 14
 # Synthetic parcel numbers, built at run time (no PIN-shaped literal in the repo).
-PINS = ["1703101010" + "0000", "9" * 14, "1" * 14]
+PINS = ["17031" + "01010" + "0000", "9" * 14, "1" * 14]
 
 
 def test_config_matches_the_pinned_key(cfg: dict) -> None:

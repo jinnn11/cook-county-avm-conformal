@@ -39,20 +39,39 @@ reproducible from scratch.
 ## 2. What is read, and privacy
 
 The full file holds buyer and seller names, property addresses, parcel numbers (PINs) and deed
-document numbers. The project handles them as follows (enforced by `tests/test_privacy.py` and
-`tests/test_features.py`):
+document numbers. The project handles them as follows; the list after the bullets says which
+parts the tests check.
 
 - **Column-selective read.** Only the whitelisted features, the target and sale date, two ID
   columns, the sale-validation columns, the filter columns, the ACS columns and a few audit
-  columns are requested from S3 (`configs/features.yaml`, `read_for`). Names, addresses,
-  `meta_pin10` and `meta_tieback_key_pin` are never requested, so they are never downloaded,
-  decoded or written.
+  columns are requested from S3 (`configs/features.yaml`, `read_for`). The column data of names,
+  addresses, `meta_pin10` and `meta_tieback_key_pin` is never requested. Only the file footer,
+  which every Parquet reader must fetch, passes through memory: it carries min/max statistics for
+  every column, these included, and the project never accesses or writes them
+  (`configs/upstream_schema_*.json` store column names and types only).
 - **Hashing.** `meta_pin` and `meta_sale_document_num` are replaced at once by salted SHA-256
   integer IDs (`pin_id`, `doc_id`), used only for grouping. The salt lives in the git-ignored
   `.salt` file; the raw IDs are dropped before anything is written.
+- **Salt-free split keys.** At the same moment the fetch stores `pin_bucket` and `doc_bucket`:
+  14-bit buckets of SHA-256 over a fixed public key and the raw ID, about two dozen homes per
+  bucket, so a bucket is not an identifier. Random splits use them (`avmcp.splits`), so they come
+  out the same on every clone, whatever its salt. They stay in `data/interim` with the hashes.
 - **No row-level output.** Interim tables stay in the git-ignored `data/` directory. `results/`
   and the demo hold aggregates only; the demo will use synthetic "typical homes".
-- **Assessed values are never read** (leakage, see below).
+- **Assessed values are never requested** (leakage, see below).
+
+What the tests check:
+
+- `tests/test_features.py`: the read list holds no never-read column, and every upstream column
+  is classified exactly once.
+- `tests/test_privacy.py`: no interim table holds a name, address or raw-ID column; no git-tracked
+  text file (except `uv.lock`) and no file under `results/`, `figures/` or `docs/` holds a
+  PIN-shaped number (10 or 14 digits, also written as a float or with dashes) or uses an ID or
+  split-key column as a JSON key; no row-level file type (Parquet, CSV, TSV, pickle, NumPy, Arrow,
+  Feather) exists outside `data/`; no JSON list in `results/` or `docs/` has more than 1,000
+  entries; `data/` and `.salt` are git-ignored.
+- Not checkable by a test: that a figure or an aggregate never singles out one sale. The demo
+  hides groups with fewer than 300 test sales.
 
 Column classification (every upstream column is classified exactly once; a new, unclassified
 upstream column stops the fetch):
@@ -73,8 +92,8 @@ Excluded groups:
 | Group | Columns | Reason |
 | --- | ---: | --- |
 | `personal` | 6 | Personal data (names, addresses); never requested from S3 |
-| `identifiers` | 4 | Identifiers; meta_pin and meta_sale_document_num are read and replaced by salted hashes at once (grouping only); the others are never read |
-| `assessed_values` | 15 | Assessed values, which may themselves be informed by the sale (leakage); never read |
+| `identifiers` | 4 | Identifiers; meta_pin and meta_sale_document_num are read and replaced by salted hashes at once (grouping only); the others are never requested from S3 |
+| `assessed_values` | 15 | Assessed values, which may themselves be informed by the sale (leakage); never requested from S3 |
 | `sale_year_price_index` | 1 | Price index for the sale year (look-ahead); a one-year-lagged version is allowed only in robustness R9 |
 | `acs` | 22 | ACS 5-year data joined by sale year (look-ahead for 2017-2023 sales, lagged 1-2 years for 2024-2025 sales); used only for fixed-vintage income groups and robustness R11 |
 | `recent_renovation` | 1 | Renovated within 3 years of the data year, so its timing relative to the sale is unknown; a post-purchase flip signal |

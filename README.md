@@ -20,10 +20,11 @@ metrics, decision rules and fallbacks are fixed in [PREREGISTRATION.md](PREREGIS
 ## Data
 
 The Cook County Assessor's Office publishes the training data of its LightGBM residential model.
-This repo reads a version-pinned copy column by column, so names and addresses are never
-downloaded, replaces parcel and deed numbers with salted hashes, and never republishes records.
-Sources, filters with row counts, the data contract and a glossary are in [DATA.md](DATA.md);
-prior work is in [docs/prior_work.md](docs/prior_work.md).
+This repo reads a version-pinned copy column by column, so the name and address columns are never
+requested (only the file footer, which every Parquet reader fetches, passes through memory, and its
+statistics are never used or written), replaces parcel and deed numbers with salted hashes, and
+never republishes records. Sources, filters with row counts, the data contract and a glossary are
+in [DATA.md](DATA.md); prior work is in [docs/prior_work.md](docs/prior_work.md).
 
 ## Reproduce
 

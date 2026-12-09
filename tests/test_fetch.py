@@ -21,7 +21,7 @@ from avmcp.config import ROOT
 
 # Synthetic parcel numbers, built at run time so that no PIN-shaped literal sits in the repo
 # (tests/test_privacy.py scans every tracked file for one).
-FAKE_PIN = "1703101010" + "0000"
+FAKE_PIN = "17031" + "01010" + "0000"
 OTHER_PIN = "9" * 14
 
 

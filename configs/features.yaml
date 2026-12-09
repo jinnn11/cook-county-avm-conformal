@@ -161,14 +161,14 @@ excluded:
       - loc_property_state
       - loc_property_zip
   identifiers:
-    reason: Identifiers; meta_pin and meta_sale_document_num are read and replaced by salted hashes at once (grouping only); the others are never read
+    reason: Identifiers; meta_pin and meta_sale_document_num are read and replaced by salted hashes at once (grouping only); the others are never requested from S3
     columns:
       - meta_pin
       - meta_pin10
       - meta_tieback_key_pin
       - meta_sale_document_num
   assessed_values:
-    reason: Assessed values, which may themselves be informed by the sale (leakage); never read
+    reason: Assessed values, which may themselves be informed by the sale (leakage); never requested from S3
     columns:
       - meta_mailed_bldg
       - meta_mailed_land
