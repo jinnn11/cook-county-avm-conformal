@@ -114,6 +114,25 @@ def tract_vintage(df: pd.DataFrame) -> dict[str, Any]:
     return out
 
 
+def geography(df: pd.DataFrame) -> dict[str, Any]:
+    """Townships by triad and classes by modeling group (labels for the glossary)."""
+    towns = (
+        df.groupby(["meta_triad_code", "meta_township_code"], observed=True)["meta_township_name"]
+        .first()
+        .reset_index()
+    )
+    out: dict[str, Any] = {"triads": {}, "modeling_groups": {}}
+    for t, g in towns.groupby("meta_triad_code", observed=True):
+        out["triads"][str(t)] = [
+            [str(c), str(nm)]
+            for c, nm in zip(g["meta_township_code"], g["meta_township_name"], strict=True)
+        ]
+    mg = df.groupby([df["meta_modeling_group"].astype(str), df["meta_class"].astype(str)]).size()
+    for (grp, cls), k in mg.items():
+        out["modeling_groups"].setdefault(grp, {})[cls] = int(k)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -233,6 +252,7 @@ def main() -> int:
         "raw": raw,
         "filter_cascade": cascade,
         "sample": smp,
+        "geography": geography(df),
         "extras_train_only_years": extras,
     }
     RESULTS_DIR.mkdir(exist_ok=True)

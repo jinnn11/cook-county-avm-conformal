@@ -1,0 +1,488 @@
+# Data
+
+This file documents where the data come from, what the project reads and never reads, every
+filter with its row counts, the data contract the tests enforce, and the domain terms used in the
+repo. Tables between `BEGIN GENERATED` and `END GENERATED` markers are written by
+`scripts/make_data_md.py` from `results/data_2026.json`, `results/data_2025.json` and
+`results/manifest.json` (run by `make data`); the hand-written prose holds no counts.
+
+Nothing in this file is a model result. Step 1 computes only data-contract facts (row counts, flag
+counts, schema facts and the contract's yearly medians); no model is fitted and no outcome is
+analysed for the test years 2021-2025.
+
+## 1. Sources and version pins
+
+The Cook County Assessor's Office (CCAO) publishes the training data of its residential LightGBM
+model in a public S3 bucket. The project uses the final model run for assessment year 2026 as the
+primary file and the assessment-year 2025 file for the optional robustness check R7. The S3 paths
+are copied from the download list in the
+[model-res-avm README](https://github.com/ccao-data/model-res-avm); the bucket does not allow
+listing, and an earlier 2026 run listed there (`run_id=2026-02-11-recursing-rob`) is not used.
+
+<!-- BEGIN GENERATED: sources -->
+| Assessment year | Role | S3 key | Bytes | ETag | versionId | Last modified | Rows x columns | Columns read |
+| --- | --- | --- | ---: | --- | --- | --- | ---: | ---: |
+| 2026 | primary | `models/inputs/res/2026/run_id=2026-07-30-ecstatic-carly/training_data.parquet` | 200,667,891 | `"50cba9805fac8f76290ce401a610c43f-12"` | `8fg2WipdMtVuMg1Ewh9UcOHLVWf9L4zK` | Tue, 04 Aug 2026 17:30:54 GMT | 405,195 x 203 | 163 |
+| 2025 | robustness R7 (optional) | `models/inputs/res/2025/training_data.parquet` | 205,524,817 | `"c62a225b78016e1de8124ca61188eeac-12"` | `HzamrxgpFKJk0OQQTs23PM00VaRpekGR` | Thu, 20 Feb 2025 17:27:22 GMT | 413,289 x 201 | 161 |
+
+The HEAD checks before and after the last fetch matched every pin.
+<!-- END GENERATED: sources -->
+
+pyarrow's S3 reader cannot ask for a specific object version, so `scripts/01_fetch.py` sends an
+HTTPS HEAD request before the read and again after it and compares `ETag`, `Content-Length` and
+`x-amz-version-id` with the pins in `configs/default.yaml`. Any difference aborts the fetch.
+`--allow-new-version` fetches anyway, records the new pins in `results/manifest.json` and re-runs
+the contract tests, which then show what changed. If the CCAO removes or replaces the file, the
+pins detect it, but the raw data cannot be redistributed, so the pipeline would no longer be
+reproducible from scratch.
+
+## 2. What is read, and privacy
+
+The full file holds buyer and seller names, property addresses, parcel numbers (PINs) and deed
+document numbers. The project handles them as follows (enforced by `tests/test_privacy.py` and
+`tests/test_features.py`):
+
+- **Column-selective read.** Only the whitelisted features, the target and sale date, two ID
+  columns, the sale-validation columns, the filter columns, the ACS columns and a few audit
+  columns are requested from S3 (`configs/features.yaml`, `read_for`). Names, addresses,
+  `meta_pin10` and `meta_tieback_key_pin` are never requested, so they are never downloaded,
+  decoded or written.
+- **Hashing.** `meta_pin` and `meta_sale_document_num` are replaced at once by salted SHA-256
+  integer IDs (`pin_id`, `doc_id`), used only for grouping. The salt lives in the git-ignored
+  `.salt` file; the raw IDs are dropped before anything is written.
+- **No row-level output.** Interim tables stay in the git-ignored `data/` directory. `results/`
+  and the demo hold aggregates only; the demo will use synthetic "typical homes".
+- **Assessed values are never read** (leakage, see below).
+
+Column classification (every upstream column is classified exactly once; a new, unclassified
+upstream column stops the fetch):
+
+<!-- BEGIN GENERATED: columns -->
+| Columns | Count |
+| --- | ---: |
+| Model features (whitelist) | 113 |
+| of which categorical (string or dictionary upstream) | 34 |
+| of which numeric or boolean | 79 |
+| Target and sale date | 2 |
+| Excluded, with a reason (configs/features.yaml) | 88 |
+| Upstream columns in the 2026 file | 203 |
+| Upstream columns in the 2025 file | 201 |
+
+Excluded groups:
+
+| Group | Columns | Reason |
+| --- | ---: | --- |
+| `personal` | 6 | Personal data (names, addresses); never requested from S3 |
+| `identifiers` | 4 | Identifiers; meta_pin and meta_sale_document_num are read and replaced by salted hashes at once (grouping only); the others are never read |
+| `assessed_values` | 15 | Assessed values, which may themselves be informed by the sale (leakage); never read |
+| `sale_year_price_index` | 1 | Price index for the sale year (look-ahead); a one-year-lagged version is allowed only in robustness R9 |
+| `acs` | 22 | ACS 5-year data joined by sale year (look-ahead for 2017-2023 sales, lagged 1-2 years for 2024-2025 sales); used only for fixed-vintage income groups and robustness R11 |
+| `recent_renovation` | 1 | Renovated within 3 years of the data year, so its timing relative to the sale is unknown; a post-purchase flip signal |
+| `condition_code` | 1 | Assessor-coded condition/desirability; can be revised after a sale or an appeal, which would leak into the low-price tier |
+| `duplicates` | 3 | Duplicates of meta_class, meta_township_code and meta_triad_code |
+| `size_thresholds` | 2 | Group thresholds computed by the CCAO over an unknown window; the ind_*_gte_95_percentile flags carry the information |
+| `tax_and_census_ids` | 8 | Tax-district, subdivision and census identifiers; little beyond the location features and high-cardinality IDs invite memorizing small groups (tract geoid kept for grouping only) |
+| `card_and_proration` | 6 | Used by the filters; constant or near-constant afterwards (meta_pin_num_landlines carries the multi-land information) |
+| `owner_status` | 3 | Owner or exemption status can change after the sale |
+| `tax_bill` | 2 | Functions of the assessed value |
+| `sale_process` | 2 | Attributes of the sale process, or of unclear timing |
+| `sale_validation` | 7 | Outputs of sale validation; used only to define samples |
+| `redundant_time` | 5 | Redundant with time_sale_day (both census data-year columns are listed by name) |
+<!-- END GENERATED: columns -->
+
+Why the main exclusions matter for this project:
+
+- **ACS columns** are joined by sale year, but each ACS 5-year release comes out about a year after
+  its final data year, so for most sales they hold data that was not yet public at the time of
+  sale, and the size of that look-ahead differs by test year (section 7). They define fixed-vintage
+  income groups and return only in robustness R11.
+- **`char_recent_renovation` and `meta_cdu`** can be updated after a sale or an appeal; both could
+  leak exactly into the low-price tier the project studies.
+- **`other_ihs_avg_year_index`** is the price index of the sale year itself (look-ahead); a
+  one-year-lagged version is allowed only in robustness R9.
+- **Assessed values, tax bills and owner-exemption status** can be informed by the sale or change
+  after it.
+
+## 3. Filters, with row counts (2026 file)
+
+<!-- BEGIN GENERATED: filters_2026 -->
+| Step | Rule | Rows dropped | Rows left |
+| --- | --- | ---: | ---: |
+| start | all rows in the file | 0 | 405,195 |
+| flt_class | drop classes with fewer than 1,000 rows: 218, 219 | 8 | 405,187 |
+| flt_multicard_known | drop rows with a missing multi-card flag | 3 | 405,184 |
+| flt_single_card | drop multi-card rows (ind_pin_is_multicard == True) | 7,245 | 397,939 |
+| flt_prorated_known | drop rows with a missing proration flag | 0 | 397,939 |
+| flt_not_prorated | drop prorated rows (ind_pin_is_prorated == True) | 755 | 397,184 |
+| assertion | each hashed document ID appears once in the filtered sample | 0 | 397,184 |
+| validation flag | validated = no price reason in sv_outlier_reason1-3 (algorithmic flag) | 24,405 | 372,779 |
+<!-- END GENERATED: filters_2026 -->
+
+1. **Small classes.** Classes with fewer than 1,000 rows in the file are dropped. On the pinned
+   file this removes the two bed-and-breakfast classes (218 and 219, modeling group `BB`).
+2. **Single-card, non-prorated parcels.** Rows are building cards, not sales: a multi-card home
+   has one row per card, and the CCAO splits the sale price across cards. Rows with a missing
+   multi-card flag, multi-card rows and prorated rows are dropped, so each remaining row is one
+   sale of one building.
+3. **An assertion, not a filter.** After step 2 every hashed document ID appears once; duplicate
+   document numbers occur only on multi-card rows.
+4. **Validation flag.** Training and calibration use validated sales only (algorithmic flag = 0),
+   as the CCAO does. Test evaluation is reported on validated sales (primary) and on all filtered
+   sales (robustness R1, hypothesis H3). The final `sv_is_outlier`, which includes the 2025 human
+   review, is a 2025-only sensitivity check (R12).
+
+## 4. Data contract (2026 file)
+
+`tests/test_contract.py` asserts the values in this section against numbers typed into the
+test by hand and checked against the file on 2026-12-09; it does not read them back from
+`results/`.
+
+### Before the filters
+
+<!-- BEGIN GENERATED: raw_by_year_2026 -->
+| Sale year | Rows | Flagged by `sv_is_outlier` | Median price |
+| --- | ---: | ---: | ---: |
+| 2017 | 48,840 | 6.2% | $234,000 |
+| 2018 | 49,252 | 6.3% | $239,000 |
+| 2019 | 47,452 | 6.4% | $249,000 |
+| 2020 | 48,797 | 5.6% | $275,000 |
+| 2021 | 50,368 | 5.8% | $310,000 |
+| 2022 | 47,373 | 6.5% | $319,300 |
+| 2023 | 38,566 | 6.2% | $320,000 |
+| 2024 | 36,627 | 5.7% | $350,000 |
+| 2025 | 37,920 | 6.8% | $370,000 |
+| **All** | **405,195** |  |  |
+<!-- END GENERATED: raw_by_year_2026 -->
+
+<!-- BEGIN GENERATED: raw_facts_2026 -->
+- Rows 405,195; distinct sale documents (sales) 400,935; rows without a document number 0.
+- Sale dates 2017-01-01 to 2025-12-31; 38 townships; 848 neighborhoods (`meta_nbhd_code`).
+- Multi-card rows 7,245, belonging to 2,985 sale documents; rows with a missing multi-card flag 3; rows whose document number repeats 7,245, all of them multi-card: yes.
+- Prorated rows 812.
+- Price: minimum $10,001, 1st percentile $25,100, median $290,000, 99th percentile $1,865,000, maximum $32,500,000.
+- Classes with fewer than 1,000 rows: 218 (7 rows, modeling group BB), 219 (1 row, modeling group BB).
+- `meta_year` equals the sale year on 405,195 of 405,195 rows.
+
+Rows by property class:
+
+| Class | Rows |
+| --- | ---: |
+| 202 | 41,473 |
+| 203 | 122,538 |
+| 204 | 17,711 |
+| 205 | 28,961 |
+| 206 | 13,562 |
+| 207 | 9,618 |
+| 208 | 4,487 |
+| 209 | 2,171 |
+| 210 | 5,601 |
+| 211 | 58,899 |
+| 212 | 3,650 |
+| 218 | 7 |
+| 219 | 1 |
+| 234 | 33,402 |
+| 278 | 33,988 |
+| 295 | 29,126 |
+<!-- END GENERATED: raw_facts_2026 -->
+
+### After the filters
+
+<!-- BEGIN GENERATED: filtered_by_year_2026 -->
+| Sale year | Filtered sales | Validated (algorithmic flag) | Validated (final flag) | Flagged (algorithmic) |
+| --- | ---: | ---: | ---: | ---: |
+| 2017 | 47,533 | 44,517 | 44,517 | 6.3% |
+| 2018 | 48,358 | 45,262 | 45,262 | 6.4% |
+| 2019 | 46,526 | 43,521 | 43,521 | 6.5% |
+| 2020 | 47,945 | 45,241 | 45,241 | 5.6% |
+| 2021 | 49,497 | 46,579 | 46,579 | 5.9% |
+| 2022 | 46,519 | 43,460 | 43,460 | 6.6% |
+| 2023 | 37,834 | 35,444 | 35,444 | 6.3% |
+| 2024 | 36,019 | 33,957 | 33,957 | 5.7% |
+| 2025 | 36,953 | 34,798 | 34,399 | 5.8% |
+| **Total** | **397,184** | **372,779** | **372,380** |  |
+
+Test years 2021-2025: 206,822 filtered sales, 194,238 validated under the algorithmic flag. Filtered rows with no sale-validation run (`sv_run_id` missing): 13; they carry no reason and count as validated.
+<!-- END GENERATED: filtered_by_year_2026 -->
+
+## 5. Sale validation and the algorithmic flag
+
+The CCAO's sale-validation pipeline ([model-sales-val](https://github.com/ccao-data/model-sales-val))
+compares each sale's price with its peer group and attaches up to three reasons
+(`sv_outlier_reason1-3`). Its README states that `sv_is_outlier` is true only if a price outlier
+reason is assigned; the other reasons are supplementary. So the project defines the
+**algorithmic flag** as "any price reason in `sv_outlier_reason1-3`" (`configs/default.yaml`,
+`validation_flag.price_reasons`). It is defined the same way in every sale year, which the final
+flag is not (section 6). A reason string outside the configured lists stops the fetch.
+
+<!-- BEGIN GENERATED: validation_2026 -->
+| Reason string | Kind | Rows carrying it (all 2026 rows) |
+| --- | --- | ---: |
+| `Non-person sale` | supplementary (H3 group c) | 167,103 |
+| `Statistical Anomaly` | supplementary (H3 group c) | 69,274 |
+| `Short-term owner` | non-market (H3 group b) | 29,299 |
+| `PTAX-203 Exclusion` | non-market (H3 group b) | 24,614 |
+| `Low price per square foot` | price | 13,498 |
+| `Low price` | price | 13,063 |
+| `High price` | price | 5,234 |
+| `High price per square foot` | price | 4,625 |
+| `Family Sale` | non-market (H3 group b) | 3,225 |
+| `Price swing / Home flip` | non-market (H3 group b) | 70 |
+| `Raw price threshold` | price | 4 |
+
+Algorithmic flag against the published `sv_is_outlier`, on every row without a human review:
+
+|  | sv_is_outlier = False | sv_is_outlier = True |
+| --- | ---: | ---: |
+| algorithmic flag = False | 375,337 | 0 |
+| algorithmic flag = True | 0 | 23,590 |
+
+Rows with no sale-validation run (`sv_run_id` missing): 7,249, of which single-card 13; flagged among them: 0.
+<!-- END GENERATED: validation_2026 -->
+
+Because a flag needs a price deviation, scoring intervals on validated sales only removes, by
+construction, many of the sales an interval would miss. H3 therefore splits flagged sales into
+(a) price reasons only, (b) a price reason plus a non-market reason (PTAX-203 exclusion, family
+sale, short-term owner, or home flip) and (c) a price reason plus only "Non-person sale" or
+"Statistical Anomaly". Group sizes on the filtered sales of the training-only years:
+
+<!-- BEGIN GENERATED: flag_types_2017_2020 -->
+| Sale year | Validated | (a) price only | (b) price + non-market | (c) price + supplementary only |
+| --- | ---: | ---: | ---: | ---: |
+| 2017 | 44,517 | 651 | 1,368 | 997 |
+| 2018 | 45,262 | 679 | 1,220 | 1,197 |
+| 2019 | 43,521 | 644 | 1,139 | 1,222 |
+| 2020 | 45,241 | 609 | 811 | 1,284 |
+<!-- END GENERATED: flag_types_2017_2020 -->
+
+## 6. The 2025 validation-regime change (human review)
+
+For assessment year 2026 the CCAO added analyst hand-review to sale validation, and analyst
+decisions now override the algorithm (model-res-avm README, assessment-year-2026 changelog). The
+review fields exist only in the 2026 file and only for sales in 2025.
+
+<!-- BEGIN GENERATED: review_2025 -->
+- Rows with a human review (`sv_review_json`): 6,268, all with sale year 2025 and sale dates 2025-01-01 to 2025-10-23: 16.5% of that year's rows.
+- Every reviewed row's `sv_outlier_reason` starts with `Review:`: yes. Analyst labels: Valid Sale 4,958, Major Characteristic Change 743, Non-Arms-Length 508, Flip 59.
+- `has_characteristic_change` in the review JSON: `no` 4,029, `yes_minor` 1,749, `yes_major` 490.
+- After the filters: 6,249 reviewed sales. Of the 907 the algorithm flagged, 188 (21%) were judged valid; of the 5,342 it kept, 587 were judged outliers (Major Characteristic Change 587). Analyst labels after the filters: Valid Sale 4,943, Major Characteristic Change 740, Non-Arms-Length 507, Flip 59.
+<!-- END GENERATED: review_2025 -->
+
+The reviewed sales are not a random sample, so these shares do not generalize to other sales.
+The review shows that the price filter errs in both directions: it flags sales an analyst judged
+valid, and it keeps sales an analyst excluded, almost all for a major characteristic change. The
+primary flag stays algorithmic in every year; 2025 is also reported under the final flag (R12).
+
+## 7. ACS vintage: look-ahead that differs by test year
+
+<!-- BEGIN GENERATED: acs_vintage -->
+| Sale year | ACS data year | Offset (years) | Rows |
+| --- | ---: | ---: | ---: |
+| 2017 | 2017 | 0 | 48,836 |
+| 2018 | 2018 | 0 | 49,250 |
+| 2019 | 2019 | 0 | 47,452 |
+| 2020 | 2020 | 0 | 48,797 |
+| 2021 | 2021 | 0 | 50,368 |
+| 2022 | 2022 | 0 | 47,373 |
+| 2023 | 2023 | 0 | 38,566 |
+| 2024 | 2023 | -1 | 36,626 |
+| 2025 | 2023 | -2 | 37,920 |
+
+Rows by offset (ACS data year minus sale year), 2026 file: -2: 37,920, -1: 36,626, 0: 330,642; missing 7. 2025 file: -1: 34,480, 0: 378,796.
+
+Tract keys on the filtered 2017-2020 sales (the years before the first test year):
+
+| Sale year | ACS tracts | Census tract = ACS tract | Rows in a tract seen in 2019 | Rows missing ACS income |
+| --- | ---: | ---: | ---: | ---: |
+| 2017 | 1,271 | 100.0% | 100.0% | 0.00% |
+| 2018 | 1,272 | 100.0% | 99.9% | 0.00% |
+| 2019 | 1,269 | 100.0% | 100.0% | 0.00% |
+| 2020 | 1,282 | 100.0% | 96.0% | 0.23% |
+<!-- END GENERATED: acs_vintage -->
+
+The ACS data year equals the sale year for 2017-2023 sales and stops at 2023 for later sales, so
+the joined values are look-ahead for most sales and lagged by one to two years for 2024-2025
+sales. Kept as features, they would leak future neighborhood data into some test years and not
+others, which could fake year-to-year coverage changes. Income quintiles therefore use one fixed
+vintage (ACS 5-year 2019, read from the 2019 rows of each tract, with the nearest available vintage
+for tracts without a 2019 sale). The 2020 census redrew some tract boundaries; the table above
+shows how many 2020 sales fall in a tract that also appears in 2019. The same share for the test
+years will be measured when the income groups are built, not here.
+
+## 8. The IHS price index and its area key (optional R9)
+
+`other_ihs_avg_year_index` comes from the DePaul Institute for Housing Studies (IHS) Cook County
+House Price Index. R9 needs a one-year-lagged version, so the data step checked which area the index is
+defined on, using 2017-2020 rows only:
+
+<!-- BEGIN GENERATED: ihs_index -->
+Distinct values of `other_ihs_avg_year_index` per sale year: 2017: 35, 2018: 35, 2019: 35, 2020: 35; rows missing it (2017-2020): 608.
+
+| Candidate area key (within sale year) | Year x area groups | Most distinct index values in a group | Groups with one value | Rows in groups with more than one |
+| --- | ---: | ---: | ---: | ---: |
+| `loc_census_tract_geoid` | 5,026 | 2 | 99.98% | 0.02% |
+| `meta_nbhd_code` | 3,348 | 3 | 92.08% | 18.79% |
+| `loc_census_puma_geoid` | 132 | 3 | 47.73% | 52.74% |
+| `meta_township_code` | 152 | 7 | 63.82% | 57.42% |
+| `loc_tax_municipality_name` | 508 | 20 | 66.54% | 69.39% |
+<!-- END GENERATED: ihs_index -->
+
+Within a sale year the census tract almost determines the index value, while PUMA, township and
+neighborhood do not, so the index areas nest census tracts. An R9 lookup can therefore be keyed on
+(tract, sale year), taking the previous year's value for the same tract. Tracts redrawn in 2020
+will need a crosswalk or a carry-forward by hashed PIN for 2021 sales.
+
+## 9. The 2025-vintage file (optional robustness R7)
+
+The assessment-year 2025 file has no `sv_outlier_reason` and no review fields, so it uses the
+same algorithmic flag; its sale validation comes from an earlier run, so its counts differ
+slightly from the 2026 file for the same sale years.
+
+<!-- BEGIN GENERATED: file_2025 -->
+Rows 413,289, sales 409,034, sale dates 2016-01-01 to 2024-12-27, 38 townships, 848 neighborhoods; no human-review rows; the algorithmic flag equals `sv_is_outlier` on every row: yes.
+
+| Step | Rule | Rows dropped | Rows left |
+| --- | --- | ---: | ---: |
+| start | all rows in the file | 0 | 413,289 |
+| flt_class | drop classes with fewer than 1,000 rows: 218, 219 | 7 | 413,282 |
+| flt_multicard_known | drop rows with a missing multi-card flag | 3 | 413,279 |
+| flt_single_card | drop multi-card rows (ind_pin_is_multicard == True) | 7,195 | 406,084 |
+| flt_prorated_known | drop rows with a missing proration flag | 0 | 406,084 |
+| flt_not_prorated | drop prorated rows (ind_pin_is_prorated == True) | 773 | 405,311 |
+| assertion | each hashed document ID appears once in the filtered sample | 0 | 405,311 |
+| validation flag | validated = no price reason in sv_outlier_reason1-3 (algorithmic flag) | 24,232 | 381,079 |
+
+| Sale year | Filtered sales | Validated (algorithmic flag) |
+| --- | ---: | ---: |
+| 2016 | 47,228 | 44,240 |
+| 2017 | 47,530 | 44,674 |
+| 2018 | 48,356 | 45,414 |
+| 2019 | 46,524 | 43,652 |
+| 2020 | 47,941 | 45,329 |
+| 2021 | 49,490 | 46,663 |
+| 2022 | 46,509 | 43,573 |
+| 2023 | 37,816 | 35,471 |
+| 2024 | 33,917 | 32,063 |
+| **Total** | **405,311** | **381,079** |
+<!-- END GENERATED: file_2025 -->
+
+## 10. License and attribution
+
+No explicit data license is stated: the S3 files carry none, the model-res-avm README states none
+for the data, and the county portal's "Assessor - Parcel Sales" dataset (`wvhk-k5uv`) has an
+empty license field with attribution to the Cook County Assessor's Office. The files are public
+records that the CCAO invites the public to download. This repo therefore never republishes
+records: it ships its own code (MIT), aggregate metrics and figures, with attribution to the CCAO.
+The CCAO's code is AGPL-3; none of it is copied here, and anything needed is re-implemented and
+cited.
+
+## 11. Glossary
+
+**Geography and property types**
+
+<!-- BEGIN GENERATED: geography -->
+| Triad | Area | Townships | Township (code) |
+| --- | --- | ---: | --- |
+| 1 | City of Chicago | 8 | Hyde Park (70), Jefferson (71), Lake (72), Lake View (73), North Chicago (74), Rogers Park (75), South Chicago (76), West Chicago (77) |
+| 2 | North suburbs | 13 | Barrington (10), Elk Grove (16), Evanston (17), Hanover (18), Leyden (20), Maine (22), New Trier (23), Niles (24), Northfield (25), Norwood Park (26), Palatine (29), Schaumburg (35), Wheeling (38) |
+| 3 | South and west suburbs | 17 | Berwyn (11), Bloom (12), Bremen (13), Calumet (14), Cicero (15), Lemont (19), Lyons (21), Oak Park (27), Orland (28), Palos (30), Proviso (31), Rich (32), River Forest (33), Riverside (34), Stickney (36), Thornton (37), Worth (39) |
+
+Rows by modeling group and class (2026 file, before filters):
+
+| Modeling group | Classes (rows) |
+| --- | --- |
+| BB | 218 (7), 219 (1) |
+| MF | 203 (8), 204 (3), 205 (24), 206 (72), 210 (3), 211 (58,876), 212 (3,650), 278 (4) |
+| SF | 202 (41,473), 203 (122,530), 204 (17,708), 205 (28,937), 206 (13,490), 207 (9,618), 208 (4,487), 209 (2,171), 210 (5,598), 211 (23), 234 (33,402), 278 (33,984), 295 (29,126) |
+<!-- END GENERATED: geography -->
+
+- **PIN.** Property index number, the parcel ID. Here only as a salted hash (`pin_id`).
+- **Card.** One building on a parcel. A multi-card parcel has several buildings and one row per
+  card in the training data; the CCAO prorates the sale price across them.
+- **Township.** The CCAO's assessment geography; every township lies in one triad.
+- **Triad.** Cook County is reassessed in three parts, one each year on a three-year cycle: the
+  City of Chicago, the north suburbs and the south and west suburbs.
+- **Neighborhood (`meta_nbhd_code`).** The CCAO's assessment neighborhood: a five-digit code whose
+  first two digits are the township code.
+- **Modeling group (`meta_modeling_group`).** The CCAO's grouping of classes. In this file `SF`
+  holds the single-family and townhome classes, `MF` mostly classes 211 and 212, and `BB` the
+  bed-and-breakfast classes 218 and 219 (table above).
+- **Class codes** (CCAO, "Definitions for the Codes for Classification of Real Property"):
+
+| Class | Definition |
+|---|---|
+| 202 | One-story residence, any age, up to 999 sq ft |
+| 203 | One-story residence, any age, 1,000 to 1,800 sq ft |
+| 204 | One-story residence, any age, 1,801 sq ft and over |
+| 205 | Two-or-more-story residence, over 62 years of age, up to 2,200 sq ft |
+| 206 | Two-or-more-story residence, over 62 years of age, 2,201 to 4,999 sq ft |
+| 207 | Two-or-more-story residence, up to 62 years of age, up to 2,000 sq ft |
+| 208 | Two-or-more-story residence, up to 62 years of age, 3,801 to 4,999 sq ft |
+| 209 | Two-or-more-story residence, any age, 5,000 sq ft and over |
+| 210 | Old-style row house (town home), over 62 years of age |
+| 211 | Apartment building with 2 to 6 units, any age |
+| 212 | Mixed-use commercial/residential building, 6 units or fewer, under 20,000 sq ft |
+| 218, 219 | Licensed bed and breakfast with six or fewer rentable units (218: one unit owner-occupied with a homeowner exemption; 219: none owner-occupied). Dropped by filter 1 |
+| 234 | Split-level residence with a lower level below grade, all ages and sizes |
+| 278 | Two-or-more-story residence, up to 62 years of age, 2,001 to 3,800 sq ft |
+| 295 | Individually owned townhome or row house, up to 62 years of age |
+
+The class-group comparison (R8) sets single-family and townhome classes (202-210, 234, 278, 295)
+against small multi-unit buildings (211, 212).
+
+**Sale validation**
+
+- **Arm's-length sale.** A sale between unrelated, willing parties on market terms; the sales an
+  assessment model should learn from.
+- **Algorithmic flag.** This project's validation flag: any price reason in
+  `sv_outlier_reason1-3`. The price reasons are a low or high price, or price per square foot,
+  relative to the sale's peer group, and `Raw price threshold` (a price above a manually set
+  ceiling).
+- **Validated sale.** A sale without the algorithmic flag.
+- The supplementary reasons, as the model-sales-val README defines them:
+  - **PTAX-203 Exclusion.** Answers on the Illinois Real Estate Transfer Declaration (form
+    PTAX-203, filed with most transfers) indicate the sale should be excluded.
+  - **Family Sale.** The buyer's and seller's last names match.
+  - **Short-term owner.** Too few days since the property's previous transaction.
+  - **Price swing / Home flip.** A large price swing together with a short-term owner.
+  - **Non-person sale.** A keyword suggests a non-person party (for example a bank, a real-estate
+    firm or a builder).
+  - **Statistical Anomaly.** Flagged by an unsupervised isolation-forest model.
+
+**Ratio-study statistics** (ratio = predicted value / sale price). The project cites the IAAO
+*Standard on Ratio Studies* approved in September 2026, which replaced the 2013 edition (see
+[docs/prior_work.md](docs/prior_work.md)); the thresholds below are from the 2026 edition.
+
+- **COD, coefficient of dispersion.** 100 x the mean absolute deviation of ratios from the median
+  ratio, divided by the median ratio: horizontal uniformity. The 2026 standard's general range for
+  improved residential property is 5.0 to 15.0 (4.0 to 10.0 for newer or more homogeneous areas).
+- **PRD, price-related differential.** Mean ratio divided by the sale-weighted mean ratio
+  (total predicted value over total sale price). Above 1 suggests regressivity; 0.98 to 1.03 is the
+  acceptable range, and the 2026 standard says this is the last edition to accept it.
+- **PRB, price-related bias.** The percentage change in ratios when value doubles, from a
+  regression of ratio deviations on the log2 of a market-value proxy. Below 0 suggests
+  regressivity; -0.05 to 0.05 is the acceptable range.
+- **VEI, vertical equity indicator.** New in the 2026 standard and its preferred vertical-equity
+  measure: it compares the median ratios of the lowest and highest value groups of a market-value
+  proxy; -10% to 10% is acceptable.
+- **MKI, modified Kakwani index.** A Gini-based vertical-equity index that the CCAO reports
+  alongside COD, PRD and PRB.
+- **Regressivity.** Lower-priced homes assessed at higher ratios than higher-priced homes, so their
+  owners pay a larger share of the tax burden.
+
+**Other terms**
+
+- **AVM.** Automated valuation model: a model that estimates a property's market value.
+- **ACS 5-year estimates.** American Community Survey estimates pooled over five years and labelled
+  by the final year; published about a year after that year.
+- **IHS index.** The DePaul Institute for Housing Studies Cook County House Price Index.
+- **Predicted-price decile.** The project's price tiers: deciles of one reference prediction, with
+  cut points set on calibration data, so a home's tier is known before it sells.
+- **Coverage.** The share of sales whose log price falls inside the interval.
+
+## 12. Prior work
+
+The novelty search (conformal prediction with Cook County, assessors, AVMs, property
+tax and house prices; equalized coverage with housing; Mondrian conformal with house prices; and
+the CCAO's GitHub issues), the IAAO edition check and the Federal Register check for the AVM rule
+are written up with sources in [docs/prior_work.md](docs/prior_work.md). The repo never claims to
+be first.
