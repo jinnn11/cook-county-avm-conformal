@@ -2578,14 +2578,16 @@ def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
         return [
             f"Measured on a fresh clone of commit `{X('commit')}` with no `data/` "
             f"({X('date')}; {X('machine')}): `make setup` and then each step of `make all`, "
-            "timed by `scripts/reproduce.py`. The timings vary between runs.",
+            "timed by `scripts/reproduce.py`. uv's package cache was already filled, so `make "
+            "setup` downloaded nothing; `make data` read the pinned data files over the network again. The "
+            "timings vary between runs.",
             "",
             *table(["Step", "Wall-clock time"], rows),
             "",
             (
                 f"All {X('comparison/files_compared', 'num')} results files of that run equal the "
                 "committed ones byte for byte, apart from the timings in `results/runtime.json` "
-                "(now that run's)."
+                "(now that run's, with finer timings: the tuning grid, each test year's models)."
                 if same
                 else "Results files of that run that differ from the committed ones: "
                 + ", ".join(
@@ -2593,6 +2595,20 @@ def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
                     for i in range(len(cmp["differing_files"]))
                 )
                 + " (`results/reproduce.json` has the details)."
+            )
+            + (
+                " The only other tracked file the run changed was this README's table of "
+                "timings: the figures, the demo data, RESULTS.md, MODEL_CARD.md and DATA.md it "
+                "regenerated came out identical."
+                if cmp["other_tracked_files_changed"] == ["README.md"]
+                else " Other tracked files the run changed: "
+                + ", ".join(
+                    f"`{X(f'comparison/other_tracked_files_changed/{i}')}`"
+                    for i in range(len(cmp["other_tracked_files_changed"]))
+                )
+                + "."
+                if cmp["other_tracked_files_changed"]
+                else ""
             ),
             "",
         ]

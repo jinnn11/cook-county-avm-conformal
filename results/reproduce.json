@@ -1,0 +1,63 @@
+{
+ "note": "A fresh clone of the commit below, with no data/, ran `make setup` and then each step of `make all` (ROBUST=all), timed by scripts/reproduce.py; seconds are wall-clock and vary between runs. comparison: every tracked results file of that run against the cloned commit's, byte for byte (runtime.json excluded: wall-clock times); not_rewritten lists tracked results files the run did not write; other_tracked_files_changed lists the other tracked files the run changed.",
+ "written_by": "scripts/reproduce.py",
+ "commit": "fcc8ba6",
+ "date": "2026-12-10",
+ "machine": "Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads, shared laptop",
+ "steps": [
+  {
+   "target": "setup",
+   "seconds": 0.6
+  },
+  {
+   "target": "data",
+   "seconds": 70.7
+  },
+  {
+   "target": "tune",
+   "seconds": 492.6
+  },
+  {
+   "target": "point",
+   "seconds": 1397.9
+  },
+  {
+   "target": "intervals",
+   "seconds": 2.8
+  },
+  {
+   "target": "evaluate",
+   "seconds": 71.0
+  },
+  {
+   "target": "robust",
+   "seconds": 2676.0
+  },
+  {
+   "target": "figures",
+   "seconds": 9.5
+  },
+  {
+   "target": "demo",
+   "seconds": 8.4
+  },
+  {
+   "target": "report",
+   "seconds": 0.3
+  }
+ ],
+ "total_seconds": 4729.8,
+ "comparison": {
+  "files_compared": 25,
+  "identical": 25,
+  "differing_files": [],
+  "not_rewritten": [],
+  "untracked_results_files": [],
+  "excluded": [
+   "results/runtime.json"
+  ],
+  "other_tracked_files_changed": [
+   "README.md"
+  ]
+ }
+}

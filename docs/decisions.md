@@ -883,3 +883,13 @@ changed.
      reserves the 2025 file for R7, so R9's post-hoc use of it (the index-revision comparison) is
      listed with the deviation in RESULTS.md. No number was found that does not trace to a results
      key; the generated texts were already checked by the tests.
+126. **Fresh-clone result.** The clone of commit `fcc8ba6` ran `make setup` and every step of
+     `make all` (ROBUST=all) in 4,729.8 s, 78.8 minutes (`results/reproduce.json`). All 25 tracked
+     results files equal the committed ones byte for byte apart from `results/runtime.json`, and
+     the only other tracked file the run changed was the README's timing table: the figures, the
+     demo data, RESULTS.md, MODEL_CARD.md and DATA.md came out identical. The first comparison
+     listed a file "EADME.md": `git status --porcelain` output was stripped before parsing, which
+     cut the first line's status column; `scripts/reproduce.py` now keeps it, and the rerun
+     comparison is the one recorded. The commits after `fcc8ba6` change only documentation and the
+     scripts that write the README and the comparison, so the run stands for the committed results.
+     The clone was deleted afterwards.

@@ -194,7 +194,13 @@ def compare(clone: Path) -> None:
                 else []
             )
             differing.append({"file": name, "keys": keys[:20], "n_keys": len(keys)})
-    status = git(clone, "status", "--porcelain", "--untracked-files=all").splitlines()
+    status = subprocess.run(  # not git(): stripping would cut the first line's status column
+        ["git", "status", "--porcelain", "--untracked-files=all"],
+        cwd=clone,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
     changed = sorted(line[3:] for line in status if not line[3:].startswith("results/"))
     new_results = sorted(
         line[3:] for line in status if line.startswith("??") and line[3:].startswith("results/")
