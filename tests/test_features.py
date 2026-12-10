@@ -7,9 +7,10 @@ from pathlib import Path
 import pytest
 
 from avmcp import features as F
-from avmcp.config import DATA_DIR, RESULTS_DIR
+from avmcp.config import DATA_DIR
 
 MODEL_DIR = DATA_DIR / "models"
+PRED_DIR = DATA_DIR / "predictions"
 NON_TEXT_MODEL_SUFFIXES = {".pkl", ".pickle", ".joblib", ".bin", ".lgb", ".model"}
 
 LEAKY_PREFIXES = (
@@ -104,11 +105,14 @@ def test_saved_models_use_only_whitelisted_columns() -> None:
     assert not other, f"save models as LightGBM text (.txt) under data/models: {other[:3]}"
     models = _saved_model_feature_names()
     if not models:
-        assert not (RESULTS_DIR / "point_metrics.json").exists(), (
-            "results/point_metrics.json exists, so Day 2 ran, but data/models holds no "
-            "LightGBM text model to check"
+        # "The point models ran here" is judged by a git-ignored output of the same run, not by
+        # the tracked results/point_metrics.json, which a fresh clone (and CI) has without data/.
+        predictions = sorted(PRED_DIR.glob("origin_*.parquet"))
+        assert not predictions, (
+            "data/predictions holds model predictions, so the point models ran on this machine, "
+            "but data/models holds no LightGBM text model to check"
         )
-        pytest.skip("no saved models yet (Day 2 saves every model as LightGBM text in data/models)")
+        pytest.skip("no saved models here (a fresh clone or CI: data/ is git-ignored)")
     upstream = {n for y in (2025, 2026) for n, _ in F.load_upstream_schema(y)}
     for path, names in models:
         where = path.relative_to(MODEL_DIR).as_posix().lower()

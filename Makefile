@@ -13,7 +13,7 @@ export VECLIB_MAXIMUM_THREADS=5
 export NUMEXPR_NUM_THREADS=5
 export LOKY_MAX_CPU_COUNT=5
 
-.PHONY: setup data tune point intervals evaluate robust figures demo report all test lint format clean-interim
+.PHONY: setup data tune point intervals evaluate robust figures demo report all test fresh-check lint format clean-interim
 
 setup:            ## install the locked environment
 	$(UV) sync
@@ -57,6 +57,11 @@ all: data tune point intervals evaluate robust figures demo report
 
 test:             ## fast tests (no data needed), as in CI
 	$(PYTEST) -q -m "not slow"
+
+fresh-check:      ## CI's steps on a fresh clone of HEAD in a temporary directory (no data/, no caches)
+	@tmp=$$(mktemp -d) && git clone -q . "$$tmp/repo" && cd "$$tmp/repo" && \
+	  $(UV) sync --frozen -q && $(UV) run ruff check . && $(UV) run ruff format --check . && \
+	  $(UV) run pytest -q -m "not slow"; status=$$?; rm -rf "$$tmp"; exit $$status
 
 lint:
 	$(UV) run ruff check .
