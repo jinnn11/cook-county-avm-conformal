@@ -700,3 +700,95 @@ changed.
      the sale dates, and a from-scratch 500-replicate neighbourhood x month bootstrap interval for
      SCP-A's cheapest decile (within 0.5 points of the reported one). All agree (to 1e-6 for the
      point values).
+
+## 2026-12-10 (step 5: figures, demo and write-up)
+
+### Figures
+
+102. **Figure 1's fonts.** Panel (a) is TikZ in `figures/overview.tex`, with a TikZ
+     preamble (Helvetica via `helvet`, sans-serif maths). Panels (b) and (c) are drawn by
+     matplotlib's PGF backend through pdflatex with the same preamble, so their text is set by
+     the same TeX fonts, and placed with `\includegraphics` in the one standalone figure. The
+     `text.usetex` route was not used: it needs the cm-super Type 1 fonts, which are not
+     installed. PNGs come from `pdftoppm -r 300`; the 1200 x 630 thumbnail is the whole figure
+     scaled onto a white canvas, not a crop, so the panels stay readable together.
+103. **Figure 1's counts come from results.** `scripts/06_figures.py` writes
+     `figures/overview_numbers.tex` (sales after filters, features, methods, validated test
+     sales per year, the target level) from results/*.json, and `tests/test_figures.py` checks
+     that the file is what the script writes and that `overview.tex` holds no literal count. Two
+     numbers in the design panel are protocol settings, not results: arm A's calibration share
+     of homes and arm B's calibration months, read from `configs/default.yaml` (the registered
+     settings file).
+104. **Reproducible figure files.** pdflatex and the PGF backend stamp dates into PDFs, so
+     `SOURCE_DATE_EPOCH` and `FORCE_SOURCE_DATE` are fixed (to 2026-12-10, computed from a
+     calendar date so the privacy scan's long-number pattern does not fire on the script) and
+     matplotlib's PDF date metadata is dropped; a rerun rewrites identical files.
+105. **No second y-axis.** The validated-vs-all plot shows the flagged share by decile in its own
+     aligned panel under the coverage panel instead of on a second scale.
+106. **Intervals in the plots** are the neighbourhood x month block intervals of
+     `results/coverage_grid.json` (the primary block). The coarser neighbourhood x year rule is
+     registered for the H1-H4 readouts, which the tables report with both intervals.
+107. **Colours.** One shared style (`src/avmcp/plotting.py`) with a categorical palette checked
+     for colour-vision separation and contrast (light: #257de0, #f47230, #00b894). The demo's
+     dark mode uses darker steps of the same hues (#338ced, #e76624, #00a888), checked against
+     its dark background, not an automatic inversion.
+108. **Result plots.** Coverage by test year, validated vs all sales, township coverage, miss
+     direction by decile (split by repeat-sale status) and the optional income-quintile plot.
+     The miss-direction plot needed decile x repeat-sale shares, which `04_evaluate.py` now
+     writes to `secondary.json` (`miss_direction_by_decile_and_repeat_pooled`, commit fd5a575);
+     no registered readout changed. `point_metrics.json` gained `feature_counts` (commit
+     e58629a) so the README cites the feature counts from results.
+
+### Demo
+
+109. **Chart library.** Chart.js 4.6.3, the UMD build, taken from the release tarball on the
+     project's GitHub release page. That tarball's bytes differ from the npm registry's, so the
+     npm tarball was fetched too and checked against its published integrity hash; the extracted
+     UMD file and license are byte-identical in both. `docs/vendor/README.md` records the source and the
+     SHA-256 of the two vendored files, and `tests/test_demo.py` checks them.
+110. **Coverage tab.** Validated test sales only, copied from `results/coverage_grid.json` with
+     its month-block intervals. Groups with fewer than 300 test sales in the period are hidden
+     and counted (the project's rule; the same minimum as the worst-group readouts,
+     `min_group_for_worst`, which a test keeps equal). Townships are listed by name; more than 12
+     groups switch the chart to horizontal bars.
+111. **Typical-home profiles.** For each of the 38 townships, building size and year built at the
+     25th, 50th and 75th percentiles of the township's validated single-family sales in the 2025
+     origin's training window (2021-2024; 2024 alone would leave a township with 77 sales,
+     below the 300-sale principle), and every other model feature at the median (numbers) or
+     mode (categories) of the same sales. Size is rounded to 10 square feet and year built to
+     the year. The profiles are scored with the 2025 models as sales on 2025-07-01, exactly as
+     test sales are scored (time frozen at the window's end, plus the trend correction for the
+     months after it), and ACI-dec uses its July quantile. The export reproduces the saved 2025 predictions from the same scoring path (to
+     1e-9) and the saved 2025 interval bounds from the demo's interval rules (to 1e-5) before it
+     writes anything. The page shows arm B's point value (the reference model) and notes arm A's,
+     with dollars rounded to the nearest $1,000.
+112. **Demo privacy checks.** Fast: `docs/data` holds only the two files, every coverage row has
+     at least 300 test sales and only aggregate keys, and the profiles are exactly the 342
+     township x size x age combinations with no sale-level field. Slow: the profiles are rebuilt
+     from `data/interim` with the export's own code, their sizes and years must equal the
+     published ones, and no row of the 2026 file (filtered or not) may equal a profile on every
+     non-calendar feature. `.gitignore` keeps ignoring `data/` everywhere except `docs/data/`.
+113. **Checks without a browser.** `node --check` on the scripts, every file the page fetches
+     exists and parses, and for three coverage and three profile selections the values the page
+     would display (its own exported view functions, run in Node) equal a Python recomputation
+     from the JSON, formatted with JavaScript's rounding rules.
+
+### README and write-up
+
+114. **README.md is generated like RESULTS.md.** `scripts/make_report.py` writes everything from
+     the title to the repo map; the hand-written "Design decisions" and "Attribution and license"
+     sections are kept and hold no numbers. Every number is handed out by a `Trace` that records
+     its results file, key and formatter, and `tests/test_readme.py` re-reads each one with its
+     own lookup, checks that nothing else in the README is a number (apart from names such as
+     H1-H4, R1-R12 and script names), checks the README's section order and the links, and rules
+     out wording that decisions 94 and 97 forbid.
+115. **README content choices.** The one-sentence result uses point estimates; the tables right
+     below give every estimate with its interval. Figure 1 follows the headline tables, in the
+     planned order. The H4 reading uses decision 94's rule ("partly anchors", "a small part" only
+     when the post-hoc share's interval lies above 50% and anchoring's share is below 25%).
+     Runtimes come from `results/runtime.json` with the untimed steps named; the demo's
+     minimum group size is cited from `results/coverage_grid.json`.
+116. **MODEL_CARD.md and DATA.md.** The model card gains a generated interval-results block and
+     a generated ethics answer (both from `results/headline.json`); DATA.md gains the test years'
+     ACS vintage shares (`results/secondary.json`) and a section on the demo data. `make report`
+     now regenerates RESULTS.md, README.md, MODEL_CARD.md and DATA.md.

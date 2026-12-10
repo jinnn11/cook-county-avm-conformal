@@ -1824,9 +1824,10 @@ def readme_point(t: Trace, pm: dict[str, Any]) -> list[str]:
         f"{P('feature_counts/full')} whitelisted features (building characteristics, location, "
         "environment and proximity, parcel shape, assessment geography and sale timing), one "
         "model per test year fitted on the four years before it. Predictions for the test year "
-        "hold the time features at the end of the window and add a trend correction from the "
-        "model's own quality-adjusted time effect (a Theil-Sen slope, only for months after the "
-        "window). One LightGBM configuration was chosen on a separate tuning origin "
+        "hold the time features at the end of the model's fitting period and add a trend "
+        "correction from the model's own quality-adjusted time effect (a Theil-Sen slope, only "
+        "for months after that period). One LightGBM configuration was chosen on a separate "
+        "tuning origin "
         f"({t('tuning.json', 'origin/test_year')}, never reported) and frozen. Arm A holds a "
         "random set of the window's homes out of fitting and arm B the window's last months; the "
         "held-out sales calibrate the intervals.",
