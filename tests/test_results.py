@@ -213,3 +213,84 @@ def test_results_md_is_what_the_generator_writes_from_the_tracked_results() -> N
     assert text.startswith(mod.build()), "RESULTS.md is stale: run `make report`"
     for section in ("## Pre-registration", "## Deviations from the pre-registration"):
         assert section in text
+
+
+def test_h2_by_year_readouts_follow_the_decile_year_cells() -> None:
+    """fix4: each method's decile-year cells are the 50 cells H2's rule reads; the worst
+    decile-year, each year's worst decile and the descriptive counts re-derive from them."""
+    h = load("headline.json")
+    h2 = h["H2"]
+    years = [str(t) for t in h["test_years"]]
+    for c in h2["candidates"]:
+        cells = c["decile_years"]
+        assert len(cells) == len(years) * 10
+        assert {(x["period"], x["decile"]) for x in cells} == {
+            (p, d) for p in years for d in range(1, 11)
+        }
+        worst = min(cells, key=lambda x: x["estimate"])
+        assert c["worst_decile_year"]["estimate"] == pytest.approx(worst["estimate"], abs=1e-9)
+        assert c["worst_decile_year"]["cells_considered"] == len(cells)
+        assert (c["worst_decile_year"]["period"], int(c["worst_decile_year"]["group"])) == (
+            worst["period"],
+            worst["decile"],
+        )
+        for p in years:
+            yc = [x for x in cells if x["period"] == p]
+            w = min(yc, key=lambda x: x["estimate"])
+            by = c["worst_decile_by_year"][p]
+            assert by["estimate"] == pytest.approx(w["estimate"], abs=1e-9)
+            assert int(by["group"]) == w["decile"]
+            assert by["n"] == w["n"]
+        bt = c["decile_years_below_threshold"]
+        thr = h2["threshold"]
+        assert bt["cells"] == len(cells)
+        assert bt["estimate_below"] == sum(x["estimate"] < thr for x in cells)
+        assert bt["reported_ci_wholly_below"] == sum(x["ci"][1] < thr for x in cells)
+        assert bt["month_block_ci_wholly_below"] == sum(x["ci_nbhd_month"][1] < thr for x in cells)
+        assert (c["worst_decile_year"]["estimate"] >= thr) == (bt["estimate_below"] == 0)
+
+
+def test_by_year_readouts_match_their_pooled_definitions() -> None:
+    """fix4: the by-year H3, H4 and decomposition records are the yearly versions of the pooled
+    ones (same arithmetic, same keys), and every test year is there."""
+    h = load("headline.json")
+    years = [str(t) for t in h["test_years"]]
+    for m, rec in h["H3"]["methods"].items():
+        for scope in ("bottom_decile", "overall"):
+            by = rec[scope]["by_year"]
+            assert sorted(by) == years, (m, scope)
+            for p, r in by.items():
+                ch = r["all"]["estimate"] - r["validated"]["estimate"]
+                assert r["change"]["estimate"] == pytest.approx(ch, abs=2e-6)
+                assert r["change"]["estimate"] == rec[scope]["yearly_change"][p]["estimate"]
+    mem = h["H4"]["memorization_check"]
+    for scope in ("bottom_decile", "all_deciles"):
+        by = mem[scope]["by_year"]
+        assert sorted(by) == years
+        for r in by.values():
+            d = (
+                r["fitting_portion"]["above"]["estimate"]
+                - r["calibration_portion"]["above"]["estimate"]
+            )
+            assert r["above_difference_fitting_minus_calibration"]["estimate"] == pytest.approx(
+                d, abs=2e-6
+            )
+        n_pooled = mem[scope]["fitting_portion"]["n"] + mem[scope]["calibration_portion"]["n"]
+        n_years = sum(
+            r["fitting_portion"]["n"] + r["calibration_portion"]["n"] for r in by.values()
+        )
+        assert n_years == n_pooled
+    for scope in ("bottom_decile", "all_deciles"):
+        assert sorted(h["H4"]["months_since_previous_sale_scp_a"][scope]["by_year"]) == years
+    dec = h["H1"]["decomposition"]
+    for r in [dec["bottom_decile_pooled"], *dec["bottom_decile_by_year"].values()]:
+        nominal = dec["nominal"]
+        assert r["shortfall"]["estimate"] == pytest.approx(
+            nominal - r["next_year"]["estimate"], abs=2e-6
+        )
+        assert r["shortfall"]["estimate"] == pytest.approx(
+            r["market_movement"]["estimate"] + r["tier_heteroscedasticity"]["estimate"], abs=2e-6
+        )
+    assert dec["bottom_decile_pooled"]["n_next_year"] == sum(
+        r["n_next_year"] for r in dec["bottom_decile_by_year"].values()
+    )

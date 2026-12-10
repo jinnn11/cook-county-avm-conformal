@@ -321,13 +321,18 @@ def decomposition(
     def rec(p: str, labels: list[int] | None, coarse: bool) -> dict[str, Any]:
         prim = parts(sc, win, p, labels)
         crs = parts(sc_coarse, win_coarse, p, labels) if coarse else None
-        out = {}
+        out: dict[str, Any] = {}
         for key, st in prim.items():
             c = list(B.percentile_ci(crs[key].reps)) if crs else None
             out[key] = {
                 "estimate": st.point,
                 **R.reported_ci(list(B.percentile_ci(st.reps)), c, widening),
             }
+        # N of both evaluations (fix4: every table names N): test sales in the arm A decile, and
+        # in-window calibration sales in it (each scored once, by the other half's quantile)
+        cols = list(range(k)) if labels is None else list(labels)
+        out["n_next_year"] = sc.n(g, p, labels)
+        out["n_in_window"] = int(round(win.total(p, 0, cols)[0] + win.total(p, 2, cols)[0]))
         return out
 
     return {
@@ -574,19 +579,24 @@ def ratio_of_diffs(g: str, p: str, a: list[int], b: list[int], c: list[int], val
 
 
 def memorization(
-    sc: R.Scores, sample: str, k: int, sc_c: R.Scores | None = None, widening: float = 0.25
+    sc: R.Scores,
+    sample: str,
+    k: int,
+    sc_c: R.Scores | None = None,
+    widening: float = 0.25,
+    years: list[str] | None = None,
 ) -> dict[str, Any]:
     """Repeat sales whose home was in arm A's fitting portion vs its calibration portion: above
-    shares and coverage, and the difference of the above shares (pooled). Post-hoc (fix3): the
-    other sales (no validated window sale; the same rows as H4's other sales) next to them, so
-    the size of anchoring can be read against the whole repeat-sale excess."""
+    shares and coverage, and the difference of the above shares (pooled; with `years`, also each
+    test year under `by_year`, as PREREGISTRATION.md section 5 reads every primary readout).
+    Post-hoc (fix3): the other sales (no validated window sale; the same rows as H4's other
+    sales) next to them, so the size of anchoring can be read against the whole repeat-sale
+    excess (pooled only)."""
     g = f"decile_x_memo|{sample}"
     n_m = len(R.MEMO_LABELS)
     out = {}
-    for scope, dec in (("bottom_decile", [0]), ("all_deciles", list(range(k)))):
-        oth = [d * n_m + 0 for d in dec]
-        fit = [d * n_m + 1 for d in dec]
-        cal = [d * n_m + 2 for d in dec]
+
+    def registered(p: str, fit: list[int], cal: list[int], oth: list[int]) -> dict[str, Any]:
         portions = {}
         for name, lab in (
             ("fitting_portion", fit),
@@ -594,15 +604,23 @@ def memorization(
             ("other_sales", oth),
         ):
             portions[name] = {
-                "n": sc.n(g, "pooled", lab),
-                "above": reported(rate_of(g, "pooled", lab, "above"), sc, sc_c, widening),
-                "coverage": reported(rate_of(g, "pooled", lab), sc, sc_c, widening),
+                "n": sc.n(g, p, lab),
+                "above": reported(rate_of(g, p, lab, "above"), sc, sc_c, widening),
+                "coverage": reported(rate_of(g, p, lab), sc, sc_c, widening),
             }
-        out[scope] = {
+        return {
             **portions,
             "above_difference_fitting_minus_calibration": reported(
-                diff_of(g, "pooled", fit, "above", cal, "above"), sc, sc_c, widening
+                diff_of(g, p, fit, "above", cal, "above"), sc, sc_c, widening
             ),
+        }
+
+    for scope, dec in (("bottom_decile", [0]), ("all_deciles", list(range(k)))):
+        oth = [d * n_m + 0 for d in dec]
+        fit = [d * n_m + 1 for d in dec]
+        cal = [d * n_m + 2 for d in dec]
+        out[scope] = {
+            **registered("pooled", fit, cal, oth),
             "post_hoc": {
                 "note": "Not registered (added in fix3): the calibration-portion repeat sales, "
                 "whose earlier sale the model never saw, against the other sales; and the share of "
@@ -620,6 +638,8 @@ def memorization(
                 ),
             },
         }
+        if years:
+            out[scope]["by_year"] = {p: registered(p, fit, cal, oth) for p in years}
     return out
 
 
@@ -667,13 +687,17 @@ def months_since_previous(
     boot: B.BlockBootstrap,
     boot_c: B.BlockBootstrap,
     widening: float,
+    years: list[str] | None = None,
 ) -> dict[str, Any]:
     """Months from the home's latest validated training-window sale to the test sale, for repeat
     sales above vs inside SCP-A's interval (validated sales): medians with 500-replicate block
     bootstrap CIs (row weights from whole blocks) and the difference above minus inside. `boot_c`
-    (neighbourhood x year blocks) gives the registered coarse-block choice."""
+    (neighbourhood x year blocks) gives the registered coarse-block choice. With `years`, the
+    same for each test year under `by_year` (fix4: every primary readout by year)."""
     v = E["validated"].to_numpy(dtype=bool) & (E["repeat"].to_numpy() == 1)
     months = E["months_prev"].to_numpy()
+    year_of = E["year"].astype(str).to_numpy()
+    periods = ["pooled", *(years or [])]
     masks = {}
     for scope, sel in (
         ("bottom_decile", E["decile"].to_numpy() == 0),
@@ -681,7 +705,9 @@ def months_since_previous(
     ):
         for name in ("above", "inside", "below"):
             key = "covered" if name == "inside" else name
-            masks[(scope, name)] = v & sel & ind[key]
+            for p in periods:
+                in_p = np.ones(len(E), dtype=bool) if p == "pooled" else year_of == p
+                masks[(scope, name, p)] = v & sel & ind[key] & in_p
 
     def draw(bt: B.BlockBootstrap) -> dict[tuple[str, str], np.ndarray]:
         reps = {k: np.empty(bt.replicates) for k in masks}
@@ -695,26 +721,32 @@ def months_since_previous(
     def ci_pair(r: np.ndarray, rc: np.ndarray) -> dict[str, Any]:
         return R.reported_ci(list(B.percentile_ci(r)), list(B.percentile_ci(rc)), widening)
 
-    out: dict[str, Any] = {"replicates": boot.replicates}
-    for scope in ("bottom_decile", "all_deciles"):
+    def one_period(scope: str, p: str) -> dict[str, Any]:
         rec: dict[str, Any] = {}
         for name in ("above", "inside", "below"):
-            x = months[masks[(scope, name)]]
+            key = (scope, name, p)
+            x = months[masks[key]]
             rec[name] = {"n": int(len(x))}
             if len(x) >= R.MIN_CELL:
                 rec[name]["estimate"] = float(np.median(x))
-                rec[name].update(ci_pair(reps[(scope, name)], reps_c[(scope, name)]))
+                rec[name].update(ci_pair(reps[key], reps_c[key]))
                 rec[name]["q25"] = float(np.percentile(x, 25))
                 rec[name]["q75"] = float(np.percentile(x, 75))
         if "estimate" in rec["above"] and "estimate" in rec["inside"]:
             rec["median_above_minus_inside"] = {
                 "estimate": rec["above"]["estimate"] - rec["inside"]["estimate"],
                 **ci_pair(
-                    reps[(scope, "above")] - reps[(scope, "inside")],
-                    reps_c[(scope, "above")] - reps_c[(scope, "inside")],
+                    reps[(scope, "above", p)] - reps[(scope, "inside", p)],
+                    reps_c[(scope, "above", p)] - reps_c[(scope, "inside", p)],
                 ),
             }
-        out[scope] = rec
+        return rec
+
+    out: dict[str, Any] = {"replicates": boot.replicates}
+    for scope in ("bottom_decile", "all_deciles"):
+        out[scope] = one_period(scope, "pooled")
+        if years:
+            out[scope]["by_year"] = {p: one_period(scope, p) for p in years}
     return out
 
 
@@ -886,6 +918,7 @@ def main() -> int:
     worst: dict[str, Any] = {}
     worst_by_year: dict[str, dict[str, Any]] = {}
     worst_by_year_c: dict[str, dict[str, Any]] = {}
+    decile_years: dict[str, list[dict[str, Any]]] = {}
     coarse_stats: dict[str, dict[str, dict[str, B.Stat]]] = {}
     sens: dict[str, dict[str, list[float]]] = {}
     memo_recent: dict[str, Any] = {}
@@ -933,6 +966,18 @@ def main() -> int:
         worst_by_year[m] = {p: R.worst_cell(sc, "decile|validated", [p], min_n) for p in yrs}
         worst_by_year_c[m] = {p: R.worst_cell(sc_c, "decile|validated", [p], min_n) for p in yrs}
         worst_c[m] = R.worst_cell(sc_c, "decile|validated", yrs, min_n)
+        # every decile-year cell H2's rule reads, with the registered CI choice (fix4)
+        decile_years[m] = [
+            {
+                "period": p,
+                "decile": i + 1,
+                "n": sc.n("decile|validated", p, [i]),
+                **reported(rate_of("decile|validated", p, [i]), sc, sc_c, widening),
+            }
+            for p in yrs
+            for i in range(k)
+            if sc.n("decile|validated", p, [i]) >= min_n
+        ]
         coarse_stats[m] = {
             p: {
                 "overall": sc_c.rate("decile|validated", p),
@@ -954,12 +999,14 @@ def main() -> int:
             "all": h4_for(sc, "all", periods, k),
         }
         memo[m] = {
-            "validated": memorization(sc, "validated", k, sc_c, widening),
+            "validated": memorization(sc, "validated", k, sc_c, widening, years=yrs),
             "all": memorization(sc, "all", k),
         }
         if m == "scp_a":
             flag_share = flagged_share(sc, periods, k, sc_c, widening)
-            months_prev = months_since_previous(E, sc.ind, boot_med, boot_med_c, widening)
+            months_prev = months_since_previous(
+                E, sc.ind, boot_med, boot_med_c, widening, years=yrs
+            )
             memo_recent = memorization_by_recency(sc, sc_c, widening)
         review[m] = {}
         for gname in D.REVIEW_ANSWER_GROUPS:
@@ -1113,6 +1160,32 @@ def main() -> int:
                 "bottom_decile_width_ratio_to_scp_a": median_rec(m, "bottom_decile_ratio_to_scp_a"),
                 "pooled_bottom_decile_coverage": cand_cov[m]["bottom_decile"],
                 "pooled_overall_coverage": cand_cov[m]["overall"],
+                "worst_decile_by_year": {
+                    p: {
+                        **{kk: worst_by_year[m][p][kk] for kk in ("group", "n", "estimate")},
+                        **R.reported_ci(
+                            worst_by_year[m][p]["ci_of_minimum"],
+                            worst_by_year_c[m][p]["ci_of_minimum"],
+                            widening,
+                        ),
+                    }
+                    for p in yrs
+                },
+                "decile_years": decile_years[m],
+                "decile_years_below_threshold": {
+                    "note": "Descriptive, not registered (fix4): how many of the decile-year "
+                    "cells that H2's rule reads have a coverage point estimate below the "
+                    "threshold, and in how many the reported 95% interval (and the "
+                    "neighbourhood x month one) lies wholly below it.",
+                    "cells": len(decile_years[m]),
+                    "estimate_below": sum(c["estimate"] < threshold for c in decile_years[m]),
+                    "reported_ci_wholly_below": sum(
+                        c["ci"][1] < threshold for c in decile_years[m]
+                    ),
+                    "month_block_ci_wholly_below": sum(
+                        c["ci_nbhd_month"][1] < threshold for c in decile_years[m]
+                    ),
+                },
             }
             for m in methods
         ],
@@ -1169,6 +1242,20 @@ def main() -> int:
                     if kk.startswith(("change_adding_", "n_", "below_", "above_"))
                 },
                 "yearly_change": {p: h3[m][p][scope]["change_all"] for p in yrs},
+                # every part of the readout by year (fix4), from the same per-year scores
+                "by_year": {
+                    p: {
+                        "validated": h3[m][p][scope]["validated"],
+                        "all": h3[m][p][scope]["all"],
+                        "change": h3[m][p][scope]["change_all"],
+                        **{
+                            kk: v
+                            for kk, v in h3[m][p][scope].items()
+                            if kk.startswith(("change_adding_", "n_"))
+                        },
+                    }
+                    for p in yrs
+                },
             }
         rec["2025_final_flag"] = h3_final[m]
         h3_head[m] = rec
@@ -1183,6 +1270,17 @@ def main() -> int:
         for a, b in pair_list
         if a in methods and b in methods
     }
+
+    def period_diff(a: str, b: str, key: str, p: str) -> dict[str, Any]:
+        prim = dec_stats[a]["validated"][p][key] - dec_stats[b]["validated"][p][key]
+        crs = coarse_stats[a][p][key] - coarse_stats[b][p][key]
+        return with_coarse(prim, crs)
+
+    between_by_year = {
+        f"{a}_minus_{b}": {p: period_diff(a, b, "bottom_decile", p) for p in yrs}
+        for a, b in pair_list
+        if a in methods and b in methods
+    }
     h3_out = {
         "rule": "Report the change in bottom-decile and overall coverage when the test set adds "
         "the sales the algorithmic flag marks (pooled 2021-2025), for SCP-A, CQR-B, MCP-dec and "
@@ -1192,6 +1290,7 @@ def main() -> int:
         "'Non-person sale' or 'Statistical Anomaly'.",
         "methods": h3_head,
         "between_method_bottom_decile_differences_validated": between,
+        "between_method_bottom_decile_differences_validated_by_year": between_by_year,
         "methods_on_target_in_bottom_decile": {
             "rule": "methods whose pooled cheapest-decile coverage of validated sales is at least "
             "the 88% threshold (point estimate); every pair of them is compared above (fix3)",

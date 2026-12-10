@@ -1,8 +1,9 @@
 """Recompute a few headline numbers from data/intervals and data/interim with plain numpy and
 pandas, without avmcp.readouts or scripts/04_evaluate.py, so a shared error in that code would
 show up here: SCP-A's pooled coverage of the cheapest and most expensive deciles, one H2 worst
-decile-year, H3's cheapest-decile change, H4's primary contrast, and a 500-replicate block
-bootstrap interval written from scratch. Slow: needs data/ (skips on a fresh clone)."""
+decile-year, H3's cheapest-decile change, H4's primary contrast, the by-year versions of H2's
+cells, H3's change and H4's contrast, and a 500-replicate block bootstrap interval written from
+scratch. Slow: needs data/ (skips on a fresh clone)."""
 
 from __future__ import annotations
 
@@ -105,6 +106,43 @@ def test_h4_primary_contrast(frame: pd.DataFrame, headline: dict) -> None:
             ]["n"]
         )
     )
+
+
+def test_by_year_readouts(frame: pd.DataFrame, headline: dict) -> None:
+    """fix4's by-year readouts: ACI-dec's decile-year cells, each year's worst decile and the
+    count below the threshold (H2); SCP-A's cheapest-decile change (H3) and primary contrast (H4)
+    in each test year."""
+    v = frame[frame["validated"]]
+    rec = next(c for c in headline["H2"]["candidates"] if c["method"] == "aci_dec")
+    cells = v.groupby(["year", "decile"])["aci_dec_in"].agg(["mean", "size"])
+    cells = cells[cells["size"] >= 300]
+    got = {(c["period"], int(c["decile"])): c for c in rec["decile_years"]}
+    assert len(got) == len(cells)
+    for (year, decile), row in cells.iterrows():
+        c = got[(str(year), int(decile))]
+        assert row["mean"] == pytest.approx(c["estimate"], abs=1e-6)
+        assert int(row["size"]) == c["n"]
+    thr = headline["H2"]["threshold"]
+    below = rec["decile_years_below_threshold"]["estimate_below"]
+    assert int((cells["mean"] < thr).sum()) == below
+    h3 = headline["H3"]["methods"]["scp_a"]["bottom_decile"]["by_year"]
+    h4 = headline["H4"]["scp_a"]["by_definition"]["validated_sale_in_window"]
+    for y in YEARS:
+        worst = rec["worst_decile_by_year"][str(y)]
+        assert cells.loc[y, "mean"].min() == pytest.approx(worst["estimate"], abs=1e-6)
+        fy, vy = frame[frame["year"] == y], v[v["year"] == y]
+        change = (
+            fy.loc[fy["decile"] == 1, "scp_a_in"].mean()
+            - vy.loc[vy["decile"] == 1, "scp_a_in"].mean()
+        )
+        assert change == pytest.approx(h3[str(y)]["change"]["estimate"], abs=1e-6)
+        b = vy[vy["decile"] == 1]
+        contrast = (
+            b.loc[b["repeat"], "scp_a_above"].mean() - b.loc[~b["repeat"], "scp_a_above"].mean()
+        )
+        assert contrast == pytest.approx(
+            h4[str(y)]["above_contrast_repeat_minus_other"]["estimate"], abs=1e-6
+        )
 
 
 def test_own_block_bootstrap_matches_the_reported_interval(
