@@ -969,17 +969,21 @@ changed.
      results files give shares only for cells with at least 30 sales (checked: no record with
      fewer carries a share).
 134. **Not changed: the commit author identity,** which stays as recorded.
-135. **The fresh-clone run predates these corrections.** The README's account of the fresh-clone
-     run (decision 126; `results/reproduce.json`, commit fcc8ba6) said that every results file of
-     that run equals the committed one. These corrections added by-year records to
-     `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all`, so the README now
-     says which results changed after that run and that the run has not been repeated on them
-     (`CHANGED_AFTER_RUN` in `scripts/make_report.py`; the note drops out once
-     `results/reproduce.json` records a later commit). A repeat on a fresh clone of 0cc3d54 was
-     started: the results files that `make data` through `make evaluate` wrote came out
-     byte-identical to the committed ones, `results/headline.json` included, but the run was
-     stopped during `make robust`, so nothing of it is recorded. Still to do: repeat the full run
-     on the current commit (PLAN.md).
+135. **The fresh-clone run, repeated after these corrections.** The README's account of the
+     fresh-clone run (decision 126, commit fcc8ba6) said that every results file of that run
+     equals the committed one. These corrections added by-year records to
+     `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all`, so until the run
+     was repeated the README said which results had changed after it (`CHANGED_AFTER_RUN` in
+     `scripts/make_report.py`; the note drops out once `results/reproduce.json` records a later
+     commit). A first repeat, of 0cc3d54, was stopped during `make robust`. The full repeat ran on
+     a fresh clone of 2df4612 (these corrections, the wording of b781eed and decision 136) on
+     2026-12-10: `make setup` and every step of `make all` (ROBUST=all) took 4206.6 s, 70.1
+     minutes (`results/reproduce.json`). All 25 results files the pipeline writes equal the
+     committed ones byte for byte apart from `results/runtime.json`, and no other tracked file
+     changed: the figures, the demo data, README.md, RESULTS.md, MODEL_CARD.md and DATA.md came
+     out identical. The README now names that commit, with no note. The commits after 2df4612
+     record the run (`results/reproduce.json`, `results/runtime.json`, the README's Reproduce
+     section, this entry and PLAN.md) and change no code. The clone was deleted afterwards.
 136. **The fresh-clone comparison skips its own record.** `results/reproduce.json` is tracked
      since c132a22, so a fresh clone has it, but `make all` never writes it: `scripts/reproduce.py
      compare` would have listed it as a results file the run did not write, and the README's

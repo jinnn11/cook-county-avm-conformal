@@ -206,23 +206,23 @@ make fresh-check # CI's steps on a fresh clone of HEAD (no data/)
 
 `make all` runs every step from `data` to `report`, with the optional robustness checks (it sets ROBUST=all). It needs uv (it installs the pinned Python and packages), OpenMP for LightGBM on macOS (`brew install libomp`), a TeX installation with pdflatex and Poppler's pdftoppm for the figures, and Node for the demo checks. Thread pools are capped at five.
 
-Measured on a fresh clone of commit `fcc8ba6` with no `data/` (2026-12-10; Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads, shared laptop): `make setup` and then each step of `make all`, timed by `scripts/reproduce.py`. uv's package cache was already filled, so `make setup` downloaded nothing; `make data` read the pinned data files over the network again. The timings vary between runs.
+Measured on a fresh clone of commit `2df4612` with no `data/` (2026-12-10; Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads, shared laptop): `make setup` and then each step of `make all`, timed by `scripts/reproduce.py`. uv's package cache was already filled, so `make setup` downloaded nothing; `make data` read the pinned data files over the network again. The timings vary between runs.
 
 | Step | Wall-clock time |
 |---|---|
 | `make setup` | 0.6 s |
-| `make data` | 1.2 min |
-| `make tune` | 8.2 min |
-| `make point` | 23.3 min |
-| `make intervals` | 2.8 s |
-| `make evaluate` | 1.2 min |
-| `make robust` | 44.6 min |
-| `make figures` | 9.5 s |
-| `make demo` | 8.4 s |
-| `make report` | 0.3 s |
-| Total | 78.8 min |
+| `make data` | 1.0 min |
+| `make tune` | 8.1 min |
+| `make point` | 20.8 min |
+| `make intervals` | 2.5 s |
+| `make evaluate` | 54.7 s |
+| `make robust` | 38.9 min |
+| `make figures` | 9.0 s |
+| `make demo` | 6.7 s |
+| `make report` | 1.9 s |
+| Total | 70.1 min |
 
-All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). The only other tracked file the run changed was this README's table of timings: the figures, the demo data, RESULTS.md, MODEL_CARD.md and DATA.md it regenerated came out identical. Since that run, the corrections made after the second review added by-year records to `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all` (docs/decisions.md); every value the run compared is unchanged, but the run has not yet been repeated on the new files.
+All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical.
 
 ## Demo
 

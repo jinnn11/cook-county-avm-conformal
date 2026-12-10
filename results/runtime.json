@@ -2,36 +2,36 @@
  "note": "Machine-dependent wall-clock times (Apple M3 Pro, 5 threads, shared laptop); they differ between runs, unlike the other results files.",
  "tune_grid": {
   "configs": 32,
-  "seconds_total": 443.2
+  "seconds_total": 438.0
  },
  "tune_origin_2020_models": {
-  "seconds": 43.6
+  "seconds": 44.3
  },
  "point_origin_2021": {
-  "seconds": 194.4
+  "seconds": 197.6
  },
  "point_origin_2022": {
-  "seconds": 328.4
+  "seconds": 329.1
  },
  "point_origin_2023": {
-  "seconds": 264.0
+  "seconds": 293.4
  },
  "point_origin_2024": {
-  "seconds": 238.5
+  "seconds": 202.7
  },
  "point_origin_2025": {
-  "seconds": 363.1
+  "seconds": 219.2
  },
  "tune_conformal": {
   "seconds": 0.1
  },
  "intervals": {
-  "seconds": 0.9
+  "seconds": 0.8
  },
  "evaluate": {
-  "seconds": 68.7
+  "seconds": 53.0
  },
  "robust": {
-  "seconds": 21.7
+  "seconds": 18.8
  }
 }
