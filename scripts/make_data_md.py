@@ -1,5 +1,6 @@
-"""Fill the generated blocks of DATA.md from results/data_<year>.json, results/manifest.json and
-(section 13 only) results/point_metrics.json.
+"""Fill the generated blocks of DATA.md from results/data_<year>.json, results/manifest.json,
+results/point_metrics.json (section 13), results/secondary.json (the test years' ACS vintages) and
+the demo's docs/data/*.json (section 14).
 
     uv run python scripts/make_data_md.py
 
@@ -450,6 +451,60 @@ def block_trend() -> str:
     )
 
 
+def block_acs_test_years() -> str:
+    """Which ACS vintage the test sales' income quintiles come from (written by `make evaluate`)."""
+    path = RESULTS_DIR / "secondary.json"
+    if not path.exists():
+        return "Written by `make evaluate` (results/secondary.json does not exist yet)."
+    with open(path) as f:
+        v = json.load(f)["income_quintile"]["vintage_share_by_year"]
+    rows = [
+        [y, pct(r["acs_2019"]), pct(r["other_vintage"]), pct(r["missing"], 3)] for y, r in v.items()
+    ]
+    return "Share of test sales:\n\n" + table(
+        ["Test year", "ACS 2019 vintage", "Nearest other vintage", "Missing"], rows
+    )
+
+
+def block_demo() -> str:
+    """What the static demo's data files hold (docs/data, written by `make demo`)."""
+    cov_path, prof_path = (
+        ROOT / "docs" / "data" / "coverage.json",
+        ROOT / "docs" / "data" / "profiles.json",
+    )
+    if not (cov_path.exists() and prof_path.exists()):
+        return "Written by `make demo` (docs/data does not exist yet)."
+    with open(cov_path) as f:
+        cov = json.load(f)
+    with open(prof_path) as f:
+        prof = json.load(f)
+    shown = hidden = 0
+    for by_period in cov["cells"].values():
+        for by_grouping in by_period.values():
+            for cell in by_grouping.values():
+                shown += len(cell["rows"])
+                hidden += cell["hidden"]
+    bands = "; ".join(
+        ", ".join(f"{b['key']} = {100 * b['quantile']:.0f}th percentile" for b in prof[k])
+        + f" of {what}"
+        for k, what in (("size_bands", "building size"), ("age_bands", "year built"))
+    )
+    return "\n".join(
+        [
+            f"- `coverage.json`: {len(cov['methods'])} methods x {len(cov['periods'])} periods "
+            f"(pooled and each test year) x {len(cov['groupings'])} groupings; {n(shown)} group "
+            f"rows shown and {n(hidden)} hidden because they have fewer than {n(cov['min_n'])} "
+            "test sales.",
+            f"- `profiles.json`: {n(len(prof['profiles']))} synthetic profiles = "
+            f"{len(prof['townships'])} townships x {len(prof['size_bands'])} size bands x "
+            f"{len(prof['age_bands'])} age bands ({bands}). Pool: "
+            f"{prof['pool']}, {n(prof['pool_sales'])} sales, at least "
+            f"{n(prof['pool_min_per_township'])} in every township. Scored with the "
+            f"{prof['origin']}-origin models as sales on {prof['valuation_date']}.",
+        ]
+    )
+
+
 def main() -> int:
     d26, d25 = load(2026), load(2025)
     with open(RESULTS_DIR / "manifest.json") as f:
@@ -470,6 +525,8 @@ def main() -> int:
         "file_2025": block_file_2025(d25),
         "geography": block_geography(d26),
         "trend": block_trend(),
+        "acs_test_years": block_acs_test_years(),
+        "demo": block_demo(),
     }
     text = DATA_MD.read_text()
     for name, body in blocks.items():

@@ -1,6 +1,7 @@
-"""Fill the generated blocks of MODEL_CARD.md from results/point_metrics.json and results/tuning.json.
+"""Fill the generated blocks of MODEL_CARD.md from results/point_metrics.json, results/tuning.json
+and (the interval blocks, once Day 4 has written it) results/headline.json.
 
-    uv run python scripts/make_model_card.py
+    uv run python scripts/make_model_card.py      # by `make point` and `make report`
 
 Every number between `<!-- BEGIN GENERATED: name -->` and `<!-- END GENERATED: name -->` comes from
 those files; the prose around the blocks holds no numbers.
@@ -396,9 +397,101 @@ def block_rounds(pm: dict) -> str:
     return "Boosting rounds chosen by early stopping.\n\n" + table(head, rows)
 
 
+def ci(rec: dict) -> str:
+    """A share with the 95% interval RESULTS.md reports for it (the coarse one where marked)."""
+    lo, hi = rec["ci"]
+    mark = "†" if rec.get("ci_source") == "nbhd_year" else ""
+    return f"{100 * rec['estimate']:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]{mark}"
+
+
+def points(rec: dict) -> str:
+    lo, hi = rec["ci"]
+    mark = "†" if rec.get("ci_source") == "nbhd_year" else ""
+    return f"{100 * rec['estimate']:+.1f} [{100 * lo:+.1f}, {100 * hi:+.1f}]{mark}"
+
+
+def block_intervals(h: dict) -> str:
+    h1, h2, h3, h4 = h["H1"], h["H2"], h["H3"], h["H4"]
+    rows = [
+        [
+            c["label"],
+            ci(c["pooled_overall_coverage"]),
+            ci(c["pooled_bottom_decile_coverage"]),
+            f"{ci(c['worst_decile_year'])} (decile {c['worst_decile_year']['group']}, "
+            f"{c['worst_decile_year']['period']})",
+            f"{100 * c['median_rel_width']:.1f}%",
+        ]
+        for c in h2["candidates"]
+    ]
+    years = h["test_years"]
+    labels = {c["method"]: c["label"] for c in h2["candidates"]}
+    mem = h4["memorization_check"]
+    share = mem["bottom_decile"]["post_hoc"]["unseen_share_of_fitting_excess"]
+    anchor = (
+        "partly anchors to a home's earlier sale price: most of the repeat-sale effect remains "
+        "where the model never saw that price"
+        if mem["decision"] == "anchoring supported" and share["ci"][0] > 0.5
+        else f"reads {mem['decision']}"
+    )
+    lines = [
+        f"Nominal {100 * (1 - h['alpha']):.0f}% conformal intervals around this model's "
+        f"predictions (arm A or arm B, by method). Validated test sales pooled {years[0]}-"
+        f"{years[-1]} (N = {h['n_validated']['pooled']:,}); brackets hold the 95% block-bootstrap "
+        "intervals of RESULTS.md († where the neighbourhood x test-year interval is reported). "
+        "Median width is (exp(upper) - exp(lower)) / exp(prediction).",
+        "",
+        table(
+            [
+                "Method",
+                "Coverage",
+                "Cheapest decile",
+                "Worst decile-year",
+                "Median width",
+            ],
+            rows,
+            "lllll",
+        ),
+        "",
+        f"- **H1 {'supported' if h1['decision']['supported'] else 'not supported'}:** SCP-A covers "
+        f"{ci(h1['scp_a']['bottom_decile'])} of the cheapest predicted-price decile and "
+        f"{ci(h1['scp_a']['top_decile'])} of the most expensive, a gap of "
+        f"{points(h1['scp_a']['gap_top_minus_bottom'])} points.",
+        f"- **H2, {h2['decision']}:** no method keeps every decile at "
+        f"{100 * h2['threshold']:.1f}% or more in every test year."
+        if h2["winner"] is None
+        else f"- **H2:** {labels[h2['winner']]} keeps every decile at "
+        f"{100 * h2['threshold']:.1f}% or more in every test year.",
+        f"- **H3 {h3['methods']['scp_a']['bottom_decile']['framing']}:** adding the flagged sales "
+        "changes SCP-A's cheapest-decile coverage by "
+        f"{points(h3['methods']['scp_a']['bottom_decile']['change'])} points.",
+        f"- **H4 {'replicates' if h4['scp_a']['replicates'] else 'does not replicate'}:** in the "
+        "cheapest decile, repeat sales land above SCP-A's interval "
+        f"{points(h4['scp_a']['primary_contrast'])} points more often than other sales; the "
+        f"model {anchor}.",
+    ]
+    return "\n".join(lines)
+
+
+def block_ethics(h: dict) -> str:
+    a = h["H1"]["scp_a"]["bottom_decile"]
+    nominal = 1 - h["alpha"]
+    text = (
+        "- Valuation errors in property tax fall hardest on owners of cheaper homes when those "
+        "homes are over-valued. The decile table and the PRB and VEI above show this model's "
+        "direction. Whether its intervals are honest for cheap homes is the project's main "
+        f"question: its standard split-conformal intervals cover {ci(a)} of the cheapest "
+        f"predicted-price decile against a nominal {100 * nominal:.0f}%"
+    )
+    if a["ci"][1] < nominal:
+        text += ", so read at face value they overstate certainty most for cheap homes"
+    return text + ' (section "Interval results").'
+
+
 def main() -> int:
     pm = json.loads((RESULTS_DIR / "point_metrics.json").read_text())
     tun = json.loads((RESULTS_DIR / "tuning.json").read_text())
+    head = RESULTS_DIR / "headline.json"
+    h = json.loads(head.read_text()) if head.exists() else None
     blocks = {
         "settings": block_settings(tun, pm),
         "point_by_year": block_point(pm),
@@ -410,6 +503,8 @@ def main() -> int:
         "trend": block_trend(pm),
         "rounds": block_rounds(pm),
     }
+    if h is not None:
+        blocks |= {"intervals": block_intervals(h), "ethics": block_ethics(h)}
     text = CARD.read_text()
     for name, body in blocks.items():
         pat = re.compile(

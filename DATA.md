@@ -380,8 +380,21 @@ sales. Kept as features, they would leak future neighborhood data into some test
 others, which could fake year-to-year coverage changes. Income quintiles therefore use one fixed
 vintage (ACS 5-year 2019, read from the 2019 rows of each tract, with the nearest available vintage
 for tracts without a 2019 sale). The 2020 census redrew some tract boundaries; the table above
-shows how many 2020 sales fall in a tract that also appears in 2019. The same share for the test
-years will be measured when the income groups are built, not here.
+shows how many 2020 sales fall in a tract that also appears in 2019. For the test years, the
+income groups (built by `make evaluate`, `results/secondary.json`) record where each sale's tract
+income comes from: the 2019 vintage, the nearest other vintage of the tract, or nothing.
+
+<!-- BEGIN GENERATED: acs_test_years -->
+Share of test sales:
+
+| Test year | ACS 2019 vintage | Nearest other vintage | Missing |
+| --- | ---: | ---: | ---: |
+| 2021 | 96.4% | 3.6% | 0.000% |
+| 2022 | 96.5% | 3.5% | 0.000% |
+| 2023 | 96.4% | 3.6% | 0.000% |
+| 2024 | 96.6% | 3.4% | 0.003% |
+| 2025 | 96.3% | 3.7% | 0.000% |
+<!-- END GENERATED: acs_test_years -->
 
 ## 8. The IHS price index and its area key (optional R9)
 
@@ -592,3 +605,20 @@ Log points per year (x 100, about % per year): 12 x the Theil-Sen slope of 24 mo
 <!-- END GENERATED: trend -->
 
 The point models, their metrics and the ratio study are in [MODEL_CARD.md](MODEL_CARD.md).
+
+## 14. Demo data (docs/data)
+
+The static demo in `docs/` reads two files written by `scripts/07_export_demo.py` (`make demo`),
+and nothing in them is a sale record. `coverage.json` holds aggregates copied from
+`results/coverage_grid.json` (validated test sales; coverage with its neighbourhood x month
+interval, the shares below and above the interval, median width), with small groups left out and
+counted. `profiles.json` holds synthetic typical homes: for each township and each size and age
+band, building size and year built are percentiles of the township's recent single-family
+validated sales, and every other feature is the median (numbers) or mode (categories) of those
+sales, so a profile is a composite. `tests/test_privacy.py` checks the files' keys and minimum
+group size, and (slow) that no sale in the 2026 file has every non-calendar feature of a profile.
+
+<!-- BEGIN GENERATED: demo -->
+- `coverage.json`: 8 methods x 6 periods (pooled and each test year) x 5 groupings; 2,464 group rows shown and 288 hidden because they have fewer than 300 test sales.
+- `profiles.json`: 342 synthetic profiles = 38 townships x 3 size bands x 3 age bands (smaller = 25th percentile, typical = 50th percentile, larger = 75th percentile of building size; older = 25th percentile, typical = 50th percentile, newer = 75th percentile of year built). Pool: validated SF (single-family) sales in the 2025 origin's training window, 2021-01-01 to 2024-12-31, 134,982 sales, at least 441 in every township. Scored with the 2025-origin models as sales on 2025-07-01.
+<!-- END GENERATED: demo -->

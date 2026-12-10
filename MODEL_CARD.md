@@ -3,8 +3,8 @@
 A research model, built to test whether conformal price intervals stay honest for every kind of
 home. It is not an assessment, an appraisal or an official valuation. Tables between
 `BEGIN GENERATED` and `END GENERATED` markers are written by `scripts/make_model_card.py` from
-`results/point_metrics.json` and `results/tuning.json` (run by `make point`); the prose around them
-holds no results.
+`results/point_metrics.json`, `results/tuning.json` and `results/headline.json` (run by `make point`
+and `make report`); the prose around them holds no results.
 
 ## Model details
 
@@ -267,8 +267,30 @@ Trends in log points per year (x 100; about % per year): 12 x the Theil-Sen slop
 | 2025 | Basic, arm B | 2024-06-30 | 5.9 | 6.6 |
 <!-- END GENERATED: trend -->
 
-The interval results (coverage by price tier and the pre-registered hypotheses H1-H4) are reported
-in RESULTS.md once they exist.
+## Interval results
+
+The conformal layer and its evaluation are the project's main subject; RESULTS.md has every
+readout by year with its results keys, and the README the headline tables.
+
+<!-- BEGIN GENERATED: intervals -->
+Nominal 90% conformal intervals around this model's predictions (arm A or arm B, by method). Validated test sales pooled 2021-2025 (N = 194,238); brackets hold the 95% block-bootstrap intervals of RESULTS.md († where the neighbourhood x test-year interval is reported). Median width is (exp(upper) - exp(lower)) / exp(prediction).
+
+| Method | Coverage | Cheapest decile | Worst decile-year | Median width |
+| --- | --- | --- | --- | --- |
+| SCP-A | 90.1% [89.3, 90.8]† | 60.7% [58.7, 62.7]† | 55.6% [51.6, 57.7]† (decile 1, 2024) | 100.6% |
+| SCP-B | 88.9% [88.1, 89.6]† | 57.8% [56.2, 59.7]† | 53.0% [51.1, 55.2]† (decile 1, 2021) | 100.0% |
+| CQR-B | 87.3% [87.0, 87.5]† | 88.5% [87.6, 89.3]† | 78.4% [76.5, 80.4]† (decile 2, 2021) | 72.7% |
+| MCP-dec | 88.0% [87.5, 88.5]† | 88.6% [87.3, 89.9]† | 82.7% [80.2, 84.0]† (decile 5, 2023) | 68.9% |
+| ACI-dec | 88.4% [88.0, 88.9]† | 88.9% [87.7, 90.2]† | 84.3% [81.9, 85.4]† (decile 5, 2023) | 71.0% |
+| TCP | 89.9% [89.1, 90.7]† | 60.1% [58.2, 62.2]† | 56.0% [51.7, 57.9]† (decile 1, 2024) | 99.2% |
+| NCP-B | 87.6% [87.3, 87.9]† | 90.7% [89.9, 91.5]† | 81.8% [79.8, 82.4]† (decile 7, 2021) | 69.7% |
+| MCQR-dec | 87.4% [87.2, 87.7]† | 88.7% [87.8, 89.5]† | 80.5% [78.6, 81.5]† (decile 4, 2021) | 72.7% |
+
+- **H1 supported:** SCP-A covers 60.7% [58.7, 62.7]† of the cheapest predicted-price decile and 96.6% [96.3, 96.9]† of the most expensive, a gap of +35.9 [+33.9, +37.9]† points.
+- **H2, no method qualifies:** no method keeps every decile at 88.0% or more in every test year.
+- **H3 detectable:** adding the flagged sales changes SCP-A's cheapest-decile coverage by -4.2 [-4.6, -3.9]† points.
+- **H4 replicates:** in the cheapest decile, repeat sales land above SCP-A's interval +33.3 [+30.9, +35.7]† points more often than other sales; the model partly anchors to a home's earlier sale price: most of the repeat-sale effect remains where the model never saw that price.
+<!-- END GENERATED: intervals -->
 
 ## Limitations
 
@@ -290,8 +312,8 @@ in RESULTS.md once they exist.
 
 ## Ethical considerations
 
-- Valuation errors in property tax fall hardest on owners of cheaper homes when those homes are
-  over-valued. The decile table and the PRB and VEI above show this model's direction; whether its
-  intervals are honest for cheap homes is the project's main question, answered in RESULTS.md.
+<!-- BEGIN GENERATED: ethics -->
+- Valuation errors in property tax fall hardest on owners of cheaper homes when those homes are over-valued. The decile table and the PRB and VEI above show this model's direction. Whether its intervals are honest for cheap homes is the project's main question: its standard split-conformal intervals cover 60.7% [58.7, 62.7]† of the cheapest predicted-price decile against a nominal 90%, so read at face value they overstate certainty most for cheap homes (section "Interval results").
+<!-- END GENERATED: ethics -->
 - Privacy: names and addresses are never read, parcel and deed numbers exist only as salted hashes,
   and no row-level output leaves `data/` (DATA.md section 2).

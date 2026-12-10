@@ -51,8 +51,10 @@ figures:          ## Figure 1 and the result plots from results/*.json (needs pd
 demo:             ## docs/data for the static demo: aggregates and synthetic profiles (needs data/)
 	$(PY) scripts/07_export_demo.py
 
-report:           ## RESULTS.md and the README's generated sections from results/*.json
+report:           ## RESULTS.md, README.md, MODEL_CARD.md and DATA.md tables from results/*.json
 	$(PY) scripts/make_report.py
+	$(PY) scripts/make_model_card.py
+	$(PY) scripts/make_data_md.py
 
 all: data tune point intervals evaluate robust figures demo report
 
