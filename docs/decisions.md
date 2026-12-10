@@ -97,7 +97,7 @@ this file.
 26. **OpenMP.** LightGBM 4.7's macOS wheel needs `libomp`; it was installed with Homebrew.
 27. **PLAN.md is tracked** as the build log (one line per finished step), so the history of the
     build is visible with the code.
-28. **LICENSE holder** uses the name in the repo's git identity.
+28. **LICENSE holder** (replaced by decision 100).
 
 ## 2026-12-09 (corrections to step 1)
 
@@ -978,5 +978,5 @@ changed.
      `results/reproduce.json` records a later commit). A repeat on a fresh clone of 0cc3d54 was
      started: the results files that `make data` through `make evaluate` wrote came out
      byte-identical to the committed ones, `results/headline.json` included, but the run was
-     stopped during `make robust`, so nothing of it is recorded.
-     The full run is still to be repeated (PLAN.md).
+     stopped during `make robust`, so nothing of it is recorded. Still to do: repeat the full run
+     on the current commit (PLAN.md).
