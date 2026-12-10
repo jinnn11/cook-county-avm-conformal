@@ -69,6 +69,24 @@ PRIMARY_COLUMNS = {
 }
 
 
+def variant_columns(**swap: str) -> dict[str, str]:
+    """PRIMARY_COLUMNS with some prediction columns swapped. The decile reference cannot be
+    swapped, so every variant is grouped exactly like the primary run."""
+    if "ref" in swap:
+        raise ValueError("the decile reference stays arm B's trend-corrected full-model prediction")
+    unknown = set(swap) - set(PRIMARY_COLUMNS)
+    if unknown:
+        raise ValueError(f"unknown prediction roles: {sorted(unknown)}")
+    return {**PRIMARY_COLUMNS, **swap}
+
+
+# R2: no trend correction on any prediction (sigma-hat never had one: it is a scale).
+R2_COLUMNS = variant_columns(a="full_a_raw", b="full_b_raw", qlo="q05_b_raw", qhi="q95_b_raw")
+# R3: the basic 25-feature point models. Only the point predictions change; the quantile and
+# sigma-hat models exist for the full feature set only, so CQR-B and MCQR-dec are unchanged.
+R3_COLUMNS = variant_columns(a="basic_a", b="basic_b")
+
+
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
