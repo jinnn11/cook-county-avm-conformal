@@ -969,3 +969,14 @@ changed.
      results files give shares only for cells with at least 30 sales (checked: no record with
      fewer carries a share).
 134. **Not changed: the commit author identity,** which stays as recorded.
+135. **The fresh-clone run predates these corrections.** The README's account of the fresh-clone
+     run (decision 126; `results/reproduce.json`, commit fcc8ba6) said that every results file of
+     that run equals the committed one. These corrections added by-year records to
+     `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all`, so the README now
+     says which results changed after that run and that the run has not been repeated on them
+     (`CHANGED_AFTER_RUN` in `scripts/make_report.py`; the note drops out once
+     `results/reproduce.json` records a later commit). A repeat on a fresh clone of 0cc3d54 was
+     started: the results files that `make data` through `make evaluate` wrote came out
+     byte-identical to the committed ones, `results/headline.json` included, but the run was
+     stopped during `make robust`, so nothing of it is recorded.
+     The full run is still to be repeated (PLAN.md).
