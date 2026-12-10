@@ -282,3 +282,10 @@ def test_python_formatting_matches_javascript_rules() -> None:
     assert to_fixed(1.005, 2) == "1.00"  # 1.005 is just below the tie in binary, as in JS
     assert fmt_dollars(615_499.0) == "$615,000" and fmt_dollars(615_500.0) == "$616,000"
     assert fmt_int(1234567) == "1,234,567"
+
+
+def test_hidden_group_minimum_is_the_worst_group_minimum_of_results() -> None:
+    """The README cites the demo's minimum from results/coverage_grid.json; keep them equal."""
+    cov = _load(DOCS / "data" / "coverage.json")
+    grid = _load(RESULTS_DIR / "coverage_grid.json")
+    assert cov["min_n"] == grid["min_group_for_worst"] == 300

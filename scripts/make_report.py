@@ -1,10 +1,14 @@
-"""Write RESULTS.md from results/*.json (PREREGISTRATION.md section 9: no hand-typed numbers).
+"""Write RESULTS.md and README.md from results/*.json (PREREGISTRATION.md section 9: no
+hand-typed numbers).
 
     uv run python scripts/make_report.py      # `make report`
 
-Everything between the generated markers comes from results/headline.json, bootstrap_ci.json,
-secondary.json, robustness/*.json and point_metrics.json; every table ends with the keys it reads.
-The hand-written sections from "## Pre-registration" to the end of RESULTS.md are kept as they are.
+RESULTS.md: everything between the generated markers comes from results/headline.json,
+bootstrap_ci.json, secondary.json, robustness/*.json and point_metrics.json; every table ends with
+the keys it reads. The hand-written sections from "## Pre-registration" to the end are kept.
+README.md: everything from the title to the repo map is generated, with every number handed out by
+a Trace that records its results file, key and formatter (tests/test_readme.py re-reads them); the
+hand-written sections from "## Design decisions" to the end are kept and hold no numbers.
 Coverage is shown in % with one decimal, differences in percentage points, widths in % of the
 predicted price, and every estimate with its 95% interval.
 """
@@ -12,6 +16,9 @@ predicted price, and every estimate with its 95% interval.
 from __future__ import annotations
 
 import json
+import re
+from collections.abc import Callable
+from functools import partial
 from itertools import combinations
 from typing import Any
 
@@ -257,8 +264,17 @@ def header(
         BEGIN,
         "",
         "**Status:** the pre-registered readouts H1-H4 with paired block-bootstrap intervals and "
-        "the must-have robustness checks (Day 4). Figures, the demo and the README summary come "
-        "next.",
+        "the must-have robustness checks (Day 4); the README's headline tables, the figures and "
+        "the demo are built from the same files (Day 5). Not run: the optional robustness checks "
+        "R6, R7, R9 and R10, and CQR-B in R4 (registered as optional).",
+        "",
+        "**Figures** (from `scripts/06_figures.py`): [Figure 1](figures/overview.pdf) (design, "
+        "coverage by decile, width against the worst decile-year), "
+        "[coverage by year](figures/coverage_by_year.png), "
+        "[validated vs all sales](figures/validated_vs_all.png), "
+        "[townships](figures/township_coverage.png), "
+        "[miss direction by decile](figures/miss_direction.png) and "
+        "[income quintiles](figures/income_quintile.png).",
         "",
         "**How to read this file.** Test years "
         f"{h['test_years'][0]}-{h['test_years'][-1]}, one rolling origin each; *pooled* counts "
@@ -1273,6 +1289,986 @@ def robustness_section(
     return lines
 
 
+# ------------------------------------------------------------------------------------ README
+#
+# README.md is generated like RESULTS.md: everything from the title to the repo map comes from
+# readme_body(); the hand-written sections from "## Design decisions" to the end are kept. Every
+# number in the generated part is handed out by a Trace, which wraps it in a marker naming its
+# results file, key and formatter; tests/test_readme.py re-reads each one from its key and checks
+# that nothing else in the README (kept sections included) is a number.
+
+README = ROOT / "README.md"
+README_KEPT_FROM = "## Design decisions"
+OPEN, SEP, CLOSE = "", "", ""
+MARKED = re.compile(f"{OPEN}(\\d+){SEP}(.*?){CLOSE}", re.DOTALL)
+METHOD_NAMES = {
+    "scp_a": "split conformal",
+    "scp_b": "split conformal",
+    "cqr_b": "conformalized quantile regression",
+    "mcp_dec": "Mondrian conformal by predicted-price decile",
+    "aci_dec": "adaptive conformal inference by decile",
+    "tcp": "time-decay weighted conformal",
+    "ncp_b": "normalized conformal",
+    "mcqr_dec": "Mondrian conformalized quantile regression",
+}
+
+
+def lookup(data: Any, path: str) -> Any:
+    """The value at a '/'-separated path of a results file ('' is the whole file). A '*' step
+    takes every element of a list or every value of a dict, and '#keys' a dict's keys; both give
+    a list."""
+    parts = path.split("/") if path else []
+    x = data
+    for i, step in enumerate(parts):
+        if step == "*":
+            rest = "/".join(parts[i + 1 :])
+            return [lookup(v, rest) for v in (x if isinstance(x, list) else x.values())]
+        x = list(x) if step == "#keys" else x[int(step)] if isinstance(x, list) else x[step]
+    return x
+
+
+def runtime_machine(note: str) -> str:
+    """The machine named in brackets in results/runtime.json's note."""
+    m = re.search(r"\(([^)]*)\)", note)
+    if m is None:
+        raise ValueError("results/runtime.json's note names no machine")
+    return m.group(1)
+
+
+FORMATS: dict[str, Callable[[Any], str]] = {
+    "str": str,
+    "num": num,
+    "pct": pct,
+    "pct0": lambda x: f"{100 * x:.0f}%",
+    "nominal": lambda a: f"{100 * (1 - a):.0f}%",
+    "pct_value": lambda x: f"{x:.1f}%",
+    "cov": cov,
+    "diff": diff,
+    "ratio": ratio,
+    "width": width,
+    "f1": lambda x: f"{x:.1f}",
+    "f2": lambda x: f"{x:.2f}",
+    "f3": lambda x: f"{x:.3f}",
+    "first": lambda xs: str(xs[0]),
+    "last": lambda xs: str(xs[-1]),
+    "year": lambda s: str(s)[:4],
+    "range_num": lambda xs: f"{num(min(xs))}-{num(max(xs))}",
+    "range_pct": lambda xs: f"{pct(min(xs))} to {pct(max(xs))}",
+    "range_f2": lambda xs: f"{min(xs):.2f} to {max(xs):.2f}",
+    "level": lambda s: f"{100 * float(s):.0f}%",
+    "duration": lambda s: f"{s:.1f} s" if s < 60 else f"{s / 60:.1f} min",
+    "machine": runtime_machine,
+}
+
+
+class Trace:
+    """Values from results/*.json for the README, each wrapped in a marker that holds its index in
+    `keys` (file, path, formatter); `unmark` removes the markers."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, Any] = {}
+        self.keys: list[tuple[str, str, str]] = []
+
+    def __call__(self, file: str, path: str, fmt: str = "str") -> str:
+        if file not in self.files:
+            self.files[file] = load(file)
+        text = FORMATS[fmt](lookup(self.files[file], path))
+        self.keys.append((file, path, fmt))
+        return f"{OPEN}{len(self.keys) - 1}{SEP}{text}{CLOSE}"
+
+
+def unmark(text: str) -> str:
+    return MARKED.sub(lambda m: m.group(2), text)
+
+
+def candidate(h: dict[str, Any], method: str) -> int:
+    return next(i for i, c in enumerate(h["H2"]["candidates"]) if c["method"] == method)
+
+
+def readme_top(t: Trace, h: dict[str, Any]) -> list[str]:
+    H = partial(t, "headline.json")
+    h2 = h["H2"]
+    lab = labels_of(h)
+    if h2["winner"] is None:
+        best = h2["best_tier_aware_method"]
+        i = candidate(h, best)
+        tiers = (
+            f"{METHOD_NAMES[best]} ({lab[best]}) lifts the cheapest tenth to "
+            f"{H(f'H2/candidates/{i}/pooled_bottom_decile_coverage/estimate', 'pct')}, but no "
+            f"method keeps every price tier at {H('H2/threshold', 'pct')} or more in all five "
+            f"test years ({H('test_years', 'first')}-{H('test_years', 'last')})"
+        )
+    else:
+        i = candidate(h, h2["winner"])
+        tiers = (
+            f"{lab[h2['winner']]} keeps every price tier at {H('H2/threshold', 'pct')} or more in "
+            f"all five test years ({H('test_years', 'first')}-{H('test_years', 'last')}) with "
+            f"intervals {H(f'H2/candidates/{i}/width_ratio_to_scp_a/estimate', 'f3')} times as "
+            "wide as SCP-A's"
+        )
+    return [
+        "# Honest price intervals for a home-valuation model",
+        "",
+        BEGIN.replace("RESULTS.md", "README.md"),
+        "",
+        f"A standard split-conformal {H('alpha', 'nominal')} interval around a LightGBM "
+        "home-value model for Cook County, Illinois, covers "
+        f"{H('H1/scp_a/overall/estimate', 'pct')} of next-year validated sales overall but only "
+        f"{H('H1/scp_a/bottom_decile/estimate', 'pct')} in the cheapest tenth of predicted prices "
+        f"({H('H1/scp_a/top_decile/estimate', 'pct')} in the most expensive tenth); {tiers}.",
+        "",
+        "Research code on public data from the Cook County Assessor's Office (CCAO), not a "
+        "valuation. Every number in this README is generated "
+        "from `results/*.json` by `scripts/make_report.py`, and `tests/test_readme.py` checks that "
+        "each one traces to a key there. More: [RESULTS.md](RESULTS.md) (every readout, by year, "
+        "with its keys), [MODEL_CARD.md](MODEL_CARD.md) (the point model), [DATA.md](DATA.md) "
+        "(the data) and [PREREGISTRATION.md](PREREGISTRATION.md) (the hypotheses and rules, "
+        "fixed before any model).",
+        "",
+    ]
+
+
+def readme_headline(t: Trace, h: dict[str, Any], rob: dict[str, Any]) -> list[str]:
+    H = partial(t, "headline.json")
+    B = partial(t, "bootstrap_ci.json")
+    lab = labels_of(h)
+    h1, h2, h3, h4 = h["H1"], h["H2"], h["H3"], h["H4"]
+    out = [
+        "## Headline results",
+        "",
+        "Validated test sales (the CCAO's algorithmic sale-validation flag does not mark the sale "
+        f"as an outlier), pooled over the test years {H('test_years', 'first')}-"
+        f"{H('test_years', 'last')} (N = {H('n_validated/pooled', 'num')}), with one rolling "
+        "origin per test year. Price tiers are deciles of the predicted price, with cut points "
+        "from each origin's calibration predictions. Brackets hold "
+        f"{B('settings/ci_level', 'pct0')} intervals of a paired block bootstrap "
+        f"({B('settings/replicates', 'num')} replicates; a block is one neighbourhood in one sale "
+        "month; every method uses the same draws). A † marks readouts where the registered check "
+        "with neighbourhood x test-year blocks gives a much wider interval (the rule: "
+        f"{H('bootstrap/coarse_rule')}); that interval is shown, followed by the month-block one.",
+        "",
+    ]
+    # H1
+    rows = []
+    for m in ("scp_a", "cqr_b"):
+        rows.append(
+            [
+                lab[m],
+                H(f"H1/{m}/overall", "cov"),
+                H(f"H1/{m}/bottom_decile", "cov"),
+                H(f"H1/{m}/top_decile", "cov"),
+                H(f"H1/{m}/gap_top_minus_bottom", "diff"),
+            ]
+        )
+    d = h1["decomposition"]["bottom_decile_pooled"]
+    dk = "H1/decomposition/bottom_decile_pooled"
+    most = (
+        "Most"
+        if d["tier_heteroscedasticity"]["estimate"] > d["shortfall"]["estimate"] / 2
+        else "Part"
+    )
+    mm_lo, mm_hi = d["market_movement"]["ci"]
+    mm_zero = " (its interval includes zero)" if mm_lo <= 0 <= mm_hi else ""
+    out += [
+        f"### H1, the coverage gap: {'supported' if h1['decision']['supported'] else 'not supported'}",
+        "",
+        *table(
+            [
+                "Method",
+                "Overall",
+                "Cheapest decile",
+                "Most expensive decile",
+                "Gap, most expensive - cheapest (points)",
+            ],
+            rows,
+        ),
+        "",
+        f"N = {H('H1/scp_a/n_bottom_decile', 'num')} sales in the cheapest decile and "
+        f"{H('H1/scp_a/n_top_decile', 'num')} in the most expensive. Registered rule: SCP-A's "
+        f"cheapest-decile coverage below {H('H1/threshold', 'pct')} and a gap interval that "
+        "excludes zero. CQR-B, which sizes each interval with quantile models, "
+        f"{gap_phrase(h1['cqr_b']['gap_top_minus_bottom'], h1['scp_a']['gap_top_minus_bottom'])}. "
+        f"{most} of SCP-A's shortfall is there before the market moves: calibrated on half of "
+        "arm A's held-out homes and scored on the other half (deciles of arm A's own prediction), "
+        f"the cheapest decile is covered {H(f'{dk}/in_window', 'cov')} inside the training "
+        "window, so the spread of prices in that tier accounts for "
+        f"{H(f'{dk}/tier_heteroscedasticity', 'diff')} points of the shortfall and market "
+        f"movement for {H(f'{dk}/market_movement', 'diff')} points{mm_zero}.",
+        "",
+    ]
+    # H2
+    rows = []
+    for i, c in enumerate(h2["candidates"]):
+        k = f"H2/candidates/{i}"
+        rows.append(
+            [
+                c["label"],
+                H(f"{k}/worst_decile_year", "cov"),
+                f"decile {H(f'{k}/worst_decile_year/group')}, {H(f'{k}/worst_decile_year/period')}",
+                H(f"{k}/median_rel_width_interval", "width"),
+                "reference" if c["method"] == "scp_a" else H(f"{k}/width_ratio_to_scp_a", "ratio"),
+                H(f"{k}/pooled_bottom_decile_coverage", "cov"),
+            ]
+        )
+    loyo = []
+    for i, r in enumerate(h2["leave_one_year_out"]):
+        k = f"H2/leave_one_year_out/{i}"
+        loyo.append(
+            [
+                H(f"{k}/held_out"),
+                lab[r["chosen"]],
+                f"{H(f'{k}/held_out_worst_decile', 'cov')} (decile "
+                f"{H(f'{k}/held_out_worst_decile/group')})",
+                H(f"{k}/held_out_rel_width_vs_scp_a/overall", "f3"),
+            ]
+        )
+    none_qualified = not any(r["qualified_on_other_years"] for r in h2["leave_one_year_out"])
+    fb = "H2/fallback_framing/aci_dec_vs_mcp_dec"
+    out += [
+        f"### H2, the cost of honesty: {H('H2/decision')}",
+        "",
+        "Registered rule: the narrowest method that keeps every predicted-price decile at "
+        f"{H('H2/threshold', 'pct')} coverage or more in every test year. Widths are medians of "
+        "(exp(upper) - exp(lower)) / exp(prediction), in % of the predicted price.",
+        "",
+        *table(
+            [
+                "Method",
+                "Worst decile-year coverage",
+                "Where",
+                "Median width",
+                "Width vs SCP-A",
+                "Cheapest-decile coverage, pooled",
+            ],
+            rows,
+        ),
+        "",
+    ]
+    if h2["winner"] is None:
+        out += [
+            "No method qualifies. Registered fallback framing: group-calibrated intervals still "
+            "under-cover after market shifts; adaptive calibration (ACI-dec over MCP-dec) changes "
+            f"the worst decile-year coverage by {H(f'{fb}/worst_decile_year_points', 'diff')} "
+            f"points for a median width {H(f'{fb}/median_rel_width_ratio', 'ratio')} times as "
+            "large.",
+            "",
+        ]
+    out += [
+        "Leave-one-year-out check: the method is chosen by the same rule on the other four test "
+        "years and scored on the held-out one"
+        + (
+            "; no method qualifies on any four years, so each choice is the method with the "
+            "highest worst decile-year coverage there."
+            if none_qualified
+            else "."
+        ),
+        "",
+        *table(
+            [
+                "Held-out year",
+                "Chosen on the other four",
+                "Its worst decile in the held-out year",
+                "Width vs SCP-A, held-out year",
+            ],
+            loyo,
+        ),
+        "",
+    ]
+    # H3
+    s3 = h3["methods"]["scp_a"]["bottom_decile"]
+    rows = []
+    for m in h3["methods"]:
+        k = f"H3/methods/{m}/bottom_decile"
+        rows.append(
+            [lab[m], H(f"{k}/validated", "cov"), H(f"{k}/all", "cov"), H(f"{k}/change", "diff")]
+        )
+    k = "H3/methods/scp_a/bottom_decile"
+    parts = [
+        ("(a) price reasons only: the purely circular part", "a_price_only"),
+        ("(b) price plus a non-market reason", "b_price_nonmarket"),
+        ("(c) price plus only a supplementary reason", "c_price_supplementary"),
+    ]
+    prow = [
+        [name, H(f"{k}/n_{p}", "num"), H(f"{k}/change_adding_{p}", "diff")] for name, p in parts
+    ]
+    ot = h3["methods_on_target_in_bottom_decile"]["methods"]
+    gaps = [abs(r["estimate"]) for _, r in on_target_pairs(h)]
+    ch = [abs(r["bottom_decile"]["change"]["estimate"]) for r in h3["methods"].values()]
+    rel = (
+        "larger than every"
+        if min(ch) > max(gaps)
+        else ("smaller than every" if max(ch) < min(gaps) else "comparable to the")
+    )
+    out += [
+        f"### H3, the evaluation sample: {H('H3/methods/scp_a/bottom_decile/framing')}",
+        "",
+        "Cheapest decile, pooled: what happens to coverage when the test set adds the sales the "
+        f"algorithmic flag marks as outliers (N = {H(f'{k}/n_validated', 'num')} validated, "
+        f"{H(f'{k}/n_all', 'num')} with the flagged sales).",
+        "",
+        *table(["Method", "Validated sales", "All sales", "Change (points)"], rows),
+        "",
+        *table(["SCP-A: flag group added alone", "N", "Change (points)"], prow),
+        "",
+        f"For SCP-A the change is {s3['framing']} (registered: an interval that "
+        f"{'excludes' if s3['framing'] == 'detectable' else 'includes'} zero). The change is "
+        f"{rel} difference between the methods that cover at least {H('H2/threshold', 'pct')} of "
+        f"the cheapest decile on validated sales ({', '.join(lab[m] for m in ot)})"
+        + (
+            ": judged on validated sales only, the choice between them matters less than the "
+            "sample they are judged on."
+            if rel == "larger than every"
+            else "."
+        ),
+        "",
+    ]
+    # H4
+    pk = "H4/scp_a/by_definition/validated_sale_in_window/pooled"
+    mk = "H4/memorization_check/bottom_decile"
+    mem = h4["memorization_check"]
+    share = mem["bottom_decile"]["post_hoc"]["unseen_share_of_fitting_excess"]
+    size = "a small part" if 1 - share["estimate"] < 0.25 else "part"
+    if mem["decision"] == "anchoring supported" and share["ci"][0] > 0.5:
+        reading = (
+            "the model partly anchors to a home's earlier sale price, and that explains "
+            f"{size} of the repeat-sale effect"
+        )
+    elif share["ci"][0] > 0.5:
+        reading = "most of the repeat-sale effect does not depend on the model seeing that price"
+    else:
+        reading = (
+            "the data cannot rule out that anchoring to the earlier price explains much of the "
+            "repeat-sale effect"
+        )
+    rows = [
+        [
+            name,
+            H(f"{pk}/{g}/n", "num"),
+            H(f"{pk}/{g}/coverage", "cov"),
+            H(f"{pk}/{g}/below", "cov"),
+            H(f"{pk}/{g}/above", "cov"),
+        ]
+        for name, g in (("Repeat sales", "repeat"), ("Other sales", "other"))
+    ]
+    mrows = [
+        [name, H(f"{mk}/{g}/n", "num"), H(f"{mk}/{g}/above", "cov")]
+        for name, g in (
+            ("In arm A's fitting data (the model saw it)", "fitting_portion"),
+            ("Held out for calibration (the model never saw it)", "calibration_portion"),
+            ("No earlier sale in the window (other sales)", "other_sales"),
+        )
+    ]
+    out += [
+        f"### H4, the repeat-sale effect: {'replicates' if h4['scp_a']['replicates'] else 'does not replicate'}",
+        "",
+        "Cheapest decile, SCP-A. A repeat sale is a validated test sale of a home that also had a "
+        f"validated sale in the training window ({H(f'{pk}/repeat_share_of_bottom_decile', 'pct')} "
+        "of the decile).",
+        "",
+        *table(["Sales", "N", "Covered", "Below the interval", "Above the interval"], rows),
+        "",
+        "Repeat sales land above the interval (the model valued the home below its price) "
+        f"{H('H4/scp_a/primary_contrast', 'diff')} points more often than the other sales "
+        "(registered: H4 replicates if this interval lies above zero). The registered "
+        "memorization check splits the repeat sales by where the earlier sale went:",
+        "",
+        *table(["Earlier sale of the home", "N", "Above SCP-A's interval"], mrows),
+        "",
+        "Fitting minus calibration: "
+        f"{H(f'{mk}/above_difference_fitting_minus_calibration', 'diff')} points, so the "
+        f"registered reading is **{H('H4/memorization_check/decision')}**. Post-hoc (not "
+        f"registered), {H(f'{mk}/post_hoc/unseen_share_of_fitting_excess', 'cov')} of the "
+        "fitting-portion excess over the other sales remains when the model never saw the "
+        f"earlier sale: {reading}. RESULTS.md splits it further by how recent the earlier sale "
+        "was.",
+        "",
+    ]
+    all_hold = all(v["holds_under_every_check_that_tests_it"] for v in rob["conclusions"].values())
+    out += [
+        (
+            "Every conclusion above holds under every must-have robustness check that re-reads "
+            "it (see [Robustness](#robustness-checks))."
+            if all_hold
+            else "Not every conclusion above holds under every must-have robustness check (see "
+            "[Robustness](#robustness-checks))."
+        ),
+        "",
+    ]
+    return out
+
+
+def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
+    H = partial(t, "headline.json")
+    h2 = h["H2"]
+    best = max(h2["candidates"], key=lambda c: c["worst_decile_year"]["estimate"])
+    i = candidate(h, best["method"])
+    k = f"H2/candidates/{i}"
+    if h2["winner"] is None:
+        c = (
+            f"(c) no method keeps every decile at {H('H2/threshold', 'pct')} or more in every "
+            f"test year: the closest, {best['label']}, reaches "
+            f"{H(f'{k}/worst_decile_year/estimate', 'pct')} in its worst decile-year with a "
+            f"median width {H(f'{k}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's."
+        )
+    else:
+        w = candidate(h, h2["winner"])
+        c = (
+            f"(c) {labels_of(h)[h2['winner']]} keeps every decile at {H('H2/threshold', 'pct')} "
+            "or more in every test year with a median width "
+            f"{H(f'H2/candidates/{w}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's."
+        )
+    return [
+        "## Figure 1",
+        "",
+        "[![Figure 1: the rolling-origin design, coverage by predicted-price decile, and "
+        "interval width against the worst decile-year](figures/overview.png)]"
+        "(figures/overview.pdf)",
+        "",
+        "**Figure 1.** (a) One LightGBM model per test year, with two calibration arms: a random "
+        "set of homes held out of the training window (arm A) or the window's last months (arm "
+        f"B). (b) Pooled over {H('test_years', 'first')}-{H('test_years', 'last')}, SCP-A covers "
+        f"{H('H1/scp_a/top_decile/estimate', 'pct')} of sales in the most expensive "
+        f"predicted-price decile but {H('H1/scp_a/bottom_decile/estimate', 'pct')} in the "
+        f"cheapest, and {c}",
+        "",
+    ]
+
+
+def readme_why() -> list[str]:
+    return [
+        "## Why it matters",
+        "",
+        "Assessors and lenders value homes with automated valuation models (AVMs). A point value "
+        "says nothing about how far off it may be; a prediction interval does, but only if it "
+        "covers the share of sales it claims for every kind of home, not just on average. Errors "
+        "that fall hardest on cheaper homes are an old equity problem in property tax "
+        "(regressivity: cheaper homes valued at a higher share of their price than dearer ones), "
+        "so the cheapest tier is where a dishonest interval does the most harm.",
+        "",
+        "That one interval width under-covers the noisiest tier is expected in theory "
+        "(Romano and colleagues; Barber and colleagues; [docs/prior_work.md](docs/prior_work.md)). "
+        "This project measures how large the gap is on a public assessor's model a year ahead, "
+        "how much of it comes from the market moving, what keeping every tier near the target "
+        "costs in width, how much the assessor-standard evaluation sample flatters coverage, and "
+        "what repeat sales do to it. The CCAO publishes its residential model and training "
+        "data; its model gives point values only.",
+        "",
+    ]
+
+
+def readme_data(t: Trace) -> list[str]:
+    D = partial(t, "data_2026.json")
+    return [
+        "## Data",
+        "",
+        "The CCAO's published training data for its residential model, assessment year "
+        f"{D('assessment_year')}: {D('filter_cascade/0/remaining', 'num')} rows, one per sale and "
+        f"building card, with sales from {D('sample/by_sale_year/#keys', 'first')} to "
+        f"{D('sample/by_sale_year/#keys', 'last')}. After the filters (rare classes, multi-card "
+        f"and prorated sales) {D('sample/rows', 'num')} sales remain, "
+        f"{D('sample/validated_algorithmic', 'num')} of them validated by the algorithmic flag.",
+        "",
+        "- **Privacy.** The file is read column by column, so name and address columns are never "
+        "requested; parcel and deed numbers become salted hashes in memory; no record is "
+        "republished. The repo holds code, aggregates, figures and synthetic demo profiles only, "
+        "and `tests/test_privacy.py` scans it for anything row-level.",
+        "- **Pinned.** The exact file version is pinned and checked before every read; a data "
+        "contract (`tests/test_contract.py`) asserts its row counts and value ranges.",
+        "- **Excluded columns.** Assessed values, tax bills, owner status, the sale-year price "
+        "index, the ACS tract data (joined by sale year, so look-ahead), the recent-renovation "
+        "flag, the condition code and the validation outputs never enter the model.",
+        "",
+        "[DATA.md](DATA.md) has the sources and pins, every filter with its row counts, the "
+        "contract, the validation flags and a glossary.",
+        "",
+    ]
+
+
+def readme_point(t: Trace, pm: dict[str, Any]) -> list[str]:
+    P = partial(t, "point_metrics.json")
+    io = pm["iaao"]
+    rows = []
+    years = list(pm["by_year"])
+    for j, y in enumerate([*years, "pooled"]):
+        if y == "pooled":
+            base = "pooled_2021_2025"
+            label = f"{P('by_year/#keys', 'first')}-{P('by_year/#keys', 'last')}"
+        else:
+            base, label = f"by_year/{y}", P(f"by_year/#keys/{j}")
+        rows.append(
+            [
+                label,
+                P(f"{base}/full_a/validated/n", "num"),
+                *(P(f"{base}/{m}/validated/cod", "f1") for m in ("full_a", "full_b")),
+                *(P(f"{base}/{m}/validated/prd", "f3") for m in ("full_a", "full_b")),
+                *(P(f"{base}/{m}/validated/prb", "f3") for m in ("full_a", "full_b")),
+            ]
+        )
+    cods = [pm["by_year"][y][m]["validated"]["cod"] for y in years for m in ("full_a", "full_b")]
+    prbs = [pm["by_year"][y][m]["validated"]["prb_ci"] for y in years for m in ("full_a", "full_b")]
+    cod_text = (
+        "COD is above the IAAO's upper bound in every test year for both arms"
+        if min(cods) > io["cod_max"]
+        else "COD is within the IAAO's upper bound in some test years"
+    )
+    prb_text = (
+        "and every PRB interval lies below zero, so cheaper homes are valued at higher ratios of "
+        "their sale price than dearer ones (regressivity)"
+        if all(hi < 0 for _, hi in prbs)
+        else "and the PRB intervals do not all lie below zero"
+    )
+    return [
+        "## Point model",
+        "",
+        "LightGBM on the log sale price with "
+        f"{P('feature_counts/full')} whitelisted features (building characteristics, location, "
+        "environment and proximity, parcel shape, assessment geography and sale timing), one "
+        "model per test year fitted on the four years before it. Predictions for the test year "
+        "hold the time features at the end of the window and add a trend correction from the "
+        "model's own quality-adjusted time effect (a Theil-Sen slope, only for months after the "
+        "window). One LightGBM configuration was chosen on a separate tuning origin "
+        f"({t('tuning.json', 'origin/test_year')}, never reported) and frozen. Arm A holds a "
+        "random set of the window's homes out of fitting and arm B the window's last months; the "
+        "held-out sales calibrate the intervals.",
+        "",
+        "Next-year accuracy, validated sales pooled: RMSE of log price "
+        f"{P('pooled_2021_2025/full_a/validated/rmse_log', 'f3')} (arm A) and "
+        f"{P('pooled_2021_2025/full_b/validated/rmse_log', 'f3')} (arm B); median absolute "
+        f"percentage error {P('pooled_2021_2025/full_a/validated/mdape_pct', 'pct_value')} and "
+        f"{P('pooled_2021_2025/full_b/validated/mdape_pct', 'pct_value')}. The ratio study "
+        f"follows the {P('iaao/edition')}: COD (uniformity, at most "
+        f"{P('iaao/cod_max', 'f1')}), PRD ({P('iaao/prd_range/0', 'f2')} to "
+        f"{P('iaao/prd_range/1', 'f2')}) and PRB ({P('iaao/prb_range/0', 'f2')} to "
+        f"{P('iaao/prb_range/1', 'f2')}) for improved residential property.",
+        "",
+        *table(
+            ["Test year", "N", "COD, arm A", "COD, arm B", "PRD, A", "PRD, B", "PRB, A", "PRB, B"],
+            rows,
+        ),
+        "",
+        f"{cod_text}, {prb_text}. The project is about honest intervals, not about beating the "
+        "assessor's own model; "
+        "[MODEL_CARD.md](MODEL_CARD.md) has the full ratio study (with the VEI and intervals), "
+        "accuracy by price tier and the basic-feature comparison.",
+        "",
+    ]
+
+
+def readme_methods(t: Trace, h: dict[str, Any]) -> list[str]:
+    H = partial(t, "headline.json")
+    lab = labels_of(h)
+    how = {
+        "scp_a": (
+            "split conformal: the prediction plus or minus the conformal quantile of absolute "
+            "log residuals",
+            "arm A: a random set of homes held out of the window (every sale of a home on one "
+            "side)",
+        ),
+        "scp_b": ("the same", "arm B: the window's last months"),
+        "cqr_b": (
+            "conformalized quantile regression: LightGBM lower and upper quantile models, moved "
+            "out or in by one conformal correction",
+            "arm B",
+        ),
+        "mcp_dec": (
+            "Mondrian conformal: SCP-B with its own quantile in each predicted-price decile",
+            "arm B",
+        ),
+        "aci_dec": (
+            "MCP-dec plus adaptive conformal inference: each decile's miss level is updated every "
+            "month from the misses of validated sales two months earlier (step "
+            f"{H('frozen/aci_gamma')})",
+            "arm B, then the test year's own sales as they are validated",
+        ),
+        "tcp": (
+            "time-decay weighted conformal: arm A's residuals weighted by a factor "
+            f"{H('frozen/tcp_rho')} per month before the window's end",
+            "arm A",
+        ),
+        "ncp_b": (
+            "normalized conformal: residuals divided by a LightGBM model of their spread",
+            "arm B",
+        ),
+        "mcqr_dec": ("Mondrian CQR: its own CQR correction in each decile", "arm B"),
+    }
+    rows = [[lab[c["method"]], *how[c["method"]]] for c in h["H2"]["candidates"]]
+    return [
+        "## Interval methods",
+        "",
+        f"Every interval is built on log price at nominal {H('alpha', 'nominal')} coverage "
+        f"(alpha {H('alpha')}). Dollar intervals are [exp(lower), exp(upper)], so widths are "
+        "relative: (exp(upper) - exp(lower)) / exp(prediction). ACI-dec's step and TCP's decay "
+        "were chosen on the tuning origin and frozen with the LightGBM settings.",
+        "",
+        *table(["Method", "Interval", "Calibration sales"], rows),
+        "",
+        "Every method is grouped by the same reference deciles (arm B's trend-corrected "
+        "prediction, with cut points from its calibration predictions), so comparisons between "
+        "methods are paired. TCP's residuals come from inside the training window, so it adapts "
+        "to a changing spread of errors, not to the error of forecasting a year ahead; arm B and "
+        "ACI-dec cover that forward error. SCP-A, SCP-B, CQR-B, MCP-dec, ACI-dec and TCP are the "
+        "registered must-have methods and NCP-B and MCQR-dec the next tier. Not built: Mondrian "
+        "by township (optional), and weighted conformal with an oracle of which homes will sell "
+        "and conditional conformal (stretch).",
+        "",
+    ]
+
+
+def readme_evaluation(t: Trace) -> list[str]:
+    H = partial(t, "headline.json")
+    B = partial(t, "bootstrap_ci.json")
+    R = partial(t, "robustness/summary.json")
+    cp = "clopper_pearson/scp_a/*"
+    return [
+        "## Evaluation",
+        "",
+        "- **Test sales.** Every sale of each test year, scored by its origin's intervals; "
+        "validated sales unless a table says all sales.",
+        "- **Groups.** Predicted-price decile (one reference for every method), township, tract "
+        "median-income quintile (one fixed ACS vintage), class group, validated vs flagged sales "
+        "and repeat-sale status. Worst-group readouts count only groups with at least "
+        f"{t('coverage_grid.json', 'min_group_for_worst', 'num')} test sales.",
+        "- **Metrics.** Coverage, the shares of sales below and above the interval, worst-group "
+        "coverage, the gap between the most expensive and the cheapest decile, median relative "
+        "width and the interval score.",
+        "- **Uncertainty.** A paired block bootstrap: a block is one neighbourhood in one sale "
+        f"month ({B('settings/blocks_nbhd_month_by_year/*', 'range_num')} blocks per test "
+        f"year), resampled within each test year; {B('settings/replicates', 'num')} replicates "
+        f"for H1-H4, {B('settings/replicates_median_widths', 'num')} for median widths and "
+        f"{R('replicates', 'num')} for the robustness checks, every method on the same draws. "
+        "The registered sensitivity check repeats H1-H4 with neighbourhood x test-year blocks "
+        f"({B('settings/blocks_nbhd_year_by_year/*', 'range_num')} per year). For SCP-A's ten "
+        "deciles the month-block interval is "
+        f"{B(f'{cp}/width_ratio_block_to_clopper_pearson', 'range_f2')} times as wide as a "
+        "Clopper-Pearson interval that treats sales as independent, and the year-block interval "
+        f"{B(f'{cp}/width_ratio_coarse_block_to_clopper_pearson', 'range_f2')} times: sales in "
+        "one neighbourhood miss together. The bootstrap holds the fitted models and calibration "
+        "quantiles fixed.",
+        "- **Pre-registration.** Hypotheses, metrics, decision rules and fallback framings were "
+        "committed before any model ([PREREGISTRATION.md](PREREGISTRATION.md), commit "
+        f"`{H('preregistration/commit')}`). Two dated amendments follow: the first (commit "
+        f"`{H('preregistration/amendments/0/commit')}`) "
+        f"{H('preregistration/amendments/0/when')}, the second (commit "
+        f"`{H('preregistration/amendments/1/commit')}`) "
+        f"{H('preregistration/amendments/1/when')}. RESULTS.md lists them and every departure.",
+        "",
+    ]
+
+
+def readme_robustness(
+    t: Trace, h: dict[str, Any], rob: dict[str, Any], r: dict[str, dict[str, Any]]
+) -> list[str]:
+    H = partial(t, "headline.json")
+    P = partial(t, "point_metrics.json")
+    conc = rob["conclusions"]
+    lab = labels_of(h)
+
+    def reread(c: str) -> str:
+        keys = [k for k, v in conc.items() if c in v["by_check"]]
+        bad = [k for k in keys if not conc[k]["by_check"][c]]
+        return f"{', '.join(keys)}: " + ("all hold" if not bad else f"{', '.join(bad)} do not hold")
+
+    def readings(c: str) -> str:
+        out = []
+        for i, o in enumerate(rob["other_readings"]):
+            if o["check"] == c:
+                out.append(
+                    f"{t('robustness/summary.json', f'other_readings/{i}/conclusion')}: "
+                    f"{'holds' if o['holds'] else 'does not hold'}"
+                )
+        return "; ".join(out)
+
+    r3 = r["R3"]["registered_rule"]
+    r11 = r["R11"]["registered_rule"]["by_method"]
+    moved = [m for m, v in r11.items() if v["moves_more_than_1_point"] and v["refit"]]
+    q5 = r["R5"]["quantiles"]
+    wider = [y for y, q in q5.items() if q["scp_a_q"] > q["primary_scp_a_q"]]
+    narrower = [y for y, q in q5.items() if q["scp_a_q"] < q["primary_scp_a_q"]]
+    ch5 = r["R5"]["methods"]["scp_a"]["change_vs_primary"]["overall"]
+    if len(wider) > len(narrower) and ch5["ci"][0] > 0:
+        r5 = "splitting by sale left SCP-A's intervals slightly wider, not narrower: overall coverage "
+    elif len(narrower) > len(wider) and ch5["ci"][1] < 0:
+        r5 = "splitting by sale made SCP-A's intervals narrower: overall coverage "
+    else:
+        r5 = "no clear direction: SCP-A's overall coverage "
+    r5 += t("robustness/R5.json", "methods/scp_a/change_vs_primary/overall", "diff") + " points"
+    rows = [
+        [
+            "R1",
+            "must",
+            "Validated vs all test sales, with the flag-type split (this is H3)",
+            reread("R1"),
+        ],
+        ["R2", "must", "Trend correction off", reread("R2")],
+        [
+            "R3",
+            "must",
+            f"Basic {P('feature_counts/basic')}-feature point model instead of the full "
+            f"{P('feature_counts/full')}-feature one",
+            f"{reread('R3')}; the registered rule (the full model's gap below half the basic "
+            f"model's) is {'met' if r3['full_gap_below_half_of_basic'] else 'not met'}: basic "
+            "gap "
+            f"{t('robustness/R3.json', 'methods/scp_a/pooled/gap_top_minus_bottom', 'diff')} vs "
+            f"full {t('robustness/R3.json', 'primary_conclusions/H1/gap', 'diff')} points",
+        ],
+        [
+            "R4",
+            "must",
+            "Other nominal levels: "
+            + " and ".join(
+                t("robustness/R4.json", f"levels/#keys/{i}", "level")
+                for i in range(len(r["R4"]["levels"]))
+            ),
+            readings("R4"),
+        ],
+        [
+            "R5",
+            "must",
+            "Arm A's calibration split by sale instead of by home",
+            f"{reread('R5')}; {r5}",
+        ],
+        ["R6", "optional", "Three calibration seeds for arm A", "not run"],
+        ["R7", "optional", "The previous vintage of the data file", "not run"],
+        [
+            "R8",
+            "must",
+            "Single-family and townhome vs small multi-unit classes (same models)",
+            readings("R8"),
+        ],
+        ["R9", "optional", "A one-year-lagged price index as a feature", "not run"],
+        ["R10", "optional", "All prior years as the training window", "not run"],
+        [
+            "R11",
+            "must",
+            "ACS tract features as joined (look-ahead) added to the point models",
+            f"{reread('R11')}; "
+            + (
+                "no refitted method's pooled or cheapest-decile coverage moves by more than one "
+                "point"
+                if not moved
+                else "coverage moves by more than one point for " + ", ".join(lab[m] for m in moved)
+            ),
+        ],
+        [
+            "R12",
+            "must",
+            f"{H('test_years', 'last')} sales under the final, human-reviewed flag",
+            readings("R12"),
+        ],
+    ]
+    return [
+        "## Robustness checks",
+        "",
+        "Each must-have check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 "
+        "on every built method, where holding means again no method qualifies), on "
+        f"{t('robustness/summary.json', 'replicates', 'num')} paired draws shared with the "
+        "primary run. RESULTS.md has every change with its interval.",
+        "",
+        *table(["Check", "Tier", "What changes", "Reading"], rows),
+        "",
+    ]
+
+
+def readme_limitations(t: Trace) -> list[str]:
+    D = partial(t, "data_2026.json")
+    year = D("raw/validation/review/sale_years/0")
+    return [
+        "## Limitations",
+        "",
+        "- **Sold homes are not a random sample of homes,** so the coverage here is coverage for "
+        "homes that sell.",
+        "- **Characteristics can be stale.** The assessor's records can miss renovations and "
+        f"other changes: the CCAO's human review of {year} sales labelled "
+        f"{D('sample/review/final_label_counts/Major Characteristic Change', 'num')} of the "
+        "filtered sales as having a major characteristic change ([DATA.md](DATA.md), section 6).",
+        "- **Mild look-ahead in yearly joined features.** The ACS tract columns are excluded "
+        "because they are joined by sale year, but school ratings, the distance to new "
+        "construction and the CCAO's size flags are also yearly joins whose timing relative to a "
+        "sale is unknown, so they can carry a little information from after a sale.",
+        "- **Validation flags define the sample,** and the CCAO's validation regime changed for "
+        f"{year} sales (human review). The primary flag is the algorithmic one in every year; "
+        "R12 checks the final flag.",
+        "- **ACI-dec learns from a flag set with hindsight.** It updates each tier from the misses "
+        "of validated sales two months earlier, but the flags come from validation runs made "
+        "after the sales, so it assumes the same flag would have been known in time. Scoring "
+        "all sales with the same updates (H3) shows how it covers the sales it did not learn "
+        "from.",
+        "- **The bootstrap holds the fitted models and calibration quantiles fixed,** so the "
+        "intervals leave out the uncertainty of refitting (the optional R6 would add some).",
+        "- **Five test years are few market regimes,** and the forecasts assume that the "
+        "window's trend continues into the test year.",
+        "- **Research only, not a valuation.** Nothing here is an assessment, an appraisal or "
+        "advice about a property.",
+        "- **The data may disappear.** The raw file cannot be redistributed; if the CCAO removes "
+        "or replaces it, the version pins detect the change, but the pipeline can no longer be "
+        "rerun from scratch.",
+        "",
+    ]
+
+
+def readme_reproduce(t: Trace, h: dict[str, Any]) -> list[str]:
+    H = partial(t, "headline.json")
+    T = partial(t, "runtime.json")
+    rows = [
+        [
+            f"`make tune`: LightGBM grid of {T('tune_grid/configs')} configurations on the "
+            "tuning origin",
+            T("tune_grid/seconds_total", "duration"),
+        ],
+        [
+            "`make tune`: the tuning origin's arm A and arm B models",
+            T("tune_origin_2020_models/seconds", "duration"),
+        ],
+        *(
+            [
+                f"`make point`: test year {H(f'test_years/{i}')}",
+                T(f"point_origin_{y}/seconds", "duration"),
+            ]
+            for i, y in enumerate(h["test_years"])
+        ),
+        ["`make tune`: ACI-dec's step and TCP's decay", T("tune_conformal/seconds", "duration")],
+        ["`make intervals`", T("intervals/seconds", "duration")],
+        ["`make evaluate`", T("evaluate/seconds", "duration")],
+        [
+            "`make robust`: the checks (its model fits are not timed)",
+            T("robust/seconds", "duration"),
+        ],
+    ]
+    return [
+        "## Reproduce",
+        "",
+        "```bash",
+        "make setup       # uv sync, with the MAPIE/crepes cross-check extra",
+        "make data        # version check, column-selective fetch, filters, contract tests",
+        "make tune        # tuning origin only: LightGBM grid, ACI-dec's step, TCP's decay",
+        "make point       # point, quantile, spread and basic models per test year; MODEL_CARD.md",
+        "make intervals   # every interval method per test year; a first coverage table",
+        "make evaluate    # coverage by group, the paired block bootstrap, H1-H4",
+        "make robust      # R5 and R11 models, then the must-have robustness checks",
+        "make figures     # Figure 1 and the result plots (needs pdflatex and pdftoppm)",
+        "make demo        # docs/data for the static demo (needs data/)",
+        "make report      # RESULTS.md, this README, MODEL_CARD.md and DATA.md from results/",
+        "make test        # fast tests, as in CI",
+        "make fresh-check # CI's steps on a fresh clone of HEAD (no data/)",
+        "```",
+        "",
+        "`make all` runs every step from `data` to `report`. It needs uv (it installs the pinned "
+        "Python and packages), OpenMP for LightGBM on macOS (`brew install libomp`), a TeX "
+        "installation with pdflatex and Poppler's pdftoppm for the figures, and Node for the demo "
+        "checks. Thread pools are capped at five. Wall-clock times of the last run (machine: "
+        f"{T('note', 'machine')}; from `results/runtime.json`, and they vary between runs):",
+        "",
+        *table(["Step", "Time"], rows),
+        "",
+        "`make data` (the download and the filters), `make figures`, `make demo` and "
+        "`make report` are not timed.",
+        "",
+    ]
+
+
+def readme_demo(t: Trace) -> list[str]:
+    return [
+        "## Demo",
+        "",
+        "[docs/index.html](docs/index.html) is a static page with no server code and no "
+        "records. One tab explores coverage by method, test year and grouping (groups with fewer "
+        f"than {t('coverage_grid.json', 'min_group_for_worst', 'num')} test sales are hidden, the "
+        "same minimum as the worst-group readouts); the other shows each method's interval for "
+        "synthetic typical homes in each township, scored with the last origin's models. GitHub "
+        "Pages can serve it from `docs/` once the repository is public. To view it locally, run",
+        "",
+        "```bash",
+        "uv run python -m http.server --directory docs",
+        "```",
+        "",
+        "and open the address it prints. `tests/test_demo.py` checks the page without a browser: "
+        "its scripts parse, every file it loads exists and parses, and the values it shows for "
+        "sample selections equal a Python recomputation from the data files.",
+        "",
+    ]
+
+
+def readme_repo() -> list[str]:
+    return [
+        "## Repository map and tests",
+        "",
+        *table(
+            ["Path", "What it holds"],
+            [
+                [
+                    "`src/avmcp/`",
+                    "the library: fetching and hashing, features, splits, point models, conformal "
+                    "methods, groups, metrics, the ratio study, the block bootstrap, readouts "
+                    "and the plot style",
+                ],
+                [
+                    "`scripts/`",
+                    "the pipeline steps `01_fetch.py` to `07_export_demo.py`, and the generators "
+                    "of RESULTS.md and this README (`make_report.py`), MODEL_CARD.md and DATA.md",
+                ],
+                [
+                    "`configs/`",
+                    "settings, the feature whitelist, the frozen tuning choices and the pinned "
+                    "upstream schemas",
+                ],
+                ["`results/`", "every reported number, as JSON (`headline.json` holds H1-H4)"],
+                ["`figures/`", "Figure 1 (TikZ source, PDF and PNG) and the result plots"],
+                ["`docs/`", "the static demo, the decision log and the prior-work notes"],
+                ["`tests/`", "the pytest suite"],
+            ],
+        ),
+        "",
+        "`make test` runs the fast tests, which need no data and are what CI runs: the conformal "
+        "methods against their definitions and against MAPIE and crepes, the bootstrap, the "
+        "splits and leakage guards, the features against the whitelist, the ratio-study "
+        "formulas, every decision in `results/headline.json` re-derived from its numbers, "
+        "RESULTS.md and this README against their generators (with every README number traced "
+        "to a results key), the figures' numbers, the demo's views and the privacy scan. Tests "
+        "marked `slow` need `make data`: the data contract, an independent recomputation of the "
+        "headline numbers from the saved intervals, checks of the saved models, and the check "
+        "that no demo profile matches a real sale.",
+        "",
+    ]
+
+
+def readme_body(t: Trace) -> str:
+    h = load("headline.json")
+    pm = load("point_metrics.json")
+    rob = load("robustness/summary.json")
+    r = {c: load(f"robustness/{c}.json") for c in CHECKS}
+    lines = [
+        *readme_top(t, h),
+        *readme_headline(t, h, rob),
+        *readme_figure(t, h),
+        *readme_why(),
+        *readme_data(t),
+        *readme_point(t, pm),
+        *readme_methods(t, h),
+        *readme_evaluation(t),
+        *readme_robustness(t, h, rob, r),
+        *readme_limitations(t),
+        *readme_reproduce(t, h),
+        *readme_demo(t),
+        *readme_repo(),
+        END,
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def readme_kept(text: str) -> str:
+    i = text.find("\n" + README_KEPT_FROM)
+    if i < 0:
+        raise SystemExit(f"README.md has no '{README_KEPT_FROM}' section to keep")
+    return text[i + 1 :]
+
+
+def readme_marked(kept: str) -> tuple[str, Trace]:
+    """The README with every traced value still wrapped in its marker, and the trace."""
+    t = Trace()
+    return readme_body(t) + "\n" + kept, t
+
+
 def build() -> str:
     h = load("headline.json")
     b = load("bootstrap_ci.json")
@@ -1306,6 +2302,9 @@ def main() -> int:
     kept = kept_sections(OUT.read_text())
     OUT.write_text(build() + "\n" + kept)
     print(f"wrote {OUT.relative_to(ROOT)}")
+    text, _ = readme_marked(readme_kept(README.read_text()))
+    README.write_text(unmark(text))
+    print(f"wrote {README.relative_to(ROOT)}")
     return 0
 
 
