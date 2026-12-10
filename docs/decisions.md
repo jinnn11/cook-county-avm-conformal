@@ -851,3 +851,15 @@ changed.
      all` sets ROBUST=all (a target-specific variable, so `make all ROBUST=must` still works) and
      `make robust` passes the tier to the fitting step too. RESULTS.md and the README show the
      optional rows when `summary_optional.json` exists and "not run" otherwise.
+
+### Reproduction
+
+123. **Fresh-clone run.** `scripts/reproduce.py run DIR` clones the committed HEAD, then runs
+     `make setup` and each prerequisite of `make all` in order (with ROBUST=all, as `make all`
+     sets), timing each step; the clone has no `data/`, so `make data` downloads the pinned files
+     again, and it draws a new `.salt`, which the salt-free splits must survive. `compare` checks
+     that every tracked results file was rewritten by the run and equals the cloned commit's byte
+     for byte, except `results/runtime.json` (wall-clock times); it writes
+     `results/reproduce.json` (commit, date, machine, step times, comparison) and copies the run's
+     `runtime.json`, so the README's timings and the comparison describe one run. The clone's
+     location is not recorded.
