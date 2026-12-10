@@ -3221,6 +3221,16 @@ def readme_reproduce(t: Trace, h: dict[str, Any]) -> list[str]:
     ]
 
 
+# Results that changed after a recorded fresh-clone run, by the commit that run cloned; the note
+# drops out once results/reproduce.json records a run of a later commit.
+CHANGED_AFTER_RUN = {
+    "fcc8ba6": "Since that run, the corrections made after the second review added by-year "
+    "records to `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all` "
+    "(docs/decisions.md); every value the run compared is unchanged, but the run has not yet been "
+    "repeated on the new files.",
+}
+
+
 def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
     """The fresh-clone run (results/reproduce.json) if there is one; otherwise the step timings
     of the last run (results/runtime.json)."""
@@ -3269,6 +3279,9 @@ def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
                 if cmp["other_tracked_files_changed"]
                 else " No other tracked file changed: the figures, the demo data, RESULTS.md, "
                 "this README, MODEL_CARD.md and DATA.md it regenerated came out identical."
+            )
+            + (
+                f" {CHANGED_AFTER_RUN[rep['commit']]}" if rep["commit"] in CHANGED_AFTER_RUN else ""
             ),
             "",
         ]
