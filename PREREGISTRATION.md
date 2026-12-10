@@ -407,3 +407,10 @@ changes how R3 is read; R3's comparison, its rule and the rest of the plan are u
    variant with stronger regularisation of the categorical inputs, if a later step runs one, is a
    labelled post-hoc check with settings chosen on the 2020 tuning origin only. It is not R3 and
    not part of the confirmatory set.
+
+Correction to Amendment 2's first paragraph (2026-12-09, same day, before any R3 interval or
+coverage): "no robustness code existed" was too broad. `scripts/03_intervals.py` already let
+`build()` swap prediction columns and defined the column sets that R2 and R3 will pass to it
+(`R2_COLUMNS`, `R3_COLUMNS`), and MODEL_CARD.md already showed the basic model's point accuracy
+under R3's name (the Day-2 point metrics named above). No robustness script, run or result beyond
+those point metrics existed.
