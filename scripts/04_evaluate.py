@@ -1493,6 +1493,37 @@ def secondary_readouts(
             }
             for i in range(k)
         ]
+    # Every decile split by repeat-sale status, for the miss-direction figure (added on Day 5;
+    # descriptive, not a registered readout: H4 itself reads the cheapest decile only).
+    g_rep = "decile_x_repeat|validated"
+    n_rep = len(R.REPEAT_LABELS)
+    by_rep: dict[str, Any] = {
+        "note": "Pooled 2021-2025, validated test sales, every decile split by whether the home "
+        "has a validated sale in the origin's training window (H4's grouping). Descriptive, "
+        "added on Day 5 for figures/miss_direction; neighbourhood x month blocks. inside = "
+        "coverage.",
+        "groups": {"other": R.REPEAT_LABELS[0], "repeat": R.REPEAT_LABELS[1]},
+        "methods": {},
+    }
+    for m in comp:
+        sc = R.Scores(E, m, boot, [g for g in groupings if g.name == g_rep], alpha)
+        labels = sc.labels(g_rep)
+        rows = []
+        for i in range(k):
+            rec: dict[str, Any] = {"decile": i + 1}
+            for v, key in enumerate(("other", "repeat")):
+                lab = [i * n_rep + v]
+                if labels[lab[0]] != f"{i + 1}|{R.REPEAT_LABELS[v]}":
+                    raise AssertionError(f"unexpected label order in {g_rep}: {labels[lab[0]]}")
+                rec[key] = {
+                    "n": sc.n(g_rep, "pooled", lab),
+                    "inside": sj(sc.rate(g_rep, "pooled", lab)),
+                    "below": sj(sc.rate(g_rep, "pooled", lab, "below")),
+                    "above": sj(sc.rate(g_rep, "pooled", lab, "above")),
+                }
+            rows.append(rec)
+        by_rep["methods"][m] = rows
+    out["miss_direction_by_decile_and_repeat_pooled"] = by_rep
 
     def diff(a: str, b: str, p: str, key: str) -> dict[str, Any]:
         return sj(dec_stats[a]["validated"][p][key] - dec_stats[b]["validated"][p][key])

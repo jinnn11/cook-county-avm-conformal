@@ -4226,6 +4226,1039 @@
    }
   ]
  },
+ "miss_direction_by_decile_and_repeat_pooled": {
+  "note": "Pooled 2021-2025, validated test sales, every decile split by whether the home has a validated sale in the origin's training window (H4's grouping). Descriptive, added on Day 5 for figures/miss_direction; neighbourhood x month blocks. inside = coverage.",
+  "groups": {
+   "other": "no validated sale in the training window",
+   "repeat": "validated sale in the training window"
+  },
+  "methods": {
+   "scp_a": [
+    {
+     "decile": 1,
+     "other": {
+      "n": 14469,
+      "inside": {
+       "estimate": 0.649872,
+       "ci": [
+        0.640643,
+        0.65845
+       ]
+      },
+      "below": {
+       "estimate": 0.192895,
+       "ci": [
+        0.185637,
+        0.199973
+       ]
+      },
+      "above": {
+       "estimate": 0.157233,
+       "ci": [
+        0.150463,
+        0.163789
+       ]
+      }
+     },
+     "repeat": {
+      "n": 4146,
+      "inside": {
+       "estimate": 0.456585,
+       "ci": [
+        0.439314,
+        0.473541
+       ]
+      },
+      "below": {
+       "estimate": 0.052822,
+       "ci": [
+        0.045303,
+        0.060447
+       ]
+      },
+      "above": {
+       "estimate": 0.490593,
+       "ci": [
+        0.474137,
+        0.507428
+       ]
+      }
+     }
+    },
+    {
+     "decile": 2,
+     "other": {
+      "n": 14454,
+      "inside": {
+       "estimate": 0.779646,
+       "ci": [
+        0.771569,
+        0.786936
+       ]
+      },
+      "below": {
+       "estimate": 0.160648,
+       "ci": [
+        0.154079,
+        0.167559
+       ]
+      },
+      "above": {
+       "estimate": 0.059707,
+       "ci": [
+        0.055813,
+        0.063883
+       ]
+      }
+     },
+     "repeat": {
+      "n": 4094,
+      "inside": {
+       "estimate": 0.63361,
+       "ci": [
+        0.616329,
+        0.650398
+       ]
+      },
+      "below": {
+       "estimate": 0.035418,
+       "ci": [
+        0.029383,
+        0.041482
+       ]
+      },
+      "above": {
+       "estimate": 0.330972,
+       "ci": [
+        0.314715,
+        0.347064
+       ]
+      }
+     }
+    },
+    {
+     "decile": 3,
+     "other": {
+      "n": 13999,
+      "inside": {
+       "estimate": 0.880634,
+       "ci": [
+        0.874554,
+        0.886716
+       ]
+      },
+      "below": {
+       "estimate": 0.092649,
+       "ci": [
+        0.08747,
+        0.098128
+       ]
+      },
+      "above": {
+       "estimate": 0.026716,
+       "ci": [
+        0.023791,
+        0.029548
+       ]
+      }
+     },
+     "repeat": {
+      "n": 3315,
+      "inside": {
+       "estimate": 0.826546,
+       "ci": [
+        0.812022,
+        0.84104
+       ]
+      },
+      "below": {
+       "estimate": 0.024133,
+       "ci": [
+        0.018936,
+        0.030139
+       ]
+      },
+      "above": {
+       "estimate": 0.149321,
+       "ci": [
+        0.135892,
+        0.163648
+       ]
+      }
+     }
+    },
+    {
+     "decile": 4,
+     "other": {
+      "n": 14776,
+      "inside": {
+       "estimate": 0.925555,
+       "ci": [
+        0.92063,
+        0.930213
+       ]
+      },
+      "below": {
+       "estimate": 0.060368,
+       "ci": [
+        0.056104,
+        0.064542
+       ]
+      },
+      "above": {
+       "estimate": 0.014077,
+       "ci": [
+        0.012169,
+        0.016287
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2910,
+      "inside": {
+       "estimate": 0.905155,
+       "ci": [
+        0.892449,
+        0.916019
+       ]
+      },
+      "below": {
+       "estimate": 0.013402,
+       "ci": [
+        0.00954,
+        0.017888
+       ]
+      },
+      "above": {
+       "estimate": 0.081443,
+       "ci": [
+        0.071199,
+        0.093039
+       ]
+      }
+     }
+    },
+    {
+     "decile": 5,
+     "other": {
+      "n": 15898,
+      "inside": {
+       "estimate": 0.956724,
+       "ci": [
+        0.953286,
+        0.960223
+       ]
+      },
+      "below": {
+       "estimate": 0.035287,
+       "ci": [
+        0.032272,
+        0.038291
+       ]
+      },
+      "above": {
+       "estimate": 0.007988,
+       "ci": [
+        0.00665,
+        0.0095
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2887,
+      "inside": {
+       "estimate": 0.944233,
+       "ci": [
+        0.935188,
+        0.95263
+       ]
+      },
+      "below": {
+       "estimate": 0.010045,
+       "ci": [
+        0.006685,
+        0.013827
+       ]
+      },
+      "above": {
+       "estimate": 0.045722,
+       "ci": [
+        0.038134,
+        0.053971
+       ]
+      }
+     }
+    },
+    {
+     "decile": 6,
+     "other": {
+      "n": 15861,
+      "inside": {
+       "estimate": 0.968917,
+       "ci": [
+        0.966006,
+        0.971826
+       ]
+      },
+      "below": {
+       "estimate": 0.024652,
+       "ci": [
+        0.022077,
+        0.02722
+       ]
+      },
+      "above": {
+       "estimate": 0.006431,
+       "ci": [
+        0.005261,
+        0.0078
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2878,
+      "inside": {
+       "estimate": 0.967338,
+       "ci": [
+        0.960617,
+        0.973712
+       ]
+      },
+      "below": {
+       "estimate": 0.005559,
+       "ci": [
+        0.003078,
+        0.00841
+       ]
+      },
+      "above": {
+       "estimate": 0.027102,
+       "ci": [
+        0.021178,
+        0.033358
+       ]
+      }
+     }
+    },
+    {
+     "decile": 7,
+     "other": {
+      "n": 17014,
+      "inside": {
+       "estimate": 0.978488,
+       "ci": [
+        0.976191,
+        0.980612
+       ]
+      },
+      "below": {
+       "estimate": 0.015282,
+       "ci": [
+        0.013473,
+        0.01718
+       ]
+      },
+      "above": {
+       "estimate": 0.00623,
+       "ci": [
+        0.00507,
+        0.007588
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2955,
+      "inside": {
+       "estimate": 0.971574,
+       "ci": [
+        0.965147,
+        0.977561
+       ]
+      },
+      "below": {
+       "estimate": 0.004399,
+       "ci": [
+        0.00205,
+        0.006934
+       ]
+      },
+      "above": {
+       "estimate": 0.024027,
+       "ci": [
+        0.018462,
+        0.029523
+       ]
+      }
+     }
+    },
+    {
+     "decile": 8,
+     "other": {
+      "n": 18517,
+      "inside": {
+       "estimate": 0.97856,
+       "ci": [
+        0.976458,
+        0.980636
+       ]
+      },
+      "below": {
+       "estimate": 0.014743,
+       "ci": [
+        0.012946,
+        0.016493
+       ]
+      },
+      "above": {
+       "estimate": 0.006697,
+       "ci": [
+        0.005515,
+        0.00791
+       ]
+      }
+     },
+     "repeat": {
+      "n": 3119,
+      "inside": {
+       "estimate": 0.972106,
+       "ci": [
+        0.966299,
+        0.977829
+       ]
+      },
+      "below": {
+       "estimate": 0.002886,
+       "ci": [
+        0.001259,
+        0.004902
+       ]
+      },
+      "above": {
+       "estimate": 0.025008,
+       "ci": [
+        0.019704,
+        0.030363
+       ]
+      }
+     }
+    },
+    {
+     "decile": 9,
+     "other": {
+      "n": 17915,
+      "inside": {
+       "estimate": 0.976109,
+       "ci": [
+        0.97387,
+        0.978273
+       ]
+      },
+      "below": {
+       "estimate": 0.016467,
+       "ci": [
+        0.014576,
+        0.018349
+       ]
+      },
+      "above": {
+       "estimate": 0.007424,
+       "ci": [
+        0.006202,
+        0.008808
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2914,
+      "inside": {
+       "estimate": 0.968428,
+       "ci": [
+        0.962223,
+        0.974527
+       ]
+      },
+      "below": {
+       "estimate": 0.00652,
+       "ci": [
+        0.003782,
+        0.009463
+       ]
+      },
+      "above": {
+       "estimate": 0.025051,
+       "ci": [
+        0.019721,
+        0.030902
+       ]
+      }
+     }
+    },
+    {
+     "decile": 10,
+     "other": {
+      "n": 18168,
+      "inside": {
+       "estimate": 0.967911,
+       "ci": [
+        0.965354,
+        0.970524
+       ]
+      },
+      "below": {
+       "estimate": 0.015687,
+       "ci": [
+        0.013832,
+        0.017511
+       ]
+      },
+      "above": {
+       "estimate": 0.016402,
+       "ci": [
+        0.014488,
+        0.01831
+       ]
+      }
+     },
+     "repeat": {
+      "n": 3949,
+      "inside": {
+       "estimate": 0.956698,
+       "ci": [
+        0.950111,
+        0.962717
+       ]
+      },
+      "below": {
+       "estimate": 0.015953,
+       "ci": [
+        0.01195,
+        0.020094
+       ]
+      },
+      "above": {
+       "estimate": 0.027349,
+       "ci": [
+        0.022486,
+        0.032543
+       ]
+      }
+     }
+    }
+   ],
+   "mcp_dec": [
+    {
+     "decile": 1,
+     "other": {
+      "n": 14469,
+      "inside": {
+       "estimate": 0.903311,
+       "ci": [
+        0.897356,
+        0.908738
+       ]
+      },
+      "below": {
+       "estimate": 0.055498,
+       "ci": [
+        0.051335,
+        0.059941
+       ]
+      },
+      "above": {
+       "estimate": 0.041192,
+       "ci": [
+        0.03734,
+        0.045302
+       ]
+      }
+     },
+     "repeat": {
+      "n": 4146,
+      "inside": {
+       "estimate": 0.825856,
+       "ci": [
+        0.812574,
+        0.839008
+       ]
+      },
+      "below": {
+       "estimate": 0.013507,
+       "ci": [
+        0.009947,
+        0.017683
+       ]
+      },
+      "above": {
+       "estimate": 0.160637,
+       "ci": [
+        0.147666,
+        0.173407
+       ]
+      }
+     }
+    },
+    {
+     "decile": 2,
+     "other": {
+      "n": 14454,
+      "inside": {
+       "estimate": 0.891864,
+       "ci": [
+        0.886265,
+        0.897502
+       ]
+      },
+      "below": {
+       "estimate": 0.089802,
+       "ci": [
+        0.084671,
+        0.094874
+       ]
+      },
+      "above": {
+       "estimate": 0.018334,
+       "ci": [
+        0.016036,
+        0.020809
+       ]
+      }
+     },
+     "repeat": {
+      "n": 4094,
+      "inside": {
+       "estimate": 0.877137,
+       "ci": [
+        0.865432,
+        0.888752
+       ]
+      },
+      "below": {
+       "estimate": 0.018319,
+       "ci": [
+        0.014424,
+        0.022331
+       ]
+      },
+      "above": {
+       "estimate": 0.104543,
+       "ci": [
+        0.093514,
+        0.115579
+       ]
+      }
+     }
+    },
+    {
+     "decile": 3,
+     "other": {
+      "n": 13999,
+      "inside": {
+       "estimate": 0.880563,
+       "ci": [
+        0.87432,
+        0.886624
+       ]
+      },
+      "below": {
+       "estimate": 0.094221,
+       "ci": [
+        0.088314,
+        0.100119
+       ]
+      },
+      "above": {
+       "estimate": 0.025216,
+       "ci": [
+        0.022286,
+        0.028088
+       ]
+      }
+     },
+     "repeat": {
+      "n": 3315,
+      "inside": {
+       "estimate": 0.856109,
+       "ci": [
+        0.843428,
+        0.868553
+       ]
+      },
+      "below": {
+       "estimate": 0.026244,
+       "ci": [
+        0.020871,
+        0.031902
+       ]
+      },
+      "above": {
+       "estimate": 0.117647,
+       "ci": [
+        0.105892,
+        0.129879
+       ]
+      }
+     }
+    },
+    {
+     "decile": 4,
+     "other": {
+      "n": 14776,
+      "inside": {
+       "estimate": 0.870127,
+       "ci": [
+        0.864033,
+        0.875765
+       ]
+      },
+      "below": {
+       "estimate": 0.09529,
+       "ci": [
+        0.090165,
+        0.100276
+       ]
+      },
+      "above": {
+       "estimate": 0.034583,
+       "ci": [
+        0.031451,
+        0.038001
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2910,
+      "inside": {
+       "estimate": 0.85567,
+       "ci": [
+        0.841889,
+        0.869008
+       ]
+      },
+      "below": {
+       "estimate": 0.021306,
+       "ci": [
+        0.01634,
+        0.026792
+       ]
+      },
+      "above": {
+       "estimate": 0.123024,
+       "ci": [
+        0.110799,
+        0.135713
+       ]
+      }
+     }
+    },
+    {
+     "decile": 5,
+     "other": {
+      "n": 15898,
+      "inside": {
+       "estimate": 0.871808,
+       "ci": [
+        0.865932,
+        0.877385
+       ]
+      },
+      "below": {
+       "estimate": 0.088061,
+       "ci": [
+        0.083322,
+        0.092923
+       ]
+      },
+      "above": {
+       "estimate": 0.040131,
+       "ci": [
+        0.036764,
+        0.043498
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2887,
+      "inside": {
+       "estimate": 0.844129,
+       "ci": [
+        0.829611,
+        0.857195
+       ]
+      },
+      "below": {
+       "estimate": 0.023554,
+       "ci": [
+        0.018435,
+        0.029232
+       ]
+      },
+      "above": {
+       "estimate": 0.132317,
+       "ci": [
+        0.119745,
+        0.145694
+       ]
+      }
+     }
+    },
+    {
+     "decile": 6,
+     "other": {
+      "n": 15861,
+      "inside": {
+       "estimate": 0.873778,
+       "ci": [
+        0.868258,
+        0.879292
+       ]
+      },
+      "below": {
+       "estimate": 0.086438,
+       "ci": [
+        0.081872,
+        0.091187
+       ]
+      },
+      "above": {
+       "estimate": 0.039783,
+       "ci": [
+        0.036669,
+        0.042929
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2878,
+      "inside": {
+       "estimate": 0.842599,
+       "ci": [
+        0.828704,
+        0.856095
+       ]
+      },
+      "below": {
+       "estimate": 0.022238,
+       "ci": [
+        0.01703,
+        0.02763
+       ]
+      },
+      "above": {
+       "estimate": 0.135163,
+       "ci": [
+        0.121794,
+        0.148188
+       ]
+      }
+     }
+    },
+    {
+     "decile": 7,
+     "other": {
+      "n": 17014,
+      "inside": {
+       "estimate": 0.892618,
+       "ci": [
+        0.887564,
+        0.897181
+       ]
+      },
+      "below": {
+       "estimate": 0.066063,
+       "ci": [
+        0.062466,
+        0.06989
+       ]
+      },
+      "above": {
+       "estimate": 0.041319,
+       "ci": [
+        0.038201,
+        0.044636
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2955,
+      "inside": {
+       "estimate": 0.864975,
+       "ci": [
+        0.851946,
+        0.877673
+       ]
+      },
+      "below": {
+       "estimate": 0.020305,
+       "ci": [
+        0.015395,
+        0.025729
+       ]
+      },
+      "above": {
+       "estimate": 0.114721,
+       "ci": [
+        0.102926,
+        0.126666
+       ]
+      }
+     }
+    },
+    {
+     "decile": 8,
+     "other": {
+      "n": 18517,
+      "inside": {
+       "estimate": 0.887779,
+       "ci": [
+        0.883191,
+        0.892688
+       ]
+      },
+      "below": {
+       "estimate": 0.069072,
+       "ci": [
+        0.065042,
+        0.072939
+       ]
+      },
+      "above": {
+       "estimate": 0.04315,
+       "ci": [
+        0.04015,
+        0.046313
+       ]
+      }
+     },
+     "repeat": {
+      "n": 3119,
+      "inside": {
+       "estimate": 0.853799,
+       "ci": [
+        0.840714,
+        0.86647
+       ]
+      },
+      "below": {
+       "estimate": 0.017954,
+       "ci": [
+        0.013632,
+        0.022779
+       ]
+      },
+      "above": {
+       "estimate": 0.128246,
+       "ci": [
+        0.116039,
+        0.140854
+       ]
+      }
+     }
+    },
+    {
+     "decile": 9,
+     "other": {
+      "n": 17915,
+      "inside": {
+       "estimate": 0.88719,
+       "ci": [
+        0.882157,
+        0.892157
+       ]
+      },
+      "below": {
+       "estimate": 0.068992,
+       "ci": [
+        0.064779,
+        0.073286
+       ]
+      },
+      "above": {
+       "estimate": 0.043818,
+       "ci": [
+        0.040547,
+        0.04691
+       ]
+      }
+     },
+     "repeat": {
+      "n": 2914,
+      "inside": {
+       "estimate": 0.873713,
+       "ci": [
+        0.861665,
+        0.885904
+       ]
+      },
+      "below": {
+       "estimate": 0.023336,
+       "ci": [
+        0.018011,
+        0.028934
+       ]
+      },
+      "above": {
+       "estimate": 0.102951,
+       "ci": [
+        0.091377,
+        0.115054
+       ]
+      }
+     }
+    },
+    {
+     "decile": 10,
+     "other": {
+      "n": 18168,
+      "inside": {
+       "estimate": 0.885018,
+       "ci": [
+        0.880033,
+        0.889845
+       ]
+      },
+      "below": {
+       "estimate": 0.055592,
+       "ci": [
+        0.051911,
+        0.059202
+       ]
+      },
+      "above": {
+       "estimate": 0.05939,
+       "ci": [
+        0.055809,
+        0.063008
+       ]
+      }
+     },
+     "repeat": {
+      "n": 3949,
+      "inside": {
+       "estimate": 0.883262,
+       "ci": [
+        0.872857,
+        0.89294
+       ]
+      },
+      "below": {
+       "estimate": 0.034439,
+       "ci": [
+        0.028981,
+        0.040722
+       ]
+      },
+      "above": {
+       "estimate": 0.082299,
+       "ci": [
+        0.073802,
+        0.090796
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
  "time_shift": {
   "note": "Coverage by test year for every method, and three paired differences (first method minus second; 0.01 = 1 point): recent (arm B) minus random (arm A) calibration for split conformal, ACI-dec minus MCP-dec (what monthly adaptation recovers) and TCP minus SCP-A (what time-decay weighting recovers). The trend correction on vs off is robustness check R2 (results/robustness/R2.json).",
   "marginal_coverage_by_year": {
