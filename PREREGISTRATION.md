@@ -414,3 +414,7 @@ coverage): "no robustness code existed" was too broad. `scripts/03_intervals.py`
 (`R2_COLUMNS`, `R3_COLUMNS`), and MODEL_CARD.md already showed the basic model's point accuracy
 under R3's name (the Day-2 point metrics named above). No robustness script, run or result beyond
 those point metrics existed.
+
+Correction to Amendment 2's item 1 (2026-12-09, same day, before any R3 interval or coverage): it
+shortens the build spec's wording, which in full reads "a basic model left an A-point gap, and the
+full model leaves B points (R3)".
