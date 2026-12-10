@@ -606,3 +606,97 @@ its reason.
     the hand-written "Pre-registration" and "Deviations" sections below them. Coverage is shown in %
     with one decimal and differences in points, as registered (section 9). README numbers follow in
     step 5 from the same files.
+
+## 2026-12-09 (corrections to step 4)
+
+A re-check of the step-4 work found the issues below; each entry gives the change and its reason.
+`make evaluate`, `make robust` (no refit) and `make report` were rerun; no registered conclusion
+changed.
+
+93. **The coarse-block rule covers every H1-H4 readout** (replaces decision 76's
+    exemption of yearly values). PREREGISTRATION.md section 6 registers the neighbourhood x year
+    check for H1-H4 and section 5 says the primary readouts are pooled and by year, so
+    `04_evaluate.py` now passes the coarse scores for every period to the H1 levels, the
+    decomposition (by year and by decile), H3 (changes, flag-type parts, flagged shares) and H4
+    (cells and contrasts), and applies `reported_ci` to the leave-one-year-out cells
+    (`worst_cell` on the coarse draws per year), the between-method differences shown next to H3,
+    the H2 width medians and ratios, and the H4 months-since-previous-sale medians (a second
+    500-replicate draw, `test/nbhd_year/medians`). `reported_ci` treats an interval narrower than
+    1e-9 as a point (medians that take few values), so floating-point noise cannot pick an
+    interval. RESULTS.md now shows both intervals wherever the coarse one is reported
+    ("60.7% [58.7, 62.7]† (month blocks [59.8, 61.5])"). Almost every by-year interval widens:
+    SCP-A's cheapest-decile coverage by 1.84-2.33 times. The check stays registered for H1-H4
+    only, so secondary and robustness readouts keep neighbourhood x month intervals; their size
+    under neighbourhood x year blocks is recorded instead (`secondary.json` and
+    `robustness/summary.json`, `coarse_block_sensitivity`) and stated in "How to read this file":
+    for secondary coverage and miss shares the coarse interval is 0.4 to 3.6 times as wide
+    (median 1.3; township cells vary most), for the time-shift paired differences 0.9 to 2.2
+    (median 1.2), for robustness levels 1.2 to 3.1 (median 1.9) and for robustness changes 0.8 to
+    1.5 (median 1.2). These ranges differ a little from a first estimate (1.7-2.9 for levels, about
+    1 for differences) because they cover every cell of every secondary table. The block-vs-naive
+    sentence adds the coarse interval's ratio to Clopper-Pearson (1.26 to 2.88 for SCP-A's
+    deciles). `tests/test_results.py` checks that every H1-H4 number, including each yearly value
+    and each leave-one-year-out cell, carries both intervals. The R1 line now points to H3 for the
+    coverage of all sales, so one estimate is not shown with two different intervals.
+94. **The size of anchoring.** The memorization check follows its registered rule
+    ("anchoring supported": +4.5 [+0.7, +8.2] points), but repeat sales whose earlier sale arm A
+    never saw still land above SCP-A's interval 45.5% of the time against 15.7% for other sales.
+    A post-hoc readout (labelled in `headline.json` and RESULTS.md) now gives, on the same draws,
+    calibration-portion minus other sales (+29.8 [+26.3, +33.2] points), fitting-portion minus
+    other sales, and the share of the fitting-portion excess that remains when the model never
+    saw the earlier sale ((calibration - other) / (fitting - other): 87.0% [76.2, 98.0]). The
+    generated wording reads "a small part" only when that share's interval lies above 50% and the
+    anchoring share (1 minus it) is below 25%. **Wording rule for every summary of the project:**
+    the model *partly* anchors to a home's earlier sale price, or the anchoring clause is paired
+    with the stale-characteristics one; the repeat-sale effect is never attributed to anchoring,
+    and the phrase "because the model anchors to a home's earlier sale price" is not used.
+95. **Recency split, post-hoc.** A new grouping
+    (`decile_x_memo_recent`, from `memo` and whether the home's latest validated window sale was in
+    July-December of t-1) splits the memorization check: in the cheapest decile the above share is
+    63.8% (fitting, N = 792) vs 61.1% (calibration, N = 211) for recent earlier sales and 45.6%
+    (N = 2,508) vs 40.3% (N = 635) for older ones; recent minus older is about +18 to +21 points in
+    both portions. Time since the earlier sale matters more than whether the model saw it, which
+    agrees with the registered months-since-previous-sale readout. It is descriptive and changes no
+    registered reading.
+96. **Regressivity sentence.** The hard-coded "as the interval misses by decile
+    also show" is gone. The PRB sentence is now conditional on both PRB intervals, and a generated,
+    method-specific sentence below the miss-direction table lists the deciles where below - above
+    is clearly positive or negative (new `below_minus_above` with intervals in `secondary.json`),
+    names the methods with the regressive pattern in both end deciles (only CQR-B), and, where
+    SCP-A's cheapest decile has more misses above, cites H4's other-sales contrast (other sales
+    lean below; repeat sales cause the excess above).
+97. **Robustness wording.** R3's line compares the basic model's gap with the
+    full model's on the same 500 draws (`R3.json`, `primary_conclusions.H1.gap`). Each variant now
+    records `unchanged_by_construction` (methods whose bounds equal the primary run's: CQR-B and
+    MCQR-dec in R3 and R11), R11's rule records `refit` per method, and the R3 and R11 lines say
+    these two cannot move and count as unchanged in the H2 row; R11 is described as a test of the
+    point-model methods. R5 now re-reads H1, H3 and H4 on its SCP-A, and H2 on the primary methods
+    with R5's SCP-A and TCP swapped in, as decision 86 asks (all hold). R5's line states, from the
+    quantiles and the coverage change, that the row-level split made SCP-A's intervals slightly
+    wider (quantile larger in 4 of 5 years, smaller in 2021 by under 0.0001), the opposite of the
+    usual leakage expectation, because same-home calibration sales have larger residuals. **The
+    common claim that a row-level split "shrinks calibration residuals and makes intervals too
+    narrow" is not made for this project**; R5 measured the opposite.
+98. **Generated text follows the numbers.** The CQR-B gap phrase (reverses,
+    narrows, keeps or closes) comes from its gap's interval; the H2 paragraph has a winner branch;
+    the best tier-aware sentence reads `best_tier_aware_method`; the COD and PRB phrases are
+    conditional. H3's scale is now read against every pair of methods that cover at least 88% of
+    the cheapest decile on validated sales (point estimates; CQR-B, MCP-dec, ACI-dec, NCP-B,
+    MCQR-dec; `H3.methods_on_target_in_bottom_decile`): they differ by 0.1 to 2.3 points, against a
+    4.2 to 5.5-point change from the evaluation sample. This rule includes NCP-B (90.7%), so the
+    range is wider than the 0.1-0.3 first estimated for four methods; the text gives ranges, not
+    multiples. A generated clause gives the flag-type parts of SCP-A's change and where the
+    circular part (a) ranks (the smallest of the three: -0.6 of -4.2 points).
+99. **Registered reporting items that were missing.** The 2025
+    cross-check now shows each group's final-label counts (valid / outlier; `secondary.json`,
+    `review_2025.final_label_counts`, checked against the group sizes), as Amendment 1, item 5
+    registered. The interval-score, time-shift, paired-difference and miss-direction tables now
+    name the years, the sample and N. Both are listed in RESULTS.md as corrected departures.
+100. **LICENSE** names the copyright holder, in its own commit; this replaces decision 28.
+101. **An independent recomputation test.** `tests/test_independent_recompute.py`
+     (slow) rebuilds, from `data/intervals` and `data/interim` with plain numpy and pandas only:
+     SCP-A's pooled cheapest- and top-decile coverage, H3's cheapest-decile change, ACI-dec's
+     worst decile-year (value and cell), H4's primary contrast with the repeat flag recomputed from
+     the sale dates, and a from-scratch 500-replicate neighbourhood x month bootstrap interval for
+     SCP-A's cheapest decile (within 0.5 points of the reported one). All agree (to 1e-6 for the
+     point values).
