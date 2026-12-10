@@ -36,6 +36,10 @@
   "basic_a": "arm A, basic 25-feature model (R3)",
   "basic_b": "arm B, basic 25-feature model (R3)"
  },
+ "feature_counts": {
+  "full": 113,
+  "basic": 25
+ },
  "by_year": {
   "2021": {
    "full_a": {

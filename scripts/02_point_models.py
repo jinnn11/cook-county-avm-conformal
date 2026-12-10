@@ -689,6 +689,10 @@ def run_metrics(cfg: dict[str, Any]) -> None:
             "basic_a": "arm A, basic 25-feature model (R3)",
             "basic_b": "arm B, basic 25-feature model (R3)",
         },
+        "feature_counts": {
+            "full": len(P.model_columns("full")),
+            "basic": len(P.model_columns("basic")),
+        },
         "by_year": by_year,
         "pooled_2021_2025": pooled,
         "by_decile": by_decile,
