@@ -174,6 +174,13 @@ def test_each_method_uses_its_own_calibration_set_and_centre(cfg: dict, toy) -> 
     lo, hi = pr["q05_b"].to_numpy(), pr["q95_b"].to_numpy()
     q_cqr = kth(np.maximum(lo[b] - y[b], y[b] - hi[b]))
     np.testing.assert_allclose(bounds(out, "cqr_b"), np.c_[lo[test] - q_cqr, hi[test] + q_cqr])
+    # the quantile models' own interval and its median spread by decile (validated test sales)
+    np.testing.assert_array_equal(out[["cqr_qlo", "cqr_qhi"]], np.c_[lo[test], hi[test]])
+    valid = out["validated"].to_numpy()
+    for m in S.CQR_METHODS:
+        spread = meta["methods"][m]["median_quantile_spread_by_decile"]
+        expected = [np.median((hi[test] - lo[test])[(d == j) & valid]) for j in range(10)]
+        np.testing.assert_allclose(spread, expected)
     sig = pr["sigma_b"].to_numpy()
     q_ncp = kth(np.abs(y[b] - fb[b]) / sig[b])
     np.testing.assert_allclose(

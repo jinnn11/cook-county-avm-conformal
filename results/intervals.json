@@ -1,5 +1,5 @@
 {
- "note": "What each interval method calibrated, per test year, at alpha = 0.10 in log price: calibration sizes, conformal quantiles (per reference decile for Mondrian methods), TCP's effective calibration size and ACI's monthly alpha and quantile per decile (updated from validated test sales with a one-month reporting lag). Deciles are numbered 1 (cheapest) to 10.",
+ "note": "What each interval method calibrated, per test year, at alpha = 0.10 in log price: calibration sizes, conformal quantiles (per reference decile for Mondrian methods), TCP's effective calibration size and ACI's monthly alpha and quantile per decile (updated from validated test sales with a one-month reporting lag). For CQR-B and MCQR-dec, median_quantile_spread_by_decile is the median of q95 - q05 (the quantile models' own interval before the conformal correction) over validated test sales, by decile. Deciles are numbered 1 (cheapest) to 10; lists by decile start with decile 1.",
  "written_by": "scripts/03_intervals.py",
  "frozen": {
   "aci_gamma": 0.05,
@@ -52,6 +52,18 @@
      "n_cal": 27333,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.728845,
+      1.20646,
+      0.839883,
+      0.684494,
+      0.599364,
+      0.579827,
+      0.544779,
+      0.547543,
+      0.562277,
+      0.596657
+     ],
      "q": 0.036796
     },
     "mcp_dec": {
@@ -544,6 +556,18 @@
      "n_cal": 27333,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.728845,
+      1.20646,
+      0.839883,
+      0.684494,
+      0.599364,
+      0.579827,
+      0.544779,
+      0.547543,
+      0.562277,
+      0.596657
+     ],
      "q_by_decile": [
       0.028143,
       0.056952,
@@ -605,6 +629,18 @@
      "n_cal": 23788,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.55602,
+      1.087098,
+      0.801216,
+      0.63208,
+      0.548048,
+      0.500391,
+      0.456862,
+      0.457116,
+      0.504725,
+      0.512658
+     ],
      "q": 0.055487
     },
     "mcp_dec": {
@@ -1097,6 +1133,18 @@
      "n_cal": 23788,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.55602,
+      1.087098,
+      0.801216,
+      0.63208,
+      0.548048,
+      0.500391,
+      0.456862,
+      0.457116,
+      0.504725,
+      0.512658
+     ],
      "q_by_decile": [
       0.055328,
       0.051863,
@@ -1158,6 +1206,18 @@
      "n_cal": 19496,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.434895,
+      1.108888,
+      0.908005,
+      0.691512,
+      0.583137,
+      0.531861,
+      0.500944,
+      0.485085,
+      0.510525,
+      0.568716
+     ],
      "q": 0.059898
     },
     "mcp_dec": {
@@ -1650,6 +1710,18 @@
      "n_cal": 19496,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.434895,
+      1.108888,
+      0.908005,
+      0.691512,
+      0.583137,
+      0.531861,
+      0.500944,
+      0.485085,
+      0.510525,
+      0.568716
+     ],
      "q_by_decile": [
       0.078154,
       0.060941,
@@ -1711,6 +1783,18 @@
      "n_cal": 17764,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.480576,
+      1.188881,
+      0.902418,
+      0.720453,
+      0.609952,
+      0.566128,
+      0.531996,
+      0.543767,
+      0.567388,
+      0.649902
+     ],
      "q": 0.047831
     },
     "mcp_dec": {
@@ -2203,6 +2287,18 @@
      "n_cal": 17764,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.480576,
+      1.188881,
+      0.902418,
+      0.720453,
+      0.609952,
+      0.566128,
+      0.531996,
+      0.543767,
+      0.567388,
+      0.649902
+     ],
      "q_by_decile": [
       0.06425,
       0.076989,
@@ -2264,6 +2360,18 @@
      "n_cal": 17314,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.463085,
+      1.124434,
+      0.816914,
+      0.645158,
+      0.560822,
+      0.516545,
+      0.485965,
+      0.50986,
+      0.54401,
+      0.613483
+     ],
      "q": 0.05
     },
     "mcp_dec": {
@@ -2756,6 +2864,18 @@
      "n_cal": 17314,
      "crossing_share_cal": 0.0,
      "crossing_share_test": 0.0,
+     "median_quantile_spread_by_decile": [
+      1.463085,
+      1.124434,
+      0.816914,
+      0.645158,
+      0.560822,
+      0.516545,
+      0.485965,
+      0.50986,
+      0.54401,
+      0.613483
+     ],
      "q_by_decile": [
       0.056398,
       0.053044,

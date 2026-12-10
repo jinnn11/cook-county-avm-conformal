@@ -1,5 +1,5 @@
 {
- "note": "First coverage table: point estimates without confidence intervals (the paired block bootstrap and the robustness checks are Day 4). Sample: validated test sales (algorithmic flag 0) of 2021-2025, by year and pooled (each sale counts once). Deciles are the reference predicted-price deciles (1 = cheapest). Coverage and miss shares are fractions; below = sale price under the interval (over-valued). Relative width = (exp(upper) - exp(lower)) / exp(centre), centre = the method's own arm's trend-corrected prediction. worst_decile_year is the lowest decile coverage in any single test year among decile-years with at least min_sales_per_group sales.",
+ "note": "First coverage table: point estimates without confidence intervals (the paired block bootstrap and the robustness checks are Day 4). Sample: validated test sales (algorithmic flag 0) of 2021-2025, by year and pooled (each sale counts once). Deciles are the reference predicted-price deciles (1 = cheapest). Coverage and miss shares are fractions; below = sale price under the interval (over-valued). Relative width = (exp(upper) - exp(lower)) / exp(centre), centre = the method's own arm's trend-corrected prediction. worst_decile_year is the lowest decile coverage in any single test year among decile-years with at least min_sales_per_group sales. For CQR-B and MCQR-dec, pooled_median_quantile_spread_by_decile is the median of q95 - q05 over the same sales (log points, before the conformal correction), to compare with median_log_width.",
  "written_by": "scripts/03_intervals.py",
  "alpha": 0.1,
  "test_years": [
@@ -782,6 +782,7 @@
     },
     "median_rel_width": 1.005804,
     "bottom_decile_median_rel_width": 1.034044,
+    "bottom_decile_median_log_width": 0.992769,
     "rel_width_vs_scp_a": 1.0,
     "bottom_decile_rel_width_vs_scp_a": 1.0
    }
@@ -1552,6 +1553,7 @@
     },
     "median_rel_width": 0.999795,
     "bottom_decile_median_rel_width": 0.984446,
+    "bottom_decile_median_log_width": 0.94849,
     "rel_width_vs_scp_a": 0.994025,
     "bottom_decile_rel_width_vs_scp_a": 0.952035
    }
@@ -2300,6 +2302,18 @@
     "below": 0.011085,
     "above": 0.204521
    },
+   "pooled_median_quantile_spread_by_decile": [
+    1.545011,
+    1.139494,
+    0.84901,
+    0.674381,
+    0.582417,
+    0.539171,
+    0.50604,
+    0.507168,
+    0.53728,
+    0.58211
+   ],
    "summary": {
     "overall": 0.872945,
     "bottom_decile": 0.884932,
@@ -2322,6 +2336,8 @@
     },
     "median_rel_width": 0.726573,
     "bottom_decile_median_rel_width": 1.93209,
+    "bottom_decile_median_log_width": 1.645648,
+    "bottom_decile_median_quantile_spread": 1.545011,
     "rel_width_vs_scp_a": 0.72238,
     "bottom_decile_rel_width_vs_scp_a": 1.868479
    }
@@ -3092,6 +3108,7 @@
     },
     "median_rel_width": 0.688825,
     "bottom_decile_median_rel_width": 1.92504,
+    "bottom_decile_median_log_width": 1.709243,
     "rel_width_vs_scp_a": 0.68485,
     "bottom_decile_rel_width_vs_scp_a": 1.861662
    }
@@ -3862,6 +3879,7 @@
     },
     "median_rel_width": 0.709969,
     "bottom_decile_median_rel_width": 1.904894,
+    "bottom_decile_median_log_width": 1.694692,
     "rel_width_vs_scp_a": 0.705872,
     "bottom_decile_rel_width_vs_scp_a": 1.84218
    }
@@ -4632,6 +4650,7 @@
     },
     "median_rel_width": 0.992281,
     "bottom_decile_median_rel_width": 1.008077,
+    "bottom_decile_median_log_width": 0.969642,
     "rel_width_vs_scp_a": 0.986555,
     "bottom_decile_rel_width_vs_scp_a": 0.974888
    }
@@ -5402,6 +5421,7 @@
     },
     "median_rel_width": 0.697091,
     "bottom_decile_median_rel_width": 1.965633,
+    "bottom_decile_median_log_width": 1.738341,
     "rel_width_vs_scp_a": 0.693068,
     "bottom_decile_rel_width_vs_scp_a": 1.900918
    }
@@ -6150,6 +6170,18 @@
     "below": 0.01306,
     "above": 0.182136
    },
+   "pooled_median_quantile_spread_by_decile": [
+    1.545011,
+    1.139494,
+    0.84901,
+    0.674381,
+    0.582417,
+    0.539171,
+    0.50604,
+    0.507168,
+    0.53728,
+    0.58211
+   ],
    "summary": {
     "overall": 0.874206,
     "bottom_decile": 0.887403,
@@ -6172,6 +6204,8 @@
     },
     "median_rel_width": 0.727187,
     "bottom_decile_median_rel_width": 1.945235,
+    "bottom_decile_median_log_width": 1.653752,
+    "bottom_decile_median_quantile_spread": 1.545011,
     "rel_width_vs_scp_a": 0.722991,
     "bottom_decile_rel_width_vs_scp_a": 1.881192
    }

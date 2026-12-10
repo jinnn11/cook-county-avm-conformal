@@ -56,6 +56,7 @@ LABELS = {
     "mcqr_dec": "MCQR-dec",
 }
 ARM_A_METHODS = ("scp_a", "tcp")  # centred on arm A's prediction; every other method on arm B's
+CQR_METHODS = ("cqr_b", "mcqr_dec")  # built on arm B's 5% and 95% quantile models
 # Prediction columns of the primary variant (trend-corrected, full model). Day 4's robustness
 # variants (R2 without the trend correction, R3 with the basic model) swap these columns. The
 # reference that defines the price deciles stays arm B's trend-corrected full-model prediction.
@@ -96,6 +97,19 @@ def center_column(method: str) -> str:
 
 
 # ------------------------------------------------------------------------------ build
+
+
+def quantile_spread_by_decile(
+    spread: np.ndarray, decile: np.ndarray, validated: np.ndarray, k: int
+) -> list[float | None]:
+    """Median spread of the quantile models (q95 - q05 in log points, before the conformal
+    correction) over validated test sales, per decile (index 0 = cheapest); None for a decile
+    without validated test sales."""
+    out: list[float | None] = []
+    for j in range(k):
+        sel = (decile == j) & validated
+        out.append(float(np.median(spread[sel])) if sel.any() else None)
+    return out
 
 
 def build(
@@ -178,10 +192,13 @@ def build(
             qlo, qhi = pr[cols["qlo"]].to_numpy(dtype=float), pr[cols["qhi"]].to_numpy(dtype=float)
             s = C.cqr_scores(y[cal_b], qlo[cal_b], qhi[cal_b])
             lo_t, hi_t = C.cqr_bounds(qlo[test], qhi[test])
+            # the quantile models' own interval, before the conformal correction (decision 63)
+            out["cqr_qlo"], out["cqr_qhi"] = lo_t, hi_t
             info.update(
                 n_cal=len(s),
                 crossing_share_cal=float(np.mean(qlo[cal_b] > qhi[cal_b])),
                 crossing_share_test=float(np.mean(qlo[test] > qhi[test])),
+                median_quantile_spread_by_decile=quantile_spread_by_decile(hi_t - lo_t, dt, vt, k),
             )
             if m == "cqr_b":
                 q = C.conformal_quantile(s, alpha)
@@ -306,6 +323,13 @@ def coverage_table(
                 kk: worst[kk] for kk in ("year", "group", "n", "coverage", "below", "above")
             },
         }
+        if m in CQR_METHODS:
+            table[m]["pooled_median_quantile_spread_by_decile"] = quantile_spread_by_decile(
+                (pooled_frame["cqr_qhi"] - pooled_frame["cqr_qlo"]).to_numpy(),
+                pooled_frame["decile"].to_numpy() - 1,
+                pooled_frame["validated"].to_numpy(),
+                k,
+            )
     base = table.get("scp_a")
     for rec in table.values():
         pooled = rec["pooled"]
@@ -322,7 +346,12 @@ def coverage_table(
             },
             "median_rel_width": pooled["median_rel_width"],
             "bottom_decile_median_rel_width": bottom["median_rel_width"],
+            "bottom_decile_median_log_width": bottom["median_log_width"],
         }
+        if "pooled_median_quantile_spread_by_decile" in rec:
+            summary["bottom_decile_median_quantile_spread"] = rec[
+                "pooled_median_quantile_spread_by_decile"
+            ][0]
         if base is not None:
             summary["rel_width_vs_scp_a"] = (
                 pooled["median_rel_width"] / base["pooled"]["median_rel_width"]
@@ -454,8 +483,11 @@ def run_intervals(cfg: dict[str, Any], methods: tuple[str, ...]) -> None:
                 "What each interval method calibrated, per test year, at alpha = 0.10 in log price: "
                 "calibration sizes, conformal quantiles (per reference decile for Mondrian methods), "
                 "TCP's effective calibration size and ACI's monthly alpha and quantile per decile "
-                "(updated from validated test sales with a one-month reporting lag). Deciles are "
-                "numbered 1 (cheapest) to 10."
+                "(updated from validated test sales with a one-month reporting lag). For CQR-B and "
+                "MCQR-dec, median_quantile_spread_by_decile is the median of q95 - q05 (the "
+                "quantile models' own interval before the conformal correction) over validated "
+                "test sales, by decile. Deciles are numbered 1 (cheapest) to 10; lists by decile "
+                "start with decile 1."
             ),
             "written_by": "scripts/03_intervals.py",
             "frozen": {"aci_gamma": gamma, "tcp_rho": rho},
@@ -475,7 +507,9 @@ def run_intervals(cfg: dict[str, Any], methods: tuple[str, ...]) -> None:
                 "Relative width = (exp(upper) - exp(lower)) / exp(centre), centre = the method's own "
                 "arm's trend-corrected prediction. worst_decile_year is the lowest decile coverage "
                 "in any single test year among decile-years with at least min_sales_per_group "
-                "sales."
+                "sales. For CQR-B and MCQR-dec, pooled_median_quantile_spread_by_decile is the "
+                "median of q95 - q05 over the same sales (log points, before the conformal "
+                "correction), to compare with median_log_width."
             ),
             "written_by": "scripts/03_intervals.py",
             "alpha": alpha,

@@ -360,7 +360,11 @@ A re-check of the step-1 work found the issues below; each entry gives the chang
     HistGradientBoosting model). Its numbers are not results of this project and are not cited
     here (PREREGISTRATION.md, "What was known when this was written"), and no cell differed enough
     to suggest a bug. The largest differences were CQR-B's coverage and width in the cheapest
-    decile, which move together (more coverage, wider intervals). Checked: the
-    conformal correction is small (q 0.037-0.060 log points by year) and no quantile prediction
-    crosses (`results/intervals.json`), so the width comes from the tuned LightGBM quantile models
-    themselves spreading more in the cheapest tier than the spot check's model did.
+    decile, which move together (more coverage, wider intervals). Checked: the conformal correction
+    is small (q 0.037-0.060 log points by year) and no quantile prediction crosses
+    (`results/intervals.json`), and in the cheapest decile the quantile models' own median spread
+    (q95 - q05, before the correction) is 1.545 log points against CQR-B's median log width of 1.646
+    (pooled 2021-2025, validated sales; `results/coverage_first.json`, `methods.cqr_b.summary`). So
+    the width comes from the tuned LightGBM quantile models themselves. That they spread more in the
+    cheapest tier than the spot check's model did is the most likely reason for the difference, but
+    it is an inference: the spot check did not record its own spread (decision 72).
