@@ -1,0 +1,144 @@
+"""The tracked results agree with the registered rules and with each other: every decision in
+results/headline.json follows from its own numbers, the leave-one-year-out choices reproduce, the
+reported CI is the coarse one exactly where the rule says so, numbers shared between files match,
+and the robustness summary repeats each check's own reading. Runs on a fresh clone (no data/)."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+
+from avmcp import readouts as R
+from avmcp.config import RESULTS_DIR, load_config
+
+HEADLINE = RESULTS_DIR / "headline.json"
+
+
+def load(name: str) -> dict[str, Any]:
+    path = RESULTS_DIR / name
+    if not path.exists():
+        pytest.skip(f"results/{name} not written yet")
+    return json.loads(path.read_text())
+
+
+def walk(obj: Any) -> Iterator[dict[str, Any]]:
+    if isinstance(obj, dict):
+        yield obj
+        for v in obj.values():
+            yield from walk(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from walk(v)
+
+
+def test_reported_ci_is_the_coarse_one_exactly_where_it_is_much_wider() -> None:
+    h = load("headline.json")
+    widening = float(load_config()["decision_rules"]["block_ci_material_widening"])
+    seen = 0
+    for d in walk(h):
+        if "ci_nbhd_month" not in d:
+            continue
+        seen += 1
+        if "ci_nbhd_year" not in d:
+            assert d["ci"] == d["ci_nbhd_month"]
+            continue
+        wide = d["width_ratio_nbhd_year"] > 1 + widening
+        assert d["ci"] == (d["ci_nbhd_year"] if wide else d["ci_nbhd_month"])
+        assert d["ci_source"] == ("nbhd_year" if wide else "nbhd_month")
+    assert seen > 10
+
+
+def test_h1_decision_follows_its_numbers() -> None:
+    h1 = load("headline.json")["H1"]
+    a = h1["scp_a"]
+    assert h1["decision"] == R.h1_decision(
+        a["bottom_decile"]["estimate"], a["gap_top_minus_bottom"]["ci"], h1["threshold"]
+    )
+    d = h1["decomposition"]["bottom_decile_pooled"]
+    nominal = h1["decomposition"]["nominal"]
+    assert d["shortfall"]["estimate"] == pytest.approx(
+        nominal - d["next_year"]["estimate"], abs=2e-6
+    )
+    parts = d["market_movement"]["estimate"] + d["tier_heteroscedasticity"]["estimate"]
+    assert parts == pytest.approx(d["shortfall"]["estimate"], abs=3e-6)
+
+
+def test_h2_winner_and_leave_one_year_out_reproduce() -> None:
+    h2 = load("headline.json")["H2"]
+    cands = [
+        {
+            "method": c["method"],
+            "worst": c["worst_decile_year"]["estimate"],
+            "width": c["median_rel_width"],
+        }
+        for c in h2["candidates"]
+    ]
+    win = R.h2_select(cands, h2["threshold"])
+    assert h2["winner"] == (win["method"] if win else None)
+    assert h2["decision"] == ("a method qualifies" if win else "no method qualifies")
+    assert h2["best_tier_aware_method"] == (win["method"] if win else "mcp_dec")
+    for c in h2["candidates"]:
+        assert c["qualifies"] == (c["worst_decile_year"]["estimate"] >= h2["threshold"])
+    assert [r["held_out"] for r in h2["leave_one_year_out"]] == load_config()["protocol"][
+        "test_years"
+    ]
+    for rec in h2["leave_one_year_out"]:
+        other = rec["candidates_on_other_years"]
+        w = R.h2_select(other, h2["threshold"])
+        assert rec["chosen"] == (w or R.h2_fallback(other))["method"]
+        assert rec["qualified_on_other_years"] == (w is not None)
+
+
+def test_h3_and_h4_decisions_follow_their_numbers() -> None:
+    h = load("headline.json")
+    for rec in h["H3"]["methods"].values():
+        for scope in ("bottom_decile", "overall"):
+            assert rec[scope]["framing"] == R.h3_framing(rec[scope]["change"]["ci"])
+            ch = rec[scope]["all"]["estimate"] - rec[scope]["validated"]["estimate"]
+            assert rec[scope]["change"]["estimate"] == pytest.approx(ch, abs=2e-6)
+    h4 = h["H4"]
+    for m in ("scp_a", "cqr_b"):
+        assert h4[m]["replicates"] == R.h4_decision(h4[m]["primary_contrast"]["ci"])
+    mc = h4["memorization_check"]
+    assert mc["decision"] == R.memorization_decision(
+        mc["bottom_decile"]["difference"]["ci"], mc["margin"]
+    )
+
+
+def test_numbers_shared_between_files_match() -> None:
+    h = load("headline.json")
+    b = load("bootstrap_ci.json")
+    first = load("coverage_first.json")["methods"]
+    for m, rec in b["methods"].items():
+        pooled = rec["validated"]["pooled"]
+        assert pooled["overall"]["estimate"] == pytest.approx(
+            first[m]["summary"]["overall"], abs=1e-6
+        )
+    a = b["methods"]["scp_a"]["validated"]["pooled"]
+    assert h["H1"]["scp_a"]["bottom_decile"]["estimate"] == a["bottom_decile"]["estimate"]
+    assert h["H1"]["scp_a"]["bottom_decile"]["ci_nbhd_month"] == a["bottom_decile"]["ci"]
+    r1 = load("robustness/R1.json")["methods"]["scp_a"]["h3"]["pooled"]["bottom_decile"]
+    assert (
+        r1["change_all"]["estimate"]
+        == h["H3"]["methods"]["scp_a"]["bottom_decile"]["change"]["estimate"]
+    )
+
+
+def test_robustness_summary_repeats_each_check() -> None:
+    s = load("robustness/summary.json")
+    for key, rec in s["conclusions"].items():
+        for cid, holds in rec["by_check"].items():
+            assert load(f"robustness/{cid}.json")["conclusions"][key]["holds"] == holds
+        if rec["by_check"]:
+            assert rec["holds_under_every_check_that_tests_it"] == all(rec["by_check"].values())
+    r3 = load("robustness/R3.json")["registered_rule"]
+    assert r3["full_gap_below_half_of_basic"] == (
+        r3["full_model_gap"] < 0.5 * r3["basic_model_gap"]
+    )
+    material = float(load_config()["decision_rules"]["r11_material_change"])
+    for v in load("robustness/R11.json")["registered_rule"]["by_method"].values():
+        moved = abs(v["overall_change"]) > material or abs(v["bottom_decile_change"]) > material
+        assert v["moves_more_than_1_point"] == moved

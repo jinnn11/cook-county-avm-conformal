@@ -1,0 +1,1481 @@
+{
+ "check": "R11",
+ "what": "the 22 acs5_* columns, as joined by sale year (look-ahead), added to both arms' point models",
+ "written_by": "scripts/05_robustness.py",
+ "alpha": 0.1,
+ "test_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "replicates": 500,
+ "block": "neighbourhood x sale month within test year (paired with the primary run: same draws)",
+ "frozen": {
+  "aci_gamma": 0.05,
+  "tcp_rho": 0.98
+ },
+ "columns": {
+  "a": "r11_a",
+  "b": "r11_b",
+  "qlo": "q05_b",
+  "qhi": "q95_b",
+  "sigma": "sigma_b",
+  "ref": "full_b"
+ },
+ "note": "Both arms' point models refit with the acs5_* columns; CQR-B and MCQR-dec keep the full quantile models, NCP-B the full sigma-hat.",
+ "methods": {
+  "scp_a": {
+   "label": "SCP-A",
+   "pooled": {
+    "overall": {
+     "estimate": 0.900807,
+     "ci": [
+      0.89817,
+      0.903445
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.609079,
+     "ci": [
+      0.601339,
+      0.618275
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.966949,
+     "ci": [
+      0.964619,
+      0.969412
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.35787,
+     "ci": [
+      0.34833,
+      0.365921
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.647552,
+     "ci": [
+      0.63126,
+      0.66382
+     ]
+    },
+    "2022": {
+     "estimate": 0.645907,
+     "ci": [
+      0.629232,
+      0.665768
+     ]
+    },
+    "2023": {
+     "estimate": 0.574951,
+     "ci": [
+      0.551167,
+      0.594713
+     ]
+    },
+    "2024": {
+     "estimate": 0.563756,
+     "ci": [
+      0.544736,
+      0.583647
+     ]
+    },
+    "2025": {
+     "estimate": 0.57377,
+     "ci": [
+      0.549173,
+      0.596534
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.920157,
+     "ci": [
+      0.91461,
+      0.925728
+     ]
+    },
+    "2022": {
+     "estimate": 0.909112,
+     "ci": [
+      0.903217,
+      0.914498
+     ]
+    },
+    "2023": {
+     "estimate": 0.885115,
+     "ci": [
+      0.878558,
+      0.89197
+     ]
+    },
+    "2024": {
+     "estimate": 0.890332,
+     "ci": [
+      0.883926,
+      0.896639
+     ]
+    },
+    "2025": {
+     "estimate": 0.890741,
+     "ci": [
+      0.884183,
+      0.897339
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2024",
+    "group": "1",
+    "n": 3035,
+    "estimate": 0.563756,
+    "ci_of_minimum": [
+     0.543967,
+     0.574568
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 1.004346,
+   "bottom_decile_median_rel_width": 1.039383,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.042162,
+    "ci": [
+     -0.044924,
+     -0.039755
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.335712,
+    "ci": [
+     0.318361,
+     0.352805
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": 1.5e-05,
+     "ci": [
+      -0.000633,
+      0.000568
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.002256,
+     "ci": [
+      -0.001504,
+      0.005828
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.00104,
+     "ci": [
+      -4.5e-05,
+      0.002175
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": -0.001216,
+     "ci": [
+      -0.004959,
+      0.002879
+     ]
+    }
+   }
+  },
+  "scp_b": {
+   "label": "SCP-B",
+   "pooled": {
+    "overall": {
+     "estimate": 0.88823,
+     "ci": [
+      0.885388,
+      0.890917
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.578834,
+     "ci": [
+      0.570781,
+      0.58746
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.960573,
+     "ci": [
+      0.958057,
+      0.963064
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.381739,
+     "ci": [
+      0.373143,
+      0.390144
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.531695,
+     "ci": [
+      0.516066,
+      0.545975
+     ]
+    },
+    "2022": {
+     "estimate": 0.601321,
+     "ci": [
+      0.585159,
+      0.618887
+     ]
+    },
+    "2023": {
+     "estimate": 0.570348,
+     "ci": [
+      0.547441,
+      0.592212
+     ]
+    },
+    "2024": {
+     "estimate": 0.624382,
+     "ci": [
+      0.605327,
+      0.642722
+     ]
+    },
+    "2025": {
+     "estimate": 0.589533,
+     "ci": [
+      0.565669,
+      0.613495
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.878443,
+     "ci": [
+      0.871607,
+      0.885575
+     ]
+    },
+    "2022": {
+     "estimate": 0.892798,
+     "ci": [
+      0.886793,
+      0.898218
+     ]
+    },
+    "2023": {
+     "estimate": 0.868976,
+     "ci": [
+      0.861987,
+      0.875273
+     ]
+    },
+    "2024": {
+     "estimate": 0.909209,
+     "ci": [
+      0.904143,
+      0.915257
+     ]
+    },
+    "2025": {
+     "estimate": 0.894764,
+     "ci": [
+      0.888738,
+      0.901485
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2021",
+    "group": "1",
+    "n": 5127,
+    "estimate": 0.531695,
+    "ci_of_minimum": [
+     0.516066,
+     0.545937
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.999554,
+   "bottom_decile_median_rel_width": 0.986525,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.039122,
+    "ci": [
+     -0.041582,
+     -0.036854
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.314149,
+    "ci": [
+     0.297771,
+     0.33174
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": -0.000577,
+     "ci": [
+      -0.001273,
+      7.8e-05
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.000376,
+     "ci": [
+      -0.003381,
+      0.004749
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.000136,
+     "ci": [
+      -0.00113,
+      0.001423
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": -0.00024,
+     "ci": [
+      -0.004258,
+      0.003877
+     ]
+    }
+   }
+  },
+  "cqr_b": {
+   "label": "CQR-B",
+   "pooled": {
+    "overall": {
+     "estimate": 0.872945,
+     "ci": [
+      0.871245,
+      0.874542
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.884932,
+     "ci": [
+      0.879745,
+      0.890349
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.844464,
+     "ci": [
+      0.839614,
+      0.84952
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": -0.040468,
+     "ci": [
+      -0.047539,
+      -0.033359
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.858592,
+     "ci": [
+      0.848214,
+      0.870105
+     ]
+    },
+    "2022": {
+     "estimate": 0.91649,
+     "ci": [
+      0.907076,
+      0.926166
+     ]
+    },
+    "2023": {
+     "estimate": 0.84451,
+     "ci": [
+      0.829601,
+      0.858594
+     ]
+    },
+    "2024": {
+     "estimate": 0.907084,
+     "ci": [
+      0.897404,
+      0.917546
+     ]
+    },
+    "2025": {
+     "estimate": 0.9029,
+     "ci": [
+      0.89213,
+      0.914588
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.829387,
+     "ci": [
+      0.825434,
+      0.833362
+     ]
+    },
+    "2022": {
+     "estimate": 0.887966,
+     "ci": [
+      0.884909,
+      0.890997
+     ]
+    },
+    "2023": {
+     "estimate": 0.874139,
+     "ci": [
+      0.870814,
+      0.87774
+     ]
+    },
+    "2024": {
+     "estimate": 0.889831,
+     "ci": [
+      0.886196,
+      0.893232
+     ]
+    },
+    "2025": {
+     "estimate": 0.894793,
+     "ci": [
+      0.891256,
+      0.898493
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2021",
+    "group": "2",
+    "n": 4601,
+    "estimate": 0.784395,
+    "ci_of_minimum": [
+     0.77026,
+     0.798813
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.729379,
+   "bottom_decile_median_rel_width": 1.914612,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.054823,
+    "ci": [
+     -0.058537,
+     -0.051702
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.08054,
+    "ci": [
+     0.069415,
+     0.091516
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "mcp_dec": {
+   "label": "MCP-dec",
+   "pooled": {
+    "overall": {
+     "estimate": 0.879112,
+     "ci": [
+      0.877246,
+      0.881255
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.882514,
+     "ci": [
+      0.876573,
+      0.888509
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.888909,
+     "ci": [
+      0.884501,
+      0.893307
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.006395,
+     "ci": [
+      -0.000568,
+      0.013349
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.853911,
+     "ci": [
+      0.841498,
+      0.866774
+     ]
+    },
+    "2022": {
+     "estimate": 0.916726,
+     "ci": [
+      0.906229,
+      0.927413
+     ]
+    },
+    "2023": {
+     "estimate": 0.854701,
+     "ci": [
+      0.840819,
+      0.869962
+     ]
+    },
+    "2024": {
+     "estimate": 0.89687,
+     "ci": [
+      0.884673,
+      0.909316
+     ]
+    },
+    "2025": {
+     "estimate": 0.895965,
+     "ci": [
+      0.882449,
+      0.909583
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.863329,
+     "ci": [
+      0.858731,
+      0.868214
+     ]
+    },
+    "2022": {
+     "estimate": 0.889623,
+     "ci": [
+      0.885625,
+      0.893087
+     ]
+    },
+    "2023": {
+     "estimate": 0.858001,
+     "ci": [
+      0.853614,
+      0.862638
+     ]
+    },
+    "2024": {
+     "estimate": 0.896457,
+     "ci": [
+      0.892512,
+      0.900648
+     ]
+    },
+    "2025": {
+     "estimate": 0.891689,
+     "ci": [
+      0.887533,
+      0.896391
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2023",
+    "group": "5",
+    "n": 3316,
+    "estimate": 0.825694,
+    "ci_of_minimum": [
+     0.811421,
+     0.835142
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.689158,
+   "bottom_decile_median_rel_width": 1.936594,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.04773,
+    "ci": [
+     -0.050967,
+     -0.044865
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.117338,
+    "ci": [
+     0.10338,
+     0.129409
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": -0.000844,
+     "ci": [
+      -0.001538,
+      -0.00017
+     ]
+    },
+    "bottom_decile": {
+     "estimate": -0.003546,
+     "ci": [
+      -0.00638,
+      -0.00082
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.004205,
+     "ci": [
+      0.002234,
+      0.006274
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.00775,
+     "ci": [
+      0.004319,
+      0.011301
+     ]
+    }
+   }
+  },
+  "aci_dec": {
+   "label": "ACI-dec",
+   "pooled": {
+    "overall": {
+     "estimate": 0.88372,
+     "ci": [
+      0.881829,
+      0.885828
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.885898,
+     "ci": [
+      0.880218,
+      0.891933
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.889904,
+     "ci": [
+      0.885447,
+      0.894296
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.004005,
+     "ci": [
+      -0.002884,
+      0.010665
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.861517,
+     "ci": [
+      0.84951,
+      0.873204
+     ]
+    },
+    "2022": {
+     "estimate": 0.914131,
+     "ci": [
+      0.904076,
+      0.925382
+     ]
+    },
+    "2023": {
+     "estimate": 0.865549,
+     "ci": [
+      0.851943,
+      0.880754
+     ]
+    },
+    "2024": {
+     "estimate": 0.898517,
+     "ci": [
+      0.886398,
+      0.91047
+     ]
+    },
+    "2025": {
+     "estimate": 0.895019,
+     "ci": [
+      0.881334,
+      0.908955
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.872754,
+     "ci": [
+      0.868373,
+      0.877504
+     ]
+    },
+    "2022": {
+     "estimate": 0.89052,
+     "ci": [
+      0.886669,
+      0.894135
+     ]
+    },
+    "2023": {
+     "estimate": 0.867509,
+     "ci": [
+      0.863146,
+      0.872218
+     ]
+    },
+    "2024": {
+     "estimate": 0.897665,
+     "ci": [
+      0.8938,
+      0.901812
+     ]
+    },
+    "2025": {
+     "estimate": 0.89281,
+     "ci": [
+      0.888666,
+      0.897283
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2023",
+    "group": "5",
+    "n": 3316,
+    "estimate": 0.843788,
+    "ci_of_minimum": [
+     0.828923,
+     0.850691
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.708321,
+   "bottom_decile_median_rel_width": 1.917423,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.047782,
+    "ci": [
+     -0.051029,
+     -0.044924
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.115173,
+    "ci": [
+     0.100907,
+     0.126954
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": -0.000685,
+     "ci": [
+      -0.001396,
+      -5.4e-05
+     ]
+    },
+    "bottom_decile": {
+     "estimate": -0.003492,
+     "ci": [
+      -0.006079,
+      -0.001006
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.002306,
+     "ci": [
+      0.000316,
+      0.004414
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.005798,
+     "ci": [
+      0.002486,
+      0.009257
+     ]
+    }
+   }
+  },
+  "tcp": {
+   "label": "TCP",
+   "pooled": {
+    "overall": {
+     "estimate": 0.899216,
+     "ci": [
+      0.896525,
+      0.901935
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.60505,
+     "ci": [
+      0.597435,
+      0.614368
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.965773,
+     "ci": [
+      0.9635,
+      0.968305
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.360723,
+     "ci": [
+      0.351219,
+      0.368959
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.640335,
+     "ci": [
+      0.624465,
+      0.656391
+     ]
+    },
+    "2022": {
+     "estimate": 0.634584,
+     "ci": [
+      0.618067,
+      0.653754
+     ]
+    },
+    "2023": {
+     "estimate": 0.571006,
+     "ci": [
+      0.547053,
+      0.590991
+     ]
+    },
+    "2024": {
+     "estimate": 0.56804,
+     "ci": [
+      0.548629,
+      0.588278
+     ]
+    },
+    "2025": {
+     "estimate": 0.576608,
+     "ci": [
+      0.552311,
+      0.599009
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.917624,
+     "ci": [
+      0.912045,
+      0.923236
+     ]
+    },
+    "2022": {
+     "estimate": 0.904349,
+     "ci": [
+      0.898414,
+      0.909797
+     ]
+    },
+    "2023": {
+     "estimate": 0.882745,
+     "ci": [
+      0.876052,
+      0.889428
+     ]
+    },
+    "2024": {
+     "estimate": 0.892069,
+     "ci": [
+      0.885553,
+      0.898262
+     ]
+    },
+    "2025": {
+     "estimate": 0.891919,
+     "ci": [
+      0.885357,
+      0.898499
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2024",
+    "group": "1",
+    "n": 3035,
+    "estimate": 0.56804,
+    "ci_of_minimum": [
+     0.545207,
+     0.576259
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.994667,
+   "bottom_decile_median_rel_width": 1.012657,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.041912,
+    "ci": [
+     -0.044622,
+     -0.039533
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.338601,
+    "ci": [
+     0.320218,
+     0.355447
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": 0.000242,
+     "ci": [
+      -0.000419,
+      0.000838
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.003707,
+     "ci": [
+      0.0,
+      0.0073
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.00113,
+     "ci": [
+      -9e-05,
+      0.002312
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": -0.002576,
+     "ci": [
+      -0.006543,
+      0.001167
+     ]
+    }
+   }
+  },
+  "ncp_b": {
+   "label": "NCP-B",
+   "pooled": {
+    "overall": {
+     "estimate": 0.875308,
+     "ci": [
+      0.87362,
+      0.876912
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.90513,
+     "ci": [
+      0.900238,
+      0.910289
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.867025,
+     "ci": [
+      0.862636,
+      0.872089
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": -0.038105,
+     "ci": [
+      -0.045089,
+      -0.031148
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.866004,
+     "ci": [
+      0.854979,
+      0.876457
+     ]
+    },
+    "2022": {
+     "estimate": 0.905166,
+     "ci": [
+      0.895163,
+      0.914876
+     ]
+    },
+    "2023": {
+     "estimate": 0.898093,
+     "ci": [
+      0.885479,
+      0.909991
+     ]
+    },
+    "2024": {
+     "estimate": 0.944975,
+     "ci": [
+      0.936928,
+      0.953828
+     ]
+    },
+    "2025": {
+     "estimate": 0.936948,
+     "ci": [
+      0.928432,
+      0.946026
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.84493,
+     "ci": [
+      0.840773,
+      0.849051
+     ]
+    },
+    "2022": {
+     "estimate": 0.887046,
+     "ci": [
+      0.883636,
+      0.890296
+     ]
+    },
+    "2023": {
+     "estimate": 0.864744,
+     "ci": [
+      0.861312,
+      0.868736
+     ]
+    },
+    "2024": {
+     "estimate": 0.890509,
+     "ci": [
+      0.88666,
+      0.894005
+     ]
+    },
+    "2025": {
+     "estimate": 0.897235,
+     "ci": [
+      0.893811,
+      0.900767
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2021",
+    "group": "7",
+    "n": 4709,
+    "estimate": 0.816734,
+    "ci_of_minimum": [
+     0.803923,
+     0.82141
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.701585,
+   "bottom_decile_median_rel_width": 1.980739,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.048911,
+    "ci": [
+     -0.052259,
+     -0.045761
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.06757,
+    "ci": [
+     0.056002,
+     0.077816
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": -0.000654,
+     "ci": [
+      -0.00135,
+      5.9e-05
+     ]
+    },
+    "bottom_decile": {
+     "estimate": -0.00231,
+     "ci": [
+      -0.00507,
+      0.000512
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.000995,
+     "ci": [
+      -0.000945,
+      0.003445
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.003305,
+     "ci": [
+      -0.000233,
+      0.007066
+     ]
+    }
+   }
+  },
+  "mcqr_dec": {
+   "label": "MCQR-dec",
+   "pooled": {
+    "overall": {
+     "estimate": 0.874206,
+     "ci": [
+      0.872412,
+      0.875737
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.887403,
+     "ci": [
+      0.882574,
+      0.893001
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.875842,
+     "ci": [
+      0.871438,
+      0.880504
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": -0.011561,
+     "ci": [
+      -0.018279,
+      -0.00439
+     ]
+    }
+   },
+   "yearly_bottom_decile": {
+    "2021": {
+     "estimate": 0.854106,
+     "ci": [
+      0.843169,
+      0.865396
+     ]
+    },
+    "2022": {
+     "estimate": 0.91649,
+     "ci": [
+      0.907076,
+      0.926166
+     ]
+    },
+    "2023": {
+     "estimate": 0.856345,
+     "ci": [
+      0.8409,
+      0.869649
+     ]
+    },
+    "2024": {
+     "estimate": 0.914992,
+     "ci": [
+      0.905046,
+      0.924897
+     ]
+    },
+    "2025": {
+     "estimate": 0.905738,
+     "ci": [
+      0.894953,
+      0.917202
+     ]
+    }
+   },
+   "yearly_overall": {
+    "2021": {
+     "estimate": 0.831169,
+     "ci": [
+      0.827214,
+      0.835171
+     ]
+    },
+    "2022": {
+     "estimate": 0.890727,
+     "ci": [
+      0.887386,
+      0.893731
+     ]
+    },
+    "2023": {
+     "estimate": 0.87524,
+     "ci": [
+      0.871911,
+      0.878995
+     ]
+    },
+    "2024": {
+     "estimate": 0.889861,
+     "ci": [
+      0.885917,
+      0.893125
+     ]
+    },
+    "2025": {
+     "estimate": 0.89485,
+     "ci": [
+      0.891539,
+      0.898513
+     ]
+    }
+   },
+   "worst_decile_year": {
+    "period": "2021",
+    "group": "4",
+    "n": 4288,
+    "estimate": 0.804804,
+    "ci_of_minimum": [
+     0.79042,
+     0.812658
+    ],
+    "cells_considered": 50
+   },
+   "median_rel_width": 0.729804,
+   "bottom_decile_median_rel_width": 1.929118,
+   "h3_bottom_decile_change_all_minus_validated": {
+    "estimate": -0.054956,
+    "ci": [
+     -0.058652,
+     -0.051824
+    ]
+   },
+   "h4_above_contrast_repeat_minus_other": {
+    "estimate": 0.079954,
+    "ci": [
+     0.068874,
+     0.091167
+    ]
+   },
+   "change_vs_primary": {
+    "overall": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "bottom_decile": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "top_decile": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "gap_top_minus_bottom": {
+     "estimate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "conclusions": {
+  "H1": {
+   "holds": true,
+   "bottom_decile": {
+    "estimate": 0.609079,
+    "ci": [
+     0.601339,
+     0.618275
+    ]
+   },
+   "gap": {
+    "estimate": 0.35787,
+    "ci": [
+     0.34833,
+     0.365921
+    ]
+   }
+  },
+  "H3": {
+   "holds": true,
+   "bottom_decile_change": {
+    "estimate": -0.042162,
+    "ci": [
+     -0.044924,
+     -0.039755
+    ]
+   }
+  },
+  "H4": {
+   "holds": true,
+   "contrast": {
+    "estimate": 0.335712,
+    "ci": [
+     0.318361,
+     0.352805
+    ]
+   }
+  },
+  "H2": {
+   "holds": true,
+   "winner": null,
+   "highest_worst_decile_year": {
+    "method": "aci_dec",
+    "estimate": 0.843788
+   }
+  }
+ },
+ "primary_conclusions": {
+  "H1": {
+   "holds": true,
+   "bottom_decile": {
+    "estimate": 0.606822,
+    "ci": [
+     0.598595,
+     0.616111
+    ]
+   },
+   "gap": {
+    "estimate": 0.359086,
+    "ci": [
+     0.348926,
+     0.367225
+    ]
+   }
+  },
+  "H3": {
+   "holds": true,
+   "bottom_decile_change": {
+    "estimate": -0.042243,
+    "ci": [
+     -0.044832,
+     -0.039963
+    ]
+   }
+  },
+  "H4": {
+   "holds": true,
+   "contrast": {
+    "estimate": 0.333361,
+    "ci": [
+     0.315475,
+     0.348739
+    ]
+   }
+  },
+  "H2": {
+   "holds": true,
+   "winner": null,
+   "highest_worst_decile_year": {
+    "method": "aci_dec",
+    "estimate": 0.843185
+   }
+  }
+ },
+ "registered_rule": {
+  "rule": "if pooled or bottom-decile coverage moves by more than 1 point, say so",
+  "by_method": {
+   "scp_a": {
+    "overall_change": 1.5e-05,
+    "bottom_decile_change": 0.002256,
+    "moves_more_than_1_point": false
+   },
+   "scp_b": {
+    "overall_change": -0.000577,
+    "bottom_decile_change": 0.000376,
+    "moves_more_than_1_point": false
+   },
+   "cqr_b": {
+    "overall_change": 0.0,
+    "bottom_decile_change": 0.0,
+    "moves_more_than_1_point": false
+   },
+   "mcp_dec": {
+    "overall_change": -0.000844,
+    "bottom_decile_change": -0.003546,
+    "moves_more_than_1_point": false
+   },
+   "aci_dec": {
+    "overall_change": -0.000685,
+    "bottom_decile_change": -0.003492,
+    "moves_more_than_1_point": false
+   },
+   "tcp": {
+    "overall_change": 0.000242,
+    "bottom_decile_change": 0.003707,
+    "moves_more_than_1_point": false
+   },
+   "ncp_b": {
+    "overall_change": -0.000654,
+    "bottom_decile_change": -0.00231,
+    "moves_more_than_1_point": false
+   },
+   "mcqr_dec": {
+    "overall_change": 0.0,
+    "bottom_decile_change": 0.0,
+    "moves_more_than_1_point": false
+   }
+  }
+ }
+}

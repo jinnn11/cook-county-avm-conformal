@@ -38,10 +38,11 @@ point:            ## 2021-2025: arms A/B, CQR quantile, sigma-hat and basic mode
 intervals:        ## every interval method per origin; first coverage table (no CIs)
 	$(PY) scripts/03_intervals.py
 
-evaluate:         ## coverage tables and the paired block bootstrap (Day 4)
+evaluate:         ## coverage by group, the paired block bootstrap and H1-H4 -> results/headline.json etc.
 	$(PY) scripts/04_evaluate.py
 
-robust:           ## must-have robustness checks; ROBUST=all adds the optional ones (Day 4)
+robust:           ## R5/R11 models (loaded when cached), then the must-have checks -> results/robustness/
+	$(PY) scripts/05_robustness.py --fit
 	$(PY) scripts/05_robustness.py --tier $(ROBUST)
 
 figures:          ## Figure 1 and result plots (Day 5)
@@ -50,7 +51,7 @@ figures:          ## Figure 1 and result plots (Day 5)
 demo:             ## aggregates and synthetic profiles for the static demo (Day 5)
 	$(PY) scripts/07_export_demo.py
 
-report:           ## README and RESULTS numbers from results/*.json (Day 5)
+report:           ## RESULTS.md (README from Day 5) generated from results/*.json
 	$(PY) scripts/make_report.py
 
 all: data tune point intervals evaluate robust figures demo report

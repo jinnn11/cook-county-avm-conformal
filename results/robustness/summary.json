@@ -1,0 +1,99 @@
+{
+ "note": "For each pre-registered conclusion, whether it holds on the primary run and under each must-have check that re-reads it (SCP-A for H1, H3 and H4; every built method for H2). H1: pooled bottom-decile coverage below 88% and a gap CI that excludes zero. H2: no method keeps every decile-year at 88% or more (the primary outcome). H3: adding flagged sales lowers bottom-decile coverage (CI below zero). H4: the repeat-sale above-interval contrast's CI lies above zero. A check that does not change what a conclusion needs is not listed for it. CIs from the 500-replicate robustness draws (R1: the primary 2,000).",
+ "written_by": "scripts/05_robustness.py",
+ "alpha": 0.1,
+ "test_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "replicates": 500,
+ "block": "neighbourhood x sale month within test year (paired with the primary run: same draws)",
+ "frozen": {
+  "aci_gamma": 0.05,
+  "tcp_rho": 0.98
+ },
+ "conclusions": {
+  "H1": {
+   "primary": true,
+   "by_check": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R5": true,
+    "R11": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  },
+  "H2": {
+   "primary": true,
+   "by_check": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R11": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  },
+  "H3": {
+   "primary": true,
+   "by_check": {
+    "R2": true,
+    "R3": true,
+    "R11": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  },
+  "H4": {
+   "primary": true,
+   "by_check": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R5": true,
+    "R11": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  }
+ },
+ "other_readings": [
+  {
+   "check": "R4",
+   "conclusion": "H1 gap at 0.80",
+   "holds": true
+  },
+  {
+   "check": "R4",
+   "conclusion": "H1 gap at 0.95",
+   "holds": true
+  },
+  {
+   "check": "R8",
+   "conclusion": "H1 within single-family and townhome",
+   "holds": true
+  },
+  {
+   "check": "R8",
+   "conclusion": "H1 within small multi-unit (211, 212)",
+   "holds": true
+  },
+  {
+   "check": "R12",
+   "conclusion": "H1 in 2025 under the final flag",
+   "holds": true
+  }
+ ],
+ "r11_moves_more_than_1_point": {
+  "scp_a": false,
+  "scp_b": false,
+  "cqr_b": false,
+  "mcp_dec": false,
+  "aci_dec": false,
+  "tcp": false,
+  "ncp_b": false,
+  "mcqr_dec": false
+ },
+ "r3_full_gap_below_half_of_basic": false
+}

@@ -1,0 +1,741 @@
+{
+ "check": "R12",
+ "what": "2025 scored under the final, human-reviewed flag instead of the algorithmic flag",
+ "written_by": "scripts/05_robustness.py",
+ "alpha": 0.1,
+ "test_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "replicates": 500,
+ "block": "neighbourhood x sale month within test year (paired with the primary run: same draws)",
+ "frozen": {
+  "aci_gamma": 0.05,
+  "tcp_rho": 0.98
+ },
+ "methods": {
+  "scp_a": {
+   "label": "SCP-A",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.587851,
+     "ci": [
+      0.563458,
+      0.611658
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.578499,
+     "ci": [
+      0.554651,
+      0.602014
+     ]
+    },
+    "all": {
+     "estimate": 0.534633,
+     "ci": [
+      0.511858,
+      0.557292
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.053218,
+     "ci": [
+      -0.059342,
+      -0.046555
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.009352,
+     "ci": [
+      0.005432,
+      0.013487
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.892759,
+     "ci": [
+      0.886761,
+      0.899431
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.890597,
+     "ci": [
+      0.8845,
+      0.897425
+     ]
+    },
+    "all": {
+     "estimate": 0.857197,
+     "ci": [
+      0.8508,
+      0.86422
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.035562,
+     "ci": [
+      -0.037641,
+      -0.033815
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.002161,
+     "ci": [
+      0.001279,
+      0.003025
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "scp_b": {
+   "label": "SCP-B",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.601568,
+     "ci": [
+      0.577683,
+      0.62543
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.592055,
+     "ci": [
+      0.568136,
+      0.615392
+     ]
+    },
+    "all": {
+     "estimate": 0.547439,
+     "ci": [
+      0.524819,
+      0.569819
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.054129,
+     "ci": [
+      -0.060263,
+      -0.047395
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.009512,
+     "ci": [
+      0.00567,
+      0.013594
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.89741,
+     "ci": [
+      0.891611,
+      0.904121
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.895339,
+     "ci": [
+      0.889495,
+      0.902063
+     ]
+    },
+    "all": {
+     "estimate": 0.86196,
+     "ci": [
+      0.855902,
+      0.868931
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.03545,
+     "ci": [
+      -0.037511,
+      -0.033551
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.002071,
+     "ci": [
+      0.001265,
+      0.002943
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "cqr_b": {
+   "label": "CQR-B",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.909536,
+     "ci": [
+      0.899488,
+      0.920959
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.9029,
+     "ci": [
+      0.89213,
+      0.914588
+     ]
+    },
+    "all": {
+     "estimate": 0.838766,
+     "ci": [
+      0.825753,
+      0.85154
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.07077,
+     "ci": [
+      -0.078196,
+      -0.062527
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.006636,
+     "ci": [
+      0.003018,
+      0.010538
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.895055,
+     "ci": [
+      0.891627,
+      0.898764
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.894793,
+     "ci": [
+      0.891256,
+      0.898493
+     ]
+    },
+    "all": {
+     "estimate": 0.851649,
+     "ci": [
+      0.847799,
+      0.85565
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.043406,
+     "ci": [
+      -0.04562,
+      -0.0413
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.000262,
+     "ci": [
+      -0.000619,
+      0.001156
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "mcp_dec": {
+   "label": "MCP-dec",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.899412,
+     "ci": [
+      0.886294,
+      0.91363
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.891866,
+     "ci": [
+      0.878859,
+      0.906416
+     ]
+    },
+    "all": {
+     "estimate": 0.835565,
+     "ci": [
+      0.819135,
+      0.851258
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.063848,
+     "ci": [
+      -0.072111,
+      -0.055902
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.007546,
+     "ci": [
+      0.003882,
+      0.011602
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.890462,
+     "ci": [
+      0.885866,
+      0.894943
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.889879,
+     "ci": [
+      0.885222,
+      0.8946
+     ]
+    },
+    "all": {
+     "estimate": 0.851081,
+     "ci": [
+      0.846481,
+      0.856175
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.039381,
+     "ci": [
+      -0.04146,
+      -0.037391
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.000583,
+     "ci": [
+      -0.000372,
+      0.001419
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "aci_dec": {
+   "label": "ACI-dec",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.897779,
+     "ci": [
+      0.884694,
+      0.911894
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.89029,
+     "ci": [
+      0.877814,
+      0.905299
+     ]
+    },
+    "all": {
+     "estimate": 0.833818,
+     "ci": [
+      0.817563,
+      0.849187
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.063961,
+     "ci": [
+      -0.072067,
+      -0.056174
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.007489,
+     "ci": [
+      0.003851,
+      0.011535
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.892061,
+     "ci": [
+      0.887573,
+      0.896458
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.891488,
+     "ci": [
+      0.886989,
+      0.896239
+     ]
+    },
+    "all": {
+     "estimate": 0.852732,
+     "ci": [
+      0.848163,
+      0.857572
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.039329,
+     "ci": [
+      -0.041455,
+      -0.037333
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.000573,
+     "ci": [
+      -0.000319,
+      0.001396
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "tcp": {
+   "label": "TCP",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.590137,
+     "ci": [
+      0.566318,
+      0.612758
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.580706,
+     "ci": [
+      0.557372,
+      0.603947
+     ]
+    },
+    "all": {
+     "estimate": 0.536671,
+     "ci": [
+      0.514751,
+      0.558978
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.053467,
+     "ci": [
+      -0.059578,
+      -0.046785
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.009431,
+     "ci": [
+      0.00549,
+      0.013559
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.893834,
+     "ci": [
+      0.887674,
+      0.900654
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.891689,
+     "ci": [
+      0.885429,
+      0.898541
+     ]
+    },
+    "all": {
+     "estimate": 0.858361,
+     "ci": [
+      0.852048,
+      0.865489
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.035474,
+     "ci": [
+      -0.03759,
+      -0.033704
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.002145,
+     "ci": [
+      0.00125,
+      0.003007
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "ncp_b": {
+   "label": "NCP-B",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.937296,
+     "ci": [
+      0.928557,
+      0.946506
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.934111,
+     "ci": [
+      0.925699,
+      0.943464
+     ]
+    },
+    "all": {
+     "estimate": 0.877765,
+     "ci": [
+      0.86669,
+      0.88948
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.059531,
+     "ci": [
+      -0.068045,
+      -0.052
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.003185,
+     "ci": [
+      0.000244,
+      0.005995
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.895724,
+     "ci": [
+      0.892372,
+      0.899316
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.896057,
+     "ci": [
+      0.892555,
+      0.899556
+     ]
+    },
+    "all": {
+     "estimate": 0.853517,
+     "ci": [
+      0.849384,
+      0.857569
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.042207,
+     "ci": [
+      -0.044397,
+      -0.040241
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": -0.000334,
+     "ci": [
+      -0.001225,
+      0.000578
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  },
+  "mcqr_dec": {
+   "label": "MCQR-dec",
+   "bottom_decile": {
+    "final_validated": {
+     "estimate": 0.912149,
+     "ci": [
+      0.902211,
+      0.923021
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.905738,
+     "ci": [
+      0.894953,
+      0.917202
+     ]
+    },
+    "all": {
+     "estimate": 0.841676,
+     "ci": [
+      0.828781,
+      0.853559
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.070473,
+     "ci": [
+      -0.077915,
+      -0.062298
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.006411,
+     "ci": [
+      0.002908,
+      0.010147
+     ]
+    },
+    "n_final_validated": 3062,
+    "n_algorithm_validated": 3172,
+    "n_all": 3436
+   },
+   "overall": {
+    "final_validated": {
+     "estimate": 0.895375,
+     "ci": [
+      0.892259,
+      0.899189
+     ]
+    },
+    "algorithm_validated": {
+     "estimate": 0.89485,
+     "ci": [
+      0.891539,
+      0.898513
+     ]
+    },
+    "all": {
+     "estimate": 0.851731,
+     "ci": [
+      0.847925,
+      0.855836
+     ]
+    },
+    "change_all_minus_final_validated": {
+     "estimate": -0.043644,
+     "ci": [
+      -0.04598,
+      -0.041628
+     ]
+    },
+    "final_minus_algorithm_validated": {
+     "estimate": 0.000525,
+     "ci": [
+      -0.000409,
+      0.001389
+     ]
+    },
+    "n_final_validated": 34399,
+    "n_algorithm_validated": 34798,
+    "n_all": 36953
+   }
+  }
+ },
+ "conclusions": {
+  "H1 in 2025 under the final flag": {
+   "holds": true,
+   "bottom_decile_below_threshold": true,
+   "gap_ci_excludes_zero": true,
+   "supported": true
+  }
+ },
+ "primary_conclusions": {
+  "H1": {
+   "holds": true,
+   "bottom_decile": {
+    "estimate": 0.606822,
+    "ci": [
+     0.598595,
+     0.616111
+    ]
+   },
+   "gap": {
+    "estimate": 0.359086,
+    "ci": [
+     0.348926,
+     0.367225
+    ]
+   }
+  },
+  "H3": {
+   "holds": true,
+   "bottom_decile_change": {
+    "estimate": -0.042243,
+    "ci": [
+     -0.044832,
+     -0.039963
+    ]
+   }
+  },
+  "H4": {
+   "holds": true,
+   "contrast": {
+    "estimate": 0.333361,
+    "ci": [
+     0.315475,
+     0.348739
+    ]
+   }
+  },
+  "H2": {
+   "holds": true,
+   "winner": null,
+   "highest_worst_decile_year": {
+    "method": "aci_dec",
+    "estimate": 0.843185
+   }
+  }
+ },
+ "note": "Same intervals and the same ACI path (ACI learned from algorithm-validated sales); only the 2025 evaluation sample changes."
+}
