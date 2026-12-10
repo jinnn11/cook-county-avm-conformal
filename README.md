@@ -3,14 +3,15 @@
 Tier-aware conformal prediction for a Cook County automated valuation model (AVM), tested
 time-forward on each sale year from 2021 to 2025.
 
-**Status: in progress.** The data layer, the pre-registration and the point models are done: the
-LightGBM model, its tuning on a separate 2020 origin, its next-year accuracy and its ratio study
-against IAAO guidance are in [MODEL_CARD.md](MODEL_CARD.md). The conformal intervals are built for
-2021-2025, with a first coverage table that has no confidence intervals yet
-(`results/coverage_first.json`). The block bootstrap and the pre-registered readouts come next, and
-this README will report results only from `results/*.json`. [RESULTS.md](RESULTS.md) lists the
-pre-registration commit and its two amendments: the first made before any model, the second before
-any interval or coverage result of robustness check R3.
+**Status: in progress.** The data layer, the pre-registration, the point models, the conformal
+intervals for 2021-2025 and the evaluation are done: the LightGBM model, its tuning on a separate
+2020 origin, its next-year accuracy and its ratio study against IAAO guidance are in
+[MODEL_CARD.md](MODEL_CARD.md); the pre-registered readouts H1-H4 with paired block-bootstrap
+intervals and the must-have robustness checks are in [RESULTS.md](RESULTS.md), which
+`scripts/make_report.py` generates from `results/*.json`. Figures, the demo and this README's
+summary of the results come next; this README will report results only from `results/*.json`.
+RESULTS.md lists the pre-registration commit and its two amendments: the first made before any
+model, the second before any interval or coverage result of robustness check R3.
 
 ## The question
 
@@ -40,7 +41,10 @@ make data        # version check, column-selective fetch, filters, contract test
 make tune        # 2020 tuning origin only: 32-configuration LightGBM grid, then ACI gamma and
                  # TCP rho on the 2020 models' predictions -> configs/frozen.yaml
 make point       # 2021-2025 point, quantile, sigma-hat and basic models; metrics; MODEL_CARD.md
-make intervals   # every interval method for 2021-2025; first coverage table (no CIs yet)
+make intervals   # every interval method for 2021-2025; first coverage table (no CIs)
+make evaluate    # coverage by group, the paired block bootstrap, H1-H4 -> results/headline.json
+make robust      # R5/R11 models (about 8 minutes), then the must-have robustness checks
+make report      # RESULTS.md from results/*.json
 make test        # fast tests, as in CI
 make fresh-check # CI's steps on a fresh clone of HEAD (no data/), to catch untracked dependencies
 ```

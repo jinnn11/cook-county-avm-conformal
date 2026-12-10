@@ -29,9 +29,9 @@
   "seconds": 0.9
  },
  "evaluate": {
-  "seconds": 50.7
+  "seconds": 45.2
  },
  "robust": {
-  "seconds": 18.1
+  "seconds": 16.5
  }
 }

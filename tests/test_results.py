@@ -5,6 +5,7 @@ and the robustness summary repeats each check's own reading. Runs on a fresh clo
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from collections.abc import Iterator
 from typing import Any
@@ -12,7 +13,7 @@ from typing import Any
 import pytest
 
 from avmcp import readouts as R
-from avmcp.config import RESULTS_DIR, load_config
+from avmcp.config import RESULTS_DIR, ROOT, load_config
 
 HEADLINE = RESULTS_DIR / "headline.json"
 
@@ -104,7 +105,7 @@ def test_h3_and_h4_decisions_follow_their_numbers() -> None:
         assert h4[m]["replicates"] == R.h4_decision(h4[m]["primary_contrast"]["ci"])
     mc = h4["memorization_check"]
     assert mc["decision"] == R.memorization_decision(
-        mc["bottom_decile"]["difference"]["ci"], mc["margin"]
+        mc["bottom_decile"]["above_difference_fitting_minus_calibration"]["ci"], mc["margin"]
     )
 
 
@@ -142,3 +143,16 @@ def test_robustness_summary_repeats_each_check() -> None:
     for v in load("robustness/R11.json")["registered_rule"]["by_method"].values():
         moved = abs(v["overall_change"]) > material or abs(v["bottom_decile_change"]) > material
         assert v["moves_more_than_1_point"] == moved
+
+
+def test_results_md_is_what_the_generator_writes_from_the_tracked_results() -> None:
+    load("headline.json")
+    spec = importlib.util.spec_from_file_location(
+        "make_report", ROOT / "scripts" / "make_report.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    text = (ROOT / "RESULTS.md").read_text()
+    assert text.startswith(mod.build()), "RESULTS.md is stale: run `make report`"
+    for section in ("## Pre-registration", "## Deviations from the pre-registration"):
+        assert section in text
