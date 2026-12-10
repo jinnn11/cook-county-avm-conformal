@@ -45,13 +45,13 @@ robust:           ## R5/R11 models (loaded when cached), then the must-have chec
 	$(PY) scripts/05_robustness.py --fit
 	$(PY) scripts/05_robustness.py --tier $(ROBUST)
 
-figures:          ## Figure 1 and result plots (Day 5)
+figures:          ## Figure 1 and the result plots from results/*.json (needs pdflatex and pdftoppm)
 	$(PY) scripts/06_figures.py
 
-demo:             ## aggregates and synthetic profiles for the static demo (Day 5)
+demo:             ## docs/data for the static demo: aggregates and synthetic profiles (needs data/)
 	$(PY) scripts/07_export_demo.py
 
-report:           ## RESULTS.md (README from Day 5) generated from results/*.json
+report:           ## RESULTS.md and the README's generated sections from results/*.json
 	$(PY) scripts/make_report.py
 
 all: data tune point intervals evaluate robust figures demo report

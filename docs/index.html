@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Price-tier coverage of conformal intervals for a Cook County home-value model</title>
+  <meta name="description" content="Coverage of 90% conformal prediction intervals by price tier, township and year for a home-value model trained on public Cook County Assessor sales, 2021-2025. Aggregates and synthetic profiles only.">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <h1>How honest are a home-value model's 90% intervals, tier by tier?</h1>
+    <p class="lede">
+      A LightGBM model forecasts next-year sale prices for Cook County homes from public
+      assessor data, and eight conformal methods put a 90% interval around each forecast. This
+      page shows how often those intervals held the actual sale price, by price tier, township,
+      tract income, class and repeat-sale status, for each test year from 2021 to 2025.
+    </p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Demo views">
+    <button id="tab-coverage" class="tab" role="tab" aria-controls="panel-coverage" aria-selected="true" type="button">Coverage explorer</button>
+    <button id="tab-typical" class="tab" role="tab" aria-controls="panel-typical" aria-selected="false" type="button">Typical-home intervals</button>
+  </nav>
+
+  <p id="load-error" class="error" role="alert" hidden></p>
+
+  <main>
+    <section id="panel-coverage" class="panel" role="tabpanel" aria-labelledby="tab-coverage">
+      <div class="controls">
+        <label>Method <select id="cov-method"></select></label>
+        <label>Test year <select id="cov-period"></select></label>
+        <label>Grouping <select id="cov-grouping"></select></label>
+      </div>
+      <p id="cov-summary" class="summary" aria-live="polite"></p>
+      <div class="charts">
+        <figure class="chart">
+          <figcaption>Coverage by group, with 95% block-bootstrap intervals</figcaption>
+          <div id="cov-chart-box" class="chart-box"><canvas id="cov-chart" role="img" aria-label="Coverage by group; the same numbers are in the table below"></canvas></div>
+        </figure>
+        <figure class="chart">
+          <figcaption>Sales outside the interval: below it (the model over-valued) and above it (under-valued)</figcaption>
+          <div id="miss-chart-box" class="chart-box"><canvas id="miss-chart" role="img" aria-label="Shares of sales below and above the interval by group; the same numbers are in the table below"></canvas></div>
+        </figure>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Validated test sales in each group (N), coverage with its 95% interval, the shares below and above the interval, and the median interval width as a share of the predicted price</caption>
+          <thead>
+            <tr><th scope="col">Group</th><th scope="col">N</th><th scope="col">Coverage</th><th scope="col">95% interval</th><th scope="col">Below</th><th scope="col">Above</th><th scope="col">Median width</th></tr>
+          </thead>
+          <tbody id="cov-table-body"></tbody>
+        </table>
+      </div>
+      <details class="notes">
+        <summary>How to read this</summary>
+        <ul>
+          <li>Coverage is the share of validated next-year sales whose price fell inside the method's 90% interval. A well-calibrated method shows about 90% in every group.</li>
+          <li>Each test year has its own model and calibration (a rolling origin). Intervals are 95% paired block-bootstrap intervals with neighbourhood &times; month blocks; groups with fewer than 300 test sales in the chosen year are hidden.</li>
+          <li>Price deciles use the predicted price with cut points fixed before the test year, so test-year deciles can differ in size.</li>
+          <li>Methods: SCP-A and SCP-B are split conformal calibrated on random held-out homes (A) or the last six months (B); CQR-B is conformalized quantile regression; MCP-dec and MCQR-dec calibrate each price decile separately; ACI-dec adapts each decile's level month by month; TCP down-weights older calibration sales; NCP-B scales the interval by a model of the expected error.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section id="panel-typical" class="panel" role="tabpanel" aria-labelledby="tab-typical" hidden>
+      <div class="controls">
+        <label>Township <select id="prof-township"></select></label>
+        <label>Size <select id="prof-size"></select></label>
+        <label>Age <select id="prof-age"></select></label>
+      </div>
+      <p id="prof-summary" class="summary" aria-live="polite"></p>
+      <figure class="chart">
+        <figcaption>Each method's 90% interval in dollars; the tick marks the estimate it is built around</figcaption>
+        <div class="chart-box chart-box-short"><canvas id="prof-chart" role="img" aria-label="Each method's 90% interval in dollars; the same numbers are in the table below"></canvas></div>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <caption>90% intervals for the synthetic profile, to the nearest $1,000, and each interval's width as a share of its method's estimate</caption>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">Lower</th><th scope="col">Upper</th><th scope="col">Width</th></tr>
+          </thead>
+          <tbody id="prof-table-body"></tbody>
+        </table>
+      </div>
+      <details class="notes">
+        <summary>What a profile is</summary>
+        <ul>
+          <li>Profiles are synthetic, not real homes: for each township, the 25th, 50th or 75th percentile of building area and of year built among recent single-family sales, with every other characteristic set to the township's median or most common value.</li>
+          <li>Each profile is scored with the 2025 models as a sale on 1 July 2025, and each method uses its 2025 calibration (ACI-dec uses July's level).</li>
+          <li>SCP-A and TCP are built around the arm A model's estimate, the other methods around the arm B model's; CQR-B and MCQR-dec come from quantile models and are not symmetric.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Aggregates and synthetic profiles only; no individual sale records. Data: Cook County Assessor's Office. Not an official valuation.</p>
+    <p class="small">Charts drawn with Chart.js (MIT License; vendor/LICENSE-chartjs.md).</p>
+  </footer>
+</body>
+</html>

@@ -13,21 +13,29 @@ What these tests assert:
   and no JSON list in results/ or docs/ is longer than MAX_LIST_LEN, which a per-sale dump would be;
 - data/ and .salt are git-ignored.
 
-What they cannot assert: that a figure or an aggregate table does not single out one sale. The
-demo hides groups below 300 test sales, and the demo-profile check arrives with the demo (Day 5).
+- the demo's data (docs/data) holds aggregates and synthetic profiles only: every coverage group
+  shown has at least 300 test sales, the profiles are exactly the 38 x 3 x 3 township, size and
+  age combinations with no sale-level field, and (slow) no sale in the 2026 file, filtered or
+  not, has every non-calendar feature of a profile.
+
+What they cannot assert: that a figure or an aggregate table does not single out one sale.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import pyarrow.parquet as pq
 import pytest
 
+from avmcp import data as D
 from avmcp import features as F
+from avmcp import point as P
 from avmcp.config import INTERIM_DIR, ROOT
 
 RAW_ID_COLUMNS = {"meta_pin", "meta_pin10", "meta_tieback_key_pin", "meta_sale_document_num"}
@@ -213,8 +221,86 @@ def test_per_sale_list_guard() -> None:
     assert _longest_list({"deciles": list(range(10))}) == 10
 
 
+DEMO_DATA = ROOT / "docs" / "data"
+DEMO_MIN_N = 300  # spec 10: groups with fewer test sales are hidden
+COVERAGE_ROW_KEYS = {"group", "n", "coverage", "ci", "below", "above", "width"}
+PROFILE_KEYS = {"township", "size", "age", "bldg_sf", "year_built", "pred", "decile"}
+
+
+def _demo(name: str) -> dict:
+    path = DEMO_DATA / name
+    if not path.exists():
+        pytest.skip(f"docs/data/{name} not written yet; run `make demo`")
+    return json.loads(path.read_text())
+
+
+def test_demo_data_holds_only_aggregates_and_synthetic_profiles() -> None:
+    assert {p.name for p in DEMO_DATA.iterdir()} <= {"coverage.json", "profiles.json"}
+    cov = _demo("coverage.json")
+    assert cov["min_n"] == DEMO_MIN_N
+    n_rows = 0
+    for by_period in cov["cells"].values():
+        for by_grouping in by_period.values():
+            for cell in by_grouping.values():
+                for row in cell["rows"]:
+                    assert set(row) == COVERAGE_ROW_KEYS
+                    assert row["n"] >= DEMO_MIN_N, row
+                    n_rows += 1
+    assert n_rows > 0
+    prof = _demo("profiles.json")
+    combos = {(p["township"], p["size"], p["age"]) for p in prof["profiles"]}
+    sizes, ages = prof["size_bands"], prof["age_bands"]
+    assert len(prof["profiles"]) == len(combos) == len(prof["townships"]) * len(sizes) * len(ages)
+    assert len(prof["profiles"]) == 342
+    assert all(set(p) == PROFILE_KEYS for p in prof["profiles"])
+    assert prof["pool_min_per_township"] >= DEMO_MIN_N
+
+
+@pytest.mark.slow
 def test_demo_profiles_are_synthetic() -> None:
-    profiles = ROOT / "docs" / "data" / "profiles.json"
-    if not profiles.exists():
-        pytest.skip("demo profiles are built on Day 5")
-    raise AssertionError("write the exact-match check against data/interim when the demo exists")
+    """Rebuild the profiles from data/interim with the export's own code, check that the
+    published sizes and ages are the rebuilt ones, and that no sale in the 2026 file (every row,
+    filtered or not) has all of a profile's non-calendar features."""
+    published = _demo("profiles.json")["profiles"]
+    spec = importlib.util.spec_from_file_location(
+        "export_demo", ROOT / "scripts" / "07_export_demo.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    cols = P.model_columns("full")
+    cats = set(F.categorical_features(F.load_upstream_schema(2026)))
+    prof, _ = mod.build_profiles(D.load_sales(2026, columns=cols + P.BASE_COLUMNS), cats)
+    rebuilt = {
+        (r["_township"], r["_size"], r["_age"]): (r["char_bldg_sf"], r["char_yrblt"])
+        for _, r in prof.iterrows()
+    }
+    for p in published:
+        assert rebuilt[(p["township"], p["size"], p["age"])] == (p["bldg_sf"], p["year_built"])
+
+    feats = [c for c in cols if not c.startswith("time_")]
+    every = D.load_sales(2026, kind="all", columns=feats)
+    arrays = {
+        c: (
+            every[c].astype("string").to_numpy(dtype=object, na_value=None)
+            if c in cats
+            else P._as_float(every[c])
+        )
+        for c in feats
+    }
+    order = ["char_bldg_sf", "char_yrblt", "loc_latitude", "loc_longitude"]
+    order += [c for c in feats if c not in order]
+    for _, r in prof.iterrows():
+        cand = np.arange(len(every))
+        for c in order:
+            vals, v = arrays[c][cand], r[c]
+            if c in cats:
+                v = None if v is None or (isinstance(v, float) and np.isnan(v)) else str(v)
+                keep = np.array([x == v for x in vals], dtype=bool)
+            else:
+                v = float(v)
+                keep = (vals == v) | (np.isnan(vals) & np.isnan(v))
+            cand = cand[keep]
+            if len(cand) == 0:
+                break
+        assert len(cand) == 0, (r["_township"], r["_size"], r["_age"], len(cand))

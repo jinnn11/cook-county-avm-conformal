@@ -1,0 +1,5443 @@
+{
+ "note": "Synthetic profiles, not homes: for each township, the 25th/50th/75th percentile of building square feet (size) and of year built (age) among its recent single-family sales, with every other feature at the pool's median or mode. Each is scored with the 2025-origin models as a sale on valuation_date. pred holds log-price predictions (a: arm A model, b: arm B model, q05/q95: arm B's quantile models, all trend-corrected; sigma: arm B's scale model); calibration holds each method's 2025 quantile(s) from results/intervals.json (ACI-dec: the valuation month's); rules say how an interval is built in log price. Written by scripts/07_export_demo.py.",
+ "origin": 2025,
+ "valuation_date": "2025-07-01",
+ "alpha": 0.1,
+ "pool": "validated SF (single-family) sales in the 2025 origin's training window, 2021-01-01 to 2024-12-31",
+ "pool_sales": 134982,
+ "pool_min_per_township": 441,
+ "size_bands": [
+  {
+   "key": "smaller",
+   "quantile": 0.25
+  },
+  {
+   "key": "typical",
+   "quantile": 0.5
+  },
+  {
+   "key": "larger",
+   "quantile": 0.75
+  }
+ ],
+ "age_bands": [
+  {
+   "key": "older",
+   "quantile": 0.25
+  },
+  {
+   "key": "typical",
+   "quantile": 0.5
+  },
+  {
+   "key": "newer",
+   "quantile": 0.75
+  }
+ ],
+ "townships": [
+  {
+   "code": "10",
+   "name": "Barrington"
+  },
+  {
+   "code": "11",
+   "name": "Berwyn"
+  },
+  {
+   "code": "12",
+   "name": "Bloom"
+  },
+  {
+   "code": "13",
+   "name": "Bremen"
+  },
+  {
+   "code": "14",
+   "name": "Calumet"
+  },
+  {
+   "code": "15",
+   "name": "Cicero"
+  },
+  {
+   "code": "16",
+   "name": "Elk Grove"
+  },
+  {
+   "code": "17",
+   "name": "Evanston"
+  },
+  {
+   "code": "18",
+   "name": "Hanover"
+  },
+  {
+   "code": "70",
+   "name": "Hyde Park"
+  },
+  {
+   "code": "71",
+   "name": "Jefferson"
+  },
+  {
+   "code": "72",
+   "name": "Lake"
+  },
+  {
+   "code": "73",
+   "name": "Lake View"
+  },
+  {
+   "code": "19",
+   "name": "Lemont"
+  },
+  {
+   "code": "20",
+   "name": "Leyden"
+  },
+  {
+   "code": "21",
+   "name": "Lyons"
+  },
+  {
+   "code": "22",
+   "name": "Maine"
+  },
+  {
+   "code": "23",
+   "name": "New Trier"
+  },
+  {
+   "code": "24",
+   "name": "Niles"
+  },
+  {
+   "code": "74",
+   "name": "North Chicago"
+  },
+  {
+   "code": "25",
+   "name": "Northfield"
+  },
+  {
+   "code": "26",
+   "name": "Norwood Park"
+  },
+  {
+   "code": "27",
+   "name": "Oak Park"
+  },
+  {
+   "code": "28",
+   "name": "Orland"
+  },
+  {
+   "code": "29",
+   "name": "Palatine"
+  },
+  {
+   "code": "30",
+   "name": "Palos"
+  },
+  {
+   "code": "31",
+   "name": "Proviso"
+  },
+  {
+   "code": "32",
+   "name": "Rich"
+  },
+  {
+   "code": "33",
+   "name": "River Forest"
+  },
+  {
+   "code": "34",
+   "name": "Riverside"
+  },
+  {
+   "code": "75",
+   "name": "Rogers Park"
+  },
+  {
+   "code": "35",
+   "name": "Schaumburg"
+  },
+  {
+   "code": "76",
+   "name": "South Chicago"
+  },
+  {
+   "code": "36",
+   "name": "Stickney"
+  },
+  {
+   "code": "37",
+   "name": "Thornton"
+  },
+  {
+   "code": "77",
+   "name": "West Chicago"
+  },
+  {
+   "code": "38",
+   "name": "Wheeling"
+  },
+  {
+   "code": "39",
+   "name": "Worth"
+  }
+ ],
+ "methods": [
+  {
+   "key": "scp_a",
+   "label": "SCP-A",
+   "rule": "symmetric",
+   "centre": "a"
+  },
+  {
+   "key": "scp_b",
+   "label": "SCP-B",
+   "rule": "symmetric",
+   "centre": "b"
+  },
+  {
+   "key": "cqr_b",
+   "label": "CQR-B",
+   "rule": "cqr",
+   "centre": "b"
+  },
+  {
+   "key": "mcp_dec",
+   "label": "MCP-dec",
+   "rule": "by_decile",
+   "centre": "b"
+  },
+  {
+   "key": "aci_dec",
+   "label": "ACI-dec",
+   "rule": "by_decile",
+   "centre": "b"
+  },
+  {
+   "key": "tcp",
+   "label": "TCP",
+   "rule": "symmetric",
+   "centre": "a"
+  },
+  {
+   "key": "ncp_b",
+   "label": "NCP-B",
+   "rule": "normalized",
+   "centre": "b"
+  },
+  {
+   "key": "mcqr_dec",
+   "label": "MCQR-dec",
+   "rule": "cqr_by_decile",
+   "centre": "b"
+  }
+ ],
+ "calibration": {
+  "scp_a": {
+   "q": 0.473049
+  },
+  "scp_b": {
+   "q": 0.481826
+  },
+  "cqr_b": {
+   "q": 0.05
+  },
+  "mcp_dec": {
+   "q_by_decile": [
+    0.813096,
+    0.675709,
+    0.508829,
+    0.394602,
+    0.329788,
+    0.30145,
+    0.306795,
+    0.333687,
+    0.325286,
+    0.361639
+   ]
+  },
+  "aci_dec": {
+   "q_by_decile": [
+    0.810067,
+    0.6749,
+    0.518262,
+    0.405453,
+    0.340185,
+    0.309499,
+    0.308916,
+    0.328557,
+    0.329748,
+    0.356706
+   ]
+  },
+  "tcp": {
+   "q": 0.475581
+  },
+  "ncp_b": {
+   "q": 2.017564
+  },
+  "mcqr_dec": {
+   "q_by_decile": [
+    0.056398,
+    0.053044,
+    0.041954,
+    0.042125,
+    0.031648,
+    0.036957,
+    0.046204,
+    0.043846,
+    0.058475,
+    0.082149
+   ]
+  }
+ },
+ "decile_cuts_log": [
+  11.942491,
+  12.263969,
+  12.478002,
+  12.618091,
+  12.746515,
+  12.873308,
+  13.010145,
+  13.233361,
+  13.565385
+ ],
+ "profiles": [
+  {
+   "township": "10",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1880,
+   "year_built": 1964,
+   "pred": {
+    "a": 13.301429,
+    "b": 13.331037,
+    "q05": 12.929484,
+    "q95": 13.663263,
+    "sigma": 0.160221
+   },
+   "decile": 9
+  },
+  {
+   "township": "10",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1880,
+   "year_built": 1983,
+   "pred": {
+    "a": 13.308282,
+    "b": 13.328195,
+    "q05": 12.930457,
+    "q95": 13.657512,
+    "sigma": 0.156608
+   },
+   "decile": 9
+  },
+  {
+   "township": "10",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1880,
+   "year_built": 1996,
+   "pred": {
+    "a": 13.359786,
+    "b": 13.368353,
+    "q05": 13.048618,
+    "q95": 13.675007,
+    "sigma": 0.147564
+   },
+   "decile": 9
+  },
+  {
+   "township": "10",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2860,
+   "year_built": 1964,
+   "pred": {
+    "a": 13.510658,
+    "b": 13.538091,
+    "q05": 13.058438,
+    "q95": 13.794708,
+    "sigma": 0.160117
+   },
+   "decile": 9
+  },
+  {
+   "township": "10",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2860,
+   "year_built": 1983,
+   "pred": {
+    "a": 13.517511,
+    "b": 13.535249,
+    "q05": 13.060032,
+    "q95": 13.79244,
+    "sigma": 0.156505
+   },
+   "decile": 9
+  },
+  {
+   "township": "10",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2860,
+   "year_built": 1996,
+   "pred": {
+    "a": 13.600476,
+    "b": 13.572817,
+    "q05": 13.177806,
+    "q95": 13.810038,
+    "sigma": 0.147461
+   },
+   "decile": 10
+  },
+  {
+   "township": "10",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 4380,
+   "year_built": 1964,
+   "pred": {
+    "a": 13.679977,
+    "b": 13.727988,
+    "q05": 13.185187,
+    "q95": 13.906791,
+    "sigma": 0.160117
+   },
+   "decile": 10
+  },
+  {
+   "township": "10",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 4380,
+   "year_built": 1983,
+   "pred": {
+    "a": 13.686831,
+    "b": 13.725146,
+    "q05": 13.189699,
+    "q95": 13.910424,
+    "sigma": 0.156505
+   },
+   "decile": 10
+  },
+  {
+   "township": "10",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 4380,
+   "year_built": 1996,
+   "pred": {
+    "a": 13.783927,
+    "b": 13.766312,
+    "q05": 13.28373,
+    "q95": 13.942915,
+    "sigma": 0.147461
+   },
+   "decile": 10
+  },
+  {
+   "township": "11",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1060,
+   "year_built": 1922,
+   "pred": {
+    "a": 12.556672,
+    "b": 12.590907,
+    "q05": 12.180292,
+    "q95": 12.892798,
+    "sigma": 0.19221
+   },
+   "decile": 4
+  },
+  {
+   "township": "11",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1060,
+   "year_built": 1925,
+   "pred": {
+    "a": 12.565551,
+    "b": 12.590907,
+    "q05": 12.186823,
+    "q95": 12.892876,
+    "sigma": 0.189254
+   },
+   "decile": 4
+  },
+  {
+   "township": "11",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1060,
+   "year_built": 1941,
+   "pred": {
+    "a": 12.565551,
+    "b": 12.59126,
+    "q05": 12.187405,
+    "q95": 12.88851,
+    "sigma": 0.175537
+   },
+   "decile": 4
+  },
+  {
+   "township": "11",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1310,
+   "year_built": 1922,
+   "pred": {
+    "a": 12.622637,
+    "b": 12.64092,
+    "q05": 12.203055,
+    "q95": 12.942396,
+    "sigma": 0.19221
+   },
+   "decile": 5
+  },
+  {
+   "township": "11",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1310,
+   "year_built": 1925,
+   "pred": {
+    "a": 12.625005,
+    "b": 12.64092,
+    "q05": 12.209586,
+    "q95": 12.94205,
+    "sigma": 0.189254
+   },
+   "decile": 5
+  },
+  {
+   "township": "11",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1310,
+   "year_built": 1941,
+   "pred": {
+    "a": 12.625005,
+    "b": 12.641273,
+    "q05": 12.210167,
+    "q95": 12.937684,
+    "sigma": 0.175537
+   },
+   "decile": 5
+  },
+  {
+   "township": "11",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1600,
+   "year_built": 1922,
+   "pred": {
+    "a": 12.683403,
+    "b": 12.704964,
+    "q05": 12.335642,
+    "q95": 12.962841,
+    "sigma": 0.19221
+   },
+   "decile": 5
+  },
+  {
+   "township": "11",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1600,
+   "year_built": 1925,
+   "pred": {
+    "a": 12.683315,
+    "b": 12.704964,
+    "q05": 12.342173,
+    "q95": 12.962495,
+    "sigma": 0.189254
+   },
+   "decile": 5
+  },
+  {
+   "township": "11",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1600,
+   "year_built": 1941,
+   "pred": {
+    "a": 12.683315,
+    "b": 12.705317,
+    "q05": 12.343561,
+    "q95": 12.957997,
+    "sigma": 0.175537
+   },
+   "decile": 5
+  },
+  {
+   "township": "12",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1040,
+   "year_built": 1956,
+   "pred": {
+    "a": 11.88149,
+    "b": 11.892775,
+    "q05": 11.266202,
+    "q95": 12.406534,
+    "sigma": 0.312651
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1040,
+   "year_built": 1962,
+   "pred": {
+    "a": 11.892786,
+    "b": 11.900693,
+    "q05": 11.295695,
+    "q95": 12.406534,
+    "sigma": 0.310547
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1040,
+   "year_built": 1971,
+   "pred": {
+    "a": 11.893971,
+    "b": 11.909158,
+    "q05": 11.314836,
+    "q95": 12.406534,
+    "sigma": 0.310547
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1200,
+   "year_built": 1956,
+   "pred": {
+    "a": 11.909439,
+    "b": 11.881699,
+    "q05": 11.265991,
+    "q95": 12.415666,
+    "sigma": 0.304247
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1200,
+   "year_built": 1962,
+   "pred": {
+    "a": 11.920734,
+    "b": 11.891055,
+    "q05": 11.295648,
+    "q95": 12.415666,
+    "sigma": 0.294152
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1200,
+   "year_built": 1971,
+   "pred": {
+    "a": 11.926636,
+    "b": 11.89952,
+    "q05": 11.316676,
+    "q95": 12.415666,
+    "sigma": 0.294152
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1530,
+   "year_built": 1956,
+   "pred": {
+    "a": 11.908278,
+    "b": 11.913519,
+    "q05": 11.290153,
+    "q95": 12.461237,
+    "sigma": 0.313249
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1530,
+   "year_built": 1962,
+   "pred": {
+    "a": 11.922913,
+    "b": 11.926258,
+    "q05": 11.340645,
+    "q95": 12.461237,
+    "sigma": 0.303155
+   },
+   "decile": 1
+  },
+  {
+   "township": "12",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1530,
+   "year_built": 1971,
+   "pred": {
+    "a": 11.935333,
+    "b": 11.932805,
+    "q05": 11.361673,
+    "q95": 12.461237,
+    "sigma": 0.303155
+   },
+   "decile": 1
+  },
+  {
+   "township": "13",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1060,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.415298,
+    "b": 12.443916,
+    "q05": 12.009138,
+    "q95": 12.657353,
+    "sigma": 0.16802
+   },
+   "decile": 3
+  },
+  {
+   "township": "13",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1060,
+   "year_built": 1966,
+   "pred": {
+    "a": 12.439892,
+    "b": 12.45935,
+    "q05": 12.023336,
+    "q95": 12.657353,
+    "sigma": 0.160038
+   },
+   "decile": 3
+  },
+  {
+   "township": "13",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1060,
+   "year_built": 1974,
+   "pred": {
+    "a": 12.453397,
+    "b": 12.472657,
+    "q05": 12.052694,
+    "q95": 12.657353,
+    "sigma": 0.153005
+   },
+   "decile": 3
+  },
+  {
+   "township": "13",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1240,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.431645,
+    "b": 12.462494,
+    "q05": 12.019679,
+    "q95": 12.681194,
+    "sigma": 0.166836
+   },
+   "decile": 3
+  },
+  {
+   "township": "13",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1240,
+   "year_built": 1966,
+   "pred": {
+    "a": 12.476974,
+    "b": 12.480774,
+    "q05": 12.039514,
+    "q95": 12.681194,
+    "sigma": 0.159535
+   },
+   "decile": 4
+  },
+  {
+   "township": "13",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1240,
+   "year_built": 1974,
+   "pred": {
+    "a": 12.492305,
+    "b": 12.513253,
+    "q05": 12.069018,
+    "q95": 12.681194,
+    "sigma": 0.152503
+   },
+   "decile": 4
+  },
+  {
+   "township": "13",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1550,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.470634,
+    "b": 12.500455,
+    "q05": 12.089553,
+    "q95": 12.73029,
+    "sigma": 0.166836
+   },
+   "decile": 4
+  },
+  {
+   "township": "13",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1550,
+   "year_built": 1966,
+   "pred": {
+    "a": 12.513769,
+    "b": 12.526009,
+    "q05": 12.127966,
+    "q95": 12.73029,
+    "sigma": 0.159535
+   },
+   "decile": 4
+  },
+  {
+   "township": "13",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1550,
+   "year_built": 1974,
+   "pred": {
+    "a": 12.5291,
+    "b": 12.551387,
+    "q05": 12.151827,
+    "q95": 12.730108,
+    "sigma": 0.152503
+   },
+   "decile": 4
+  },
+  {
+   "township": "14",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 950,
+   "year_built": 1929,
+   "pred": {
+    "a": 11.815585,
+    "b": 11.8736,
+    "q05": 11.25998,
+    "q95": 12.430434,
+    "sigma": 0.397549
+   },
+   "decile": 1
+  },
+  {
+   "township": "14",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 950,
+   "year_built": 1952,
+   "pred": {
+    "a": 11.842827,
+    "b": 11.908105,
+    "q05": 11.35699,
+    "q95": 12.430434,
+    "sigma": 0.382098
+   },
+   "decile": 1
+  },
+  {
+   "township": "14",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 950,
+   "year_built": 1957,
+   "pred": {
+    "a": 11.862289,
+    "b": 11.911091,
+    "q05": 11.372628,
+    "q95": 12.430434,
+    "sigma": 0.373738
+   },
+   "decile": 1
+  },
+  {
+   "township": "14",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1080,
+   "year_built": 1929,
+   "pred": {
+    "a": 11.860865,
+    "b": 11.913808,
+    "q05": 11.377689,
+    "q95": 12.433801,
+    "sigma": 0.373722
+   },
+   "decile": 1
+  },
+  {
+   "township": "14",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1080,
+   "year_built": 1952,
+   "pred": {
+    "a": 11.888107,
+    "b": 11.948313,
+    "q05": 11.449339,
+    "q95": 12.433801,
+    "sigma": 0.355309
+   },
+   "decile": 2
+  },
+  {
+   "township": "14",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1080,
+   "year_built": 1957,
+   "pred": {
+    "a": 11.90757,
+    "b": 11.952174,
+    "q05": 11.464977,
+    "q95": 12.433801,
+    "sigma": 0.343519
+   },
+   "decile": 2
+  },
+  {
+   "township": "14",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1250,
+   "year_built": 1929,
+   "pred": {
+    "a": 11.979211,
+    "b": 11.986877,
+    "q05": 11.427989,
+    "q95": 12.44204,
+    "sigma": 0.373643
+   },
+   "decile": 2
+  },
+  {
+   "township": "14",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1250,
+   "year_built": 1952,
+   "pred": {
+    "a": 11.98857,
+    "b": 12.010675,
+    "q05": 11.474922,
+    "q95": 12.44204,
+    "sigma": 0.355231
+   },
+   "decile": 2
+  },
+  {
+   "township": "14",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1250,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.002004,
+    "b": 12.014536,
+    "q05": 11.498619,
+    "q95": 12.442216,
+    "sigma": 0.34181
+   },
+   "decile": 2
+  },
+  {
+   "township": "15",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 970,
+   "year_built": 1918,
+   "pred": {
+    "a": 12.400929,
+    "b": 12.395007,
+    "q05": 11.896846,
+    "q95": 12.763309,
+    "sigma": 0.225146
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 970,
+   "year_built": 1924,
+   "pred": {
+    "a": 12.400359,
+    "b": 12.393507,
+    "q05": 11.902515,
+    "q95": 12.763309,
+    "sigma": 0.215534
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 970,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.404329,
+    "b": 12.394962,
+    "q05": 11.918003,
+    "q95": 12.762848,
+    "sigma": 0.193497
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1120,
+   "year_built": 1918,
+   "pred": {
+    "a": 12.435792,
+    "b": 12.416739,
+    "q05": 11.932326,
+    "q95": 12.770601,
+    "sigma": 0.217401
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1120,
+   "year_built": 1924,
+   "pred": {
+    "a": 12.435221,
+    "b": 12.41524,
+    "q05": 11.937995,
+    "q95": 12.770601,
+    "sigma": 0.205909
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1120,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.435147,
+    "b": 12.416695,
+    "q05": 11.953125,
+    "q95": 12.771323,
+    "sigma": 0.182157
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1400,
+   "year_built": 1918,
+   "pred": {
+    "a": 12.453616,
+    "b": 12.449849,
+    "q05": 11.99113,
+    "q95": 12.770779,
+    "sigma": 0.214191
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1400,
+   "year_built": 1924,
+   "pred": {
+    "a": 12.453045,
+    "b": 12.448349,
+    "q05": 11.996799,
+    "q95": 12.770779,
+    "sigma": 0.202699
+   },
+   "decile": 3
+  },
+  {
+   "township": "15",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1400,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.452609,
+    "b": 12.456983,
+    "q05": 12.016685,
+    "q95": 12.76947,
+    "sigma": 0.182157
+   },
+   "decile": 3
+  },
+  {
+   "township": "16",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1250,
+   "year_built": 1959,
+   "pred": {
+    "a": 12.853898,
+    "b": 12.874186,
+    "q05": 12.630586,
+    "q95": 13.012175,
+    "sigma": 0.116755
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1250,
+   "year_built": 1963,
+   "pred": {
+    "a": 12.858294,
+    "b": 12.880856,
+    "q05": 12.633775,
+    "q95": 13.012175,
+    "sigma": 0.116119
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1250,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.858294,
+    "b": 12.880823,
+    "q05": 12.637831,
+    "q95": 13.012175,
+    "sigma": 0.114176
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1500,
+   "year_built": 1959,
+   "pred": {
+    "a": 12.88253,
+    "b": 12.90035,
+    "q05": 12.652143,
+    "q95": 13.039058,
+    "sigma": 0.11655
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1500,
+   "year_built": 1963,
+   "pred": {
+    "a": 12.886925,
+    "b": 12.90702,
+    "q05": 12.655333,
+    "q95": 13.039058,
+    "sigma": 0.115914
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1500,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.886925,
+    "b": 12.906882,
+    "q05": 12.659388,
+    "q95": 13.039058,
+    "sigma": 0.113971
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2000,
+   "year_built": 1959,
+   "pred": {
+    "a": 12.916799,
+    "b": 12.950686,
+    "q05": 12.676571,
+    "q95": 13.111011,
+    "sigma": 0.11655
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2000,
+   "year_built": 1963,
+   "pred": {
+    "a": 12.921195,
+    "b": 12.957356,
+    "q05": 12.677357,
+    "q95": 13.111011,
+    "sigma": 0.115914
+   },
+   "decile": 7
+  },
+  {
+   "township": "16",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2000,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.921195,
+    "b": 12.957218,
+    "q05": 12.681413,
+    "q95": 13.111011,
+    "sigma": 0.113971
+   },
+   "decile": 7
+  },
+  {
+   "township": "17",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1270,
+   "year_built": 1913,
+   "pred": {
+    "a": 13.385422,
+    "b": 13.340646,
+    "q05": 13.020661,
+    "q95": 13.538497,
+    "sigma": 0.153116
+   },
+   "decile": 9
+  },
+  {
+   "township": "17",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1270,
+   "year_built": 1930,
+   "pred": {
+    "a": 13.383585,
+    "b": 13.338907,
+    "q05": 13.024993,
+    "q95": 13.534753,
+    "sigma": 0.142898
+   },
+   "decile": 9
+  },
+  {
+   "township": "17",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1270,
+   "year_built": 1955,
+   "pred": {
+    "a": 13.375672,
+    "b": 13.33471,
+    "q05": 13.025244,
+    "q95": 13.525935,
+    "sigma": 0.142486
+   },
+   "decile": 9
+  },
+  {
+   "township": "17",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1730,
+   "year_built": 1913,
+   "pred": {
+    "a": 13.51568,
+    "b": 13.499533,
+    "q05": 13.158753,
+    "q95": 13.663351,
+    "sigma": 0.152331
+   },
+   "decile": 9
+  },
+  {
+   "township": "17",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1730,
+   "year_built": 1930,
+   "pred": {
+    "a": 13.513844,
+    "b": 13.497794,
+    "q05": 13.163085,
+    "q95": 13.66266,
+    "sigma": 0.142113
+   },
+   "decile": 9
+  },
+  {
+   "township": "17",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1730,
+   "year_built": 1955,
+   "pred": {
+    "a": 13.503315,
+    "b": 13.492669,
+    "q05": 13.163337,
+    "q95": 13.660055,
+    "sigma": 0.142486
+   },
+   "decile": 9
+  },
+  {
+   "township": "17",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2430,
+   "year_built": 1913,
+   "pred": {
+    "a": 13.685131,
+    "b": 13.670392,
+    "q05": 13.266668,
+    "q95": 13.844957,
+    "sigma": 0.152331
+   },
+   "decile": 10
+  },
+  {
+   "township": "17",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2430,
+   "year_built": 1930,
+   "pred": {
+    "a": 13.683294,
+    "b": 13.670392,
+    "q05": 13.272035,
+    "q95": 13.84048,
+    "sigma": 0.142113
+   },
+   "decile": 10
+  },
+  {
+   "township": "17",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2430,
+   "year_built": 1955,
+   "pred": {
+    "a": 13.668778,
+    "b": 13.668926,
+    "q05": 13.272235,
+    "q95": 13.837875,
+    "sigma": 0.142486
+   },
+   "decile": 10
+  },
+  {
+   "township": "18",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1130,
+   "year_built": 1969,
+   "pred": {
+    "a": 12.555778,
+    "b": 12.549714,
+    "q05": 12.245441,
+    "q95": 12.648036,
+    "sigma": 0.106884
+   },
+   "decile": 4
+  },
+  {
+   "township": "18",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1130,
+   "year_built": 1986,
+   "pred": {
+    "a": 12.566368,
+    "b": 12.556061,
+    "q05": 12.271058,
+    "q95": 12.648036,
+    "sigma": 0.097425
+   },
+   "decile": 4
+  },
+  {
+   "township": "18",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1130,
+   "year_built": 1995,
+   "pred": {
+    "a": 12.57416,
+    "b": 12.565263,
+    "q05": 12.335798,
+    "q95": 12.648401,
+    "sigma": 0.095464
+   },
+   "decile": 4
+  },
+  {
+   "township": "18",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1500,
+   "year_built": 1969,
+   "pred": {
+    "a": 12.637665,
+    "b": 12.643222,
+    "q05": 12.334301,
+    "q95": 12.719901,
+    "sigma": 0.106073
+   },
+   "decile": 5
+  },
+  {
+   "township": "18",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1500,
+   "year_built": 1986,
+   "pred": {
+    "a": 12.649334,
+    "b": 12.648632,
+    "q05": 12.3618,
+    "q95": 12.719901,
+    "sigma": 0.096615
+   },
+   "decile": 5
+  },
+  {
+   "township": "18",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1500,
+   "year_built": 1995,
+   "pred": {
+    "a": 12.653672,
+    "b": 12.653452,
+    "q05": 12.427553,
+    "q95": 12.721808,
+    "sigma": 0.094654
+   },
+   "decile": 5
+  },
+  {
+   "township": "18",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1960,
+   "year_built": 1969,
+   "pred": {
+    "a": 12.709832,
+    "b": 12.707394,
+    "q05": 12.418281,
+    "q95": 12.824332,
+    "sigma": 0.106073
+   },
+   "decile": 5
+  },
+  {
+   "township": "18",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1960,
+   "year_built": 1986,
+   "pred": {
+    "a": 12.721501,
+    "b": 12.716438,
+    "q05": 12.450426,
+    "q95": 12.824332,
+    "sigma": 0.096615
+   },
+   "decile": 5
+  },
+  {
+   "township": "18",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1960,
+   "year_built": 1995,
+   "pred": {
+    "a": 12.729121,
+    "b": 12.715251,
+    "q05": 12.526673,
+    "q95": 12.827369,
+    "sigma": 0.094654
+   },
+   "decile": 5
+  },
+  {
+   "township": "19",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1460,
+   "year_built": 1976,
+   "pred": {
+    "a": 12.931936,
+    "b": 12.955187,
+    "q05": 12.812992,
+    "q95": 13.230651,
+    "sigma": 0.099879
+   },
+   "decile": 7
+  },
+  {
+   "township": "19",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1460,
+   "year_built": 1994,
+   "pred": {
+    "a": 12.952582,
+    "b": 12.962466,
+    "q05": 12.854803,
+    "q95": 13.245061,
+    "sigma": 0.094399
+   },
+   "decile": 7
+  },
+  {
+   "township": "19",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1460,
+   "year_built": 2002,
+   "pred": {
+    "a": 12.979639,
+    "b": 12.98007,
+    "q05": 12.891046,
+    "q95": 13.260638,
+    "sigma": 0.093964
+   },
+   "decile": 7
+  },
+  {
+   "township": "19",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2280,
+   "year_built": 1976,
+   "pred": {
+    "a": 13.154422,
+    "b": 13.190005,
+    "q05": 13.069516,
+    "q95": 13.345334,
+    "sigma": 0.099879
+   },
+   "decile": 8
+  },
+  {
+   "township": "19",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2280,
+   "year_built": 1994,
+   "pred": {
+    "a": 13.166793,
+    "b": 13.193802,
+    "q05": 13.1095,
+    "q95": 13.35889,
+    "sigma": 0.094399
+   },
+   "decile": 8
+  },
+  {
+   "township": "19",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2280,
+   "year_built": 2002,
+   "pred": {
+    "a": 13.197459,
+    "b": 13.234238,
+    "q05": 13.147929,
+    "q95": 13.378493,
+    "sigma": 0.093964
+   },
+   "decile": 9
+  },
+  {
+   "township": "19",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 3190,
+   "year_built": 1976,
+   "pred": {
+    "a": 13.378189,
+    "b": 13.378693,
+    "q05": 13.255292,
+    "q95": 13.546861,
+    "sigma": 0.099879
+   },
+   "decile": 9
+  },
+  {
+   "township": "19",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 3190,
+   "year_built": 1994,
+   "pred": {
+    "a": 13.396545,
+    "b": 13.393472,
+    "q05": 13.289862,
+    "q95": 13.560418,
+    "sigma": 0.094399
+   },
+   "decile": 9
+  },
+  {
+   "township": "19",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 3190,
+   "year_built": 2002,
+   "pred": {
+    "a": 13.473483,
+    "b": 13.480081,
+    "q05": 13.314474,
+    "q95": 13.581133,
+    "sigma": 0.093964
+   },
+   "decile": 9
+  },
+  {
+   "township": "20",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1050,
+   "year_built": 1942,
+   "pred": {
+    "a": 12.702696,
+    "b": 12.707544,
+    "q05": 12.35021,
+    "q95": 12.871605,
+    "sigma": 0.139873
+   },
+   "decile": 5
+  },
+  {
+   "township": "20",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1050,
+   "year_built": 1951,
+   "pred": {
+    "a": 12.703538,
+    "b": 12.710168,
+    "q05": 12.359242,
+    "q95": 12.870517,
+    "sigma": 0.140919
+   },
+   "decile": 5
+  },
+  {
+   "township": "20",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1050,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.710279,
+    "b": 12.712422,
+    "q05": 12.365968,
+    "q95": 12.867066,
+    "sigma": 0.139586
+   },
+   "decile": 5
+  },
+  {
+   "township": "20",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1240,
+   "year_built": 1942,
+   "pred": {
+    "a": 12.75577,
+    "b": 12.745102,
+    "q05": 12.406498,
+    "q95": 12.894086,
+    "sigma": 0.139873
+   },
+   "decile": 5
+  },
+  {
+   "township": "20",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1240,
+   "year_built": 1951,
+   "pred": {
+    "a": 12.756612,
+    "b": 12.747726,
+    "q05": 12.41553,
+    "q95": 12.892998,
+    "sigma": 0.140919
+   },
+   "decile": 6
+  },
+  {
+   "township": "20",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1240,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.761807,
+    "b": 12.74998,
+    "q05": 12.4201,
+    "q95": 12.891077,
+    "sigma": 0.139586
+   },
+   "decile": 6
+  },
+  {
+   "township": "20",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1560,
+   "year_built": 1942,
+   "pred": {
+    "a": 12.805527,
+    "b": 12.823281,
+    "q05": 12.487203,
+    "q95": 12.935796,
+    "sigma": 0.139873
+   },
+   "decile": 6
+  },
+  {
+   "township": "20",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1560,
+   "year_built": 1951,
+   "pred": {
+    "a": 12.805527,
+    "b": 12.825905,
+    "q05": 12.492838,
+    "q95": 12.933372,
+    "sigma": 0.140919
+   },
+   "decile": 6
+  },
+  {
+   "township": "20",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1560,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.811402,
+    "b": 12.82722,
+    "q05": 12.497409,
+    "q95": 12.933548,
+    "sigma": 0.139586
+   },
+   "decile": 6
+  },
+  {
+   "township": "21",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1210,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.943668,
+    "b": 12.920003,
+    "q05": 12.646028,
+    "q95": 13.133699,
+    "sigma": 0.160163
+   },
+   "decile": 7
+  },
+  {
+   "township": "21",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1210,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.949728,
+    "b": 12.918525,
+    "q05": 12.645647,
+    "q95": 13.129868,
+    "sigma": 0.159753
+   },
+   "decile": 7
+  },
+  {
+   "township": "21",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1210,
+   "year_built": 1977,
+   "pred": {
+    "a": 12.948232,
+    "b": 12.937168,
+    "q05": 12.69039,
+    "q95": 13.134107,
+    "sigma": 0.153746
+   },
+   "decile": 7
+  },
+  {
+   "township": "21",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1580,
+   "year_built": 1948,
+   "pred": {
+    "a": 13.056333,
+    "b": 13.050709,
+    "q05": 12.739963,
+    "q95": 13.235983,
+    "sigma": 0.160163
+   },
+   "decile": 8
+  },
+  {
+   "township": "21",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1580,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.062393,
+    "b": 13.05264,
+    "q05": 12.73891,
+    "q95": 13.234372,
+    "sigma": 0.159753
+   },
+   "decile": 8
+  },
+  {
+   "township": "21",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1580,
+   "year_built": 1977,
+   "pred": {
+    "a": 13.061657,
+    "b": 13.062534,
+    "q05": 12.783297,
+    "q95": 13.240444,
+    "sigma": 0.153746
+   },
+   "decile": 8
+  },
+  {
+   "township": "21",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2330,
+   "year_built": 1948,
+   "pred": {
+    "a": 13.22548,
+    "b": 13.19396,
+    "q05": 12.830626,
+    "q95": 13.337741,
+    "sigma": 0.160163
+   },
+   "decile": 8
+  },
+  {
+   "township": "21",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2330,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.23154,
+    "b": 13.196065,
+    "q05": 12.829684,
+    "q95": 13.336166,
+    "sigma": 0.159753
+   },
+   "decile": 8
+  },
+  {
+   "township": "21",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2330,
+   "year_built": 1977,
+   "pred": {
+    "a": 13.230804,
+    "b": 13.201163,
+    "q05": 12.869796,
+    "q95": 13.342238,
+    "sigma": 0.153746
+   },
+   "decile": 8
+  },
+  {
+   "township": "22",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1170,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.849259,
+    "b": 12.870334,
+    "q05": 12.623365,
+    "q95": 13.015888,
+    "sigma": 0.128017
+   },
+   "decile": 6
+  },
+  {
+   "township": "22",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1170,
+   "year_built": 1958,
+   "pred": {
+    "a": 12.85179,
+    "b": 12.880814,
+    "q05": 12.640626,
+    "q95": 13.014841,
+    "sigma": 0.121793
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1170,
+   "year_built": 1965,
+   "pred": {
+    "a": 12.865591,
+    "b": 12.902117,
+    "q05": 12.645504,
+    "q95": 13.014841,
+    "sigma": 0.12146
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1420,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.889819,
+    "b": 12.913588,
+    "q05": 12.677455,
+    "q95": 13.056831,
+    "sigma": 0.127755
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1420,
+   "year_built": 1958,
+   "pred": {
+    "a": 12.89235,
+    "b": 12.924722,
+    "q05": 12.694196,
+    "q95": 13.056831,
+    "sigma": 0.12153
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1420,
+   "year_built": 1965,
+   "pred": {
+    "a": 12.906615,
+    "b": 12.948814,
+    "q05": 12.699074,
+    "q95": 13.056831,
+    "sigma": 0.121198
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1890,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.942316,
+    "b": 12.972206,
+    "q05": 12.780093,
+    "q95": 13.151666,
+    "sigma": 0.127692
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1890,
+   "year_built": 1958,
+   "pred": {
+    "a": 12.944848,
+    "b": 12.980359,
+    "q05": 12.796075,
+    "q95": 13.151666,
+    "sigma": 0.121468
+   },
+   "decile": 7
+  },
+  {
+   "township": "22",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1890,
+   "year_built": 1965,
+   "pred": {
+    "a": 12.95808,
+    "b": 13.00445,
+    "q05": 12.800953,
+    "q95": 13.151666,
+    "sigma": 0.121136
+   },
+   "decile": 7
+  },
+  {
+   "township": "23",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1840,
+   "year_built": 1924,
+   "pred": {
+    "a": 13.675879,
+    "b": 13.616213,
+    "q05": 13.396503,
+    "q95": 13.971399,
+    "sigma": 0.146124
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1840,
+   "year_built": 1952,
+   "pred": {
+    "a": 13.672571,
+    "b": 13.614429,
+    "q05": 13.396357,
+    "q95": 13.957484,
+    "sigma": 0.141842
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1840,
+   "year_built": 1966,
+   "pred": {
+    "a": 13.665009,
+    "b": 13.615473,
+    "q05": 13.403355,
+    "q95": 13.956404,
+    "sigma": 0.143481
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2600,
+   "year_built": 1924,
+   "pred": {
+    "a": 13.931722,
+    "b": 13.876538,
+    "q05": 13.551671,
+    "q95": 14.114042,
+    "sigma": 0.145563
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2600,
+   "year_built": 1952,
+   "pred": {
+    "a": 13.93103,
+    "b": 13.875344,
+    "q05": 13.552122,
+    "q95": 14.11182,
+    "sigma": 0.141842
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2600,
+   "year_built": 1966,
+   "pred": {
+    "a": 13.923468,
+    "b": 13.876388,
+    "q05": 13.553443,
+    "q95": 14.110739,
+    "sigma": 0.143481
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 3520,
+   "year_built": 1924,
+   "pred": {
+    "a": 14.092247,
+    "b": 14.090324,
+    "q05": 13.718583,
+    "q95": 14.303285,
+    "sigma": 0.145563
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 3520,
+   "year_built": 1952,
+   "pred": {
+    "a": 14.091555,
+    "b": 14.08569,
+    "q05": 13.718955,
+    "q95": 14.300219,
+    "sigma": 0.141842
+   },
+   "decile": 10
+  },
+  {
+   "township": "23",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 3520,
+   "year_built": 1966,
+   "pred": {
+    "a": 14.083992,
+    "b": 14.086734,
+    "q05": 13.720224,
+    "q95": 14.299139,
+    "sigma": 0.143481
+   },
+   "decile": 10
+  },
+  {
+   "township": "24",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1190,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.941291,
+    "b": 12.949972,
+    "q05": 12.619875,
+    "q95": 13.153587,
+    "sigma": 0.1413
+   },
+   "decile": 7
+  },
+  {
+   "township": "24",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1190,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.942137,
+    "b": 12.950892,
+    "q05": 12.624839,
+    "q95": 13.15254,
+    "sigma": 0.138332
+   },
+   "decile": 7
+  },
+  {
+   "township": "24",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1190,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.939335,
+    "b": 12.951,
+    "q05": 12.637542,
+    "q95": 13.151558,
+    "sigma": 0.134226
+   },
+   "decile": 7
+  },
+  {
+   "township": "24",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1380,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.996694,
+    "b": 12.983369,
+    "q05": 12.675081,
+    "q95": 13.192162,
+    "sigma": 0.1413
+   },
+   "decile": 7
+  },
+  {
+   "township": "24",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1380,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.99754,
+    "b": 12.984288,
+    "q05": 12.680045,
+    "q95": 13.192162,
+    "sigma": 0.138332
+   },
+   "decile": 7
+  },
+  {
+   "township": "24",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1380,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.994738,
+    "b": 12.984397,
+    "q05": 12.692748,
+    "q95": 13.19118,
+    "sigma": 0.134226
+   },
+   "decile": 7
+  },
+  {
+   "township": "24",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1810,
+   "year_built": 1952,
+   "pred": {
+    "a": 13.086433,
+    "b": 13.086228,
+    "q05": 12.777599,
+    "q95": 13.321791,
+    "sigma": 0.1413
+   },
+   "decile": 8
+  },
+  {
+   "township": "24",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1810,
+   "year_built": 1956,
+   "pred": {
+    "a": 13.08861,
+    "b": 13.087147,
+    "q05": 12.782518,
+    "q95": 13.321791,
+    "sigma": 0.138332
+   },
+   "decile": 8
+  },
+  {
+   "township": "24",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1810,
+   "year_built": 1960,
+   "pred": {
+    "a": 13.085809,
+    "b": 13.087256,
+    "q05": 12.795217,
+    "q95": 13.321967,
+    "sigma": 0.134226
+   },
+   "decile": 8
+  },
+  {
+   "township": "25",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1720,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.48349,
+    "b": 13.467632,
+    "q05": 13.138746,
+    "q95": 13.696184,
+    "sigma": 0.151709
+   },
+   "decile": 9
+  },
+  {
+   "township": "25",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1720,
+   "year_built": 1969,
+   "pred": {
+    "a": 13.483447,
+    "b": 13.468421,
+    "q05": 13.16302,
+    "q95": 13.691702,
+    "sigma": 0.134797
+   },
+   "decile": 9
+  },
+  {
+   "township": "25",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1720,
+   "year_built": 1997,
+   "pred": {
+    "a": 13.525279,
+    "b": 13.508699,
+    "q05": 13.293213,
+    "q95": 13.709433,
+    "sigma": 0.118435
+   },
+   "decile": 9
+  },
+  {
+   "township": "25",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2430,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.596592,
+    "b": 13.575745,
+    "q05": 13.251442,
+    "q95": 13.741872,
+    "sigma": 0.151709
+   },
+   "decile": 10
+  },
+  {
+   "township": "25",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2430,
+   "year_built": 1969,
+   "pred": {
+    "a": 13.596549,
+    "b": 13.576534,
+    "q05": 13.274403,
+    "q95": 13.734437,
+    "sigma": 0.134797
+   },
+   "decile": 10
+  },
+  {
+   "township": "25",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2430,
+   "year_built": 1997,
+   "pred": {
+    "a": 13.649558,
+    "b": 13.622339,
+    "q05": 13.401129,
+    "q95": 13.754543,
+    "sigma": 0.118435
+   },
+   "decile": 10
+  },
+  {
+   "township": "25",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 3130,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.723303,
+    "b": 13.75305,
+    "q05": 13.412024,
+    "q95": 13.880749,
+    "sigma": 0.151709
+   },
+   "decile": 10
+  },
+  {
+   "township": "25",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 3130,
+   "year_built": 1969,
+   "pred": {
+    "a": 13.72326,
+    "b": 13.753839,
+    "q05": 13.434953,
+    "q95": 13.874266,
+    "sigma": 0.134797
+   },
+   "decile": 10
+  },
+  {
+   "township": "25",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 3130,
+   "year_built": 1997,
+   "pred": {
+    "a": 13.778102,
+    "b": 13.814023,
+    "q05": 13.544786,
+    "q95": 13.924491,
+    "sigma": 0.119088
+   },
+   "decile": 10
+  },
+  {
+   "township": "26",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1100,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.822932,
+    "b": 12.845911,
+    "q05": 12.637026,
+    "q95": 13.045106,
+    "sigma": 0.136167
+   },
+   "decile": 6
+  },
+  {
+   "township": "26",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1100,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.829098,
+    "b": 12.854885,
+    "q05": 12.639525,
+    "q95": 13.044659,
+    "sigma": 0.131114
+   },
+   "decile": 6
+  },
+  {
+   "township": "26",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1100,
+   "year_built": 1961,
+   "pred": {
+    "a": 12.827445,
+    "b": 12.858365,
+    "q05": 12.661088,
+    "q95": 13.044659,
+    "sigma": 0.123355
+   },
+   "decile": 6
+  },
+  {
+   "township": "26",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1290,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.874996,
+    "b": 12.892436,
+    "q05": 12.67726,
+    "q95": 13.100603,
+    "sigma": 0.136167
+   },
+   "decile": 7
+  },
+  {
+   "township": "26",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1290,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.88435,
+    "b": 12.900966,
+    "q05": 12.679759,
+    "q95": 13.100156,
+    "sigma": 0.131114
+   },
+   "decile": 7
+  },
+  {
+   "township": "26",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1290,
+   "year_built": 1961,
+   "pred": {
+    "a": 12.882697,
+    "b": 12.904446,
+    "q05": 12.701322,
+    "q95": 13.100156,
+    "sigma": 0.123355
+   },
+   "decile": 7
+  },
+  {
+   "township": "26",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1660,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.910142,
+    "b": 12.928309,
+    "q05": 12.733426,
+    "q95": 13.186764,
+    "sigma": 0.136167
+   },
+   "decile": 7
+  },
+  {
+   "township": "26",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1660,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.920827,
+    "b": 12.936839,
+    "q05": 12.735925,
+    "q95": 13.186316,
+    "sigma": 0.131114
+   },
+   "decile": 7
+  },
+  {
+   "township": "26",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1660,
+   "year_built": 1961,
+   "pred": {
+    "a": 12.919174,
+    "b": 12.940319,
+    "q05": 12.757527,
+    "q95": 13.186316,
+    "sigma": 0.123355
+   },
+   "decile": 7
+  },
+  {
+   "township": "27",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1410,
+   "year_built": 1910,
+   "pred": {
+    "a": 13.059743,
+    "b": 13.079168,
+    "q05": 12.676479,
+    "q95": 13.375118,
+    "sigma": 0.191765
+   },
+   "decile": 8
+  },
+  {
+   "township": "27",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1410,
+   "year_built": 1918,
+   "pred": {
+    "a": 13.059743,
+    "b": 13.079168,
+    "q05": 12.672376,
+    "q95": 13.373419,
+    "sigma": 0.190079
+   },
+   "decile": 8
+  },
+  {
+   "township": "27",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1410,
+   "year_built": 1925,
+   "pred": {
+    "a": 13.056793,
+    "b": 13.079168,
+    "q05": 12.675533,
+    "q95": 13.373419,
+    "sigma": 0.185671
+   },
+   "decile": 8
+  },
+  {
+   "township": "27",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1750,
+   "year_built": 1910,
+   "pred": {
+    "a": 13.148687,
+    "b": 13.172545,
+    "q05": 12.755351,
+    "q95": 13.471018,
+    "sigma": 0.191765
+   },
+   "decile": 8
+  },
+  {
+   "township": "27",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1750,
+   "year_built": 1918,
+   "pred": {
+    "a": 13.148687,
+    "b": 13.172545,
+    "q05": 12.751248,
+    "q95": 13.470131,
+    "sigma": 0.190079
+   },
+   "decile": 8
+  },
+  {
+   "township": "27",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1750,
+   "year_built": 1925,
+   "pred": {
+    "a": 13.145738,
+    "b": 13.169734,
+    "q05": 12.751823,
+    "q95": 13.468744,
+    "sigma": 0.185929
+   },
+   "decile": 8
+  },
+  {
+   "township": "27",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2220,
+   "year_built": 1910,
+   "pred": {
+    "a": 13.306138,
+    "b": 13.275506,
+    "q05": 12.807212,
+    "q95": 13.544115,
+    "sigma": 0.187737
+   },
+   "decile": 9
+  },
+  {
+   "township": "27",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2220,
+   "year_built": 1918,
+   "pred": {
+    "a": 13.306138,
+    "b": 13.275506,
+    "q05": 12.803109,
+    "q95": 13.543228,
+    "sigma": 0.18605
+   },
+   "decile": 9
+  },
+  {
+   "township": "27",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2220,
+   "year_built": 1925,
+   "pred": {
+    "a": 13.303188,
+    "b": 13.272695,
+    "q05": 12.803687,
+    "q95": 13.54184,
+    "sigma": 0.1819
+   },
+   "decile": 9
+  },
+  {
+   "township": "28",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1410,
+   "year_built": 1976,
+   "pred": {
+    "a": 12.806379,
+    "b": 12.811239,
+    "q05": 12.570194,
+    "q95": 12.961054,
+    "sigma": 0.098355
+   },
+   "decile": 6
+  },
+  {
+   "township": "28",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1410,
+   "year_built": 1988,
+   "pred": {
+    "a": 12.816188,
+    "b": 12.820626,
+    "q05": 12.586849,
+    "q95": 12.961784,
+    "sigma": 0.091313
+   },
+   "decile": 6
+  },
+  {
+   "township": "28",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1410,
+   "year_built": 1997,
+   "pred": {
+    "a": 12.822962,
+    "b": 12.83246,
+    "q05": 12.620392,
+    "q95": 12.978788,
+    "sigma": 0.089152
+   },
+   "decile": 6
+  },
+  {
+   "township": "28",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1820,
+   "year_built": 1976,
+   "pred": {
+    "a": 12.868227,
+    "b": 12.888922,
+    "q05": 12.67986,
+    "q95": 13.012871,
+    "sigma": 0.09815
+   },
+   "decile": 7
+  },
+  {
+   "township": "28",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1820,
+   "year_built": 1988,
+   "pred": {
+    "a": 12.878036,
+    "b": 12.897501,
+    "q05": 12.696515,
+    "q95": 13.013601,
+    "sigma": 0.091108
+   },
+   "decile": 7
+  },
+  {
+   "township": "28",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1820,
+   "year_built": 1997,
+   "pred": {
+    "a": 12.884811,
+    "b": 12.906546,
+    "q05": 12.730059,
+    "q95": 13.030455,
+    "sigma": 0.088947
+   },
+   "decile": 7
+  },
+  {
+   "township": "28",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2430,
+   "year_built": 1976,
+   "pred": {
+    "a": 13.009985,
+    "b": 13.03665,
+    "q05": 12.783572,
+    "q95": 13.114214,
+    "sigma": 0.09815
+   },
+   "decile": 8
+  },
+  {
+   "township": "28",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2430,
+   "year_built": 1988,
+   "pred": {
+    "a": 13.015694,
+    "b": 13.048865,
+    "q05": 12.799527,
+    "q95": 13.115297,
+    "sigma": 0.091108
+   },
+   "decile": 8
+  },
+  {
+   "township": "28",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2430,
+   "year_built": 1997,
+   "pred": {
+    "a": 13.029455,
+    "b": 13.057466,
+    "q05": 12.840714,
+    "q95": 13.132151,
+    "sigma": 0.088947
+   },
+   "decile": 8
+  },
+  {
+   "township": "29",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1280,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.905238,
+    "b": 12.912491,
+    "q05": 12.649824,
+    "q95": 13.034828,
+    "sigma": 0.107023
+   },
+   "decile": 7
+  },
+  {
+   "township": "29",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1280,
+   "year_built": 1972,
+   "pred": {
+    "a": 12.913237,
+    "b": 12.929125,
+    "q05": 12.653215,
+    "q95": 13.035001,
+    "sigma": 0.102142
+   },
+   "decile": 7
+  },
+  {
+   "township": "29",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1280,
+   "year_built": 1987,
+   "pred": {
+    "a": 12.916121,
+    "b": 12.931346,
+    "q05": 12.66477,
+    "q95": 13.034136,
+    "sigma": 0.096317
+   },
+   "decile": 7
+  },
+  {
+   "township": "29",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1730,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.932368,
+    "b": 12.952218,
+    "q05": 12.774632,
+    "q95": 13.084185,
+    "sigma": 0.106556
+   },
+   "decile": 7
+  },
+  {
+   "township": "29",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1730,
+   "year_built": 1972,
+   "pred": {
+    "a": 12.939584,
+    "b": 12.95799,
+    "q05": 12.776105,
+    "q95": 13.084925,
+    "sigma": 0.101675
+   },
+   "decile": 7
+  },
+  {
+   "township": "29",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1730,
+   "year_built": 1987,
+   "pred": {
+    "a": 12.944011,
+    "b": 12.960211,
+    "q05": 12.78766,
+    "q95": 13.08406,
+    "sigma": 0.09585
+   },
+   "decile": 7
+  },
+  {
+   "township": "29",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2350,
+   "year_built": 1960,
+   "pred": {
+    "a": 13.078365,
+    "b": 13.129132,
+    "q05": 12.866584,
+    "q95": 13.222485,
+    "sigma": 0.106556
+   },
+   "decile": 8
+  },
+  {
+   "township": "29",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2350,
+   "year_built": 1972,
+   "pred": {
+    "a": 13.085581,
+    "b": 13.132623,
+    "q05": 12.86556,
+    "q95": 13.22293,
+    "sigma": 0.101675
+   },
+   "decile": 8
+  },
+  {
+   "township": "29",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2350,
+   "year_built": 1987,
+   "pred": {
+    "a": 13.086396,
+    "b": 13.136589,
+    "q05": 12.879856,
+    "q95": 13.224653,
+    "sigma": 0.09585
+   },
+   "decile": 8
+  },
+  {
+   "township": "30",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1270,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.779428,
+    "b": 12.767046,
+    "q05": 12.447938,
+    "q95": 13.01271,
+    "sigma": 0.132944
+   },
+   "decile": 6
+  },
+  {
+   "township": "30",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1270,
+   "year_built": 1972,
+   "pred": {
+    "a": 12.78763,
+    "b": 12.793382,
+    "q05": 12.465476,
+    "q95": 13.013149,
+    "sigma": 0.1236
+   },
+   "decile": 6
+  },
+  {
+   "township": "30",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1270,
+   "year_built": 1986,
+   "pred": {
+    "a": 12.797212,
+    "b": 12.802708,
+    "q05": 12.469716,
+    "q95": 13.013278,
+    "sigma": 0.12473
+   },
+   "decile": 6
+  },
+  {
+   "township": "30",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1690,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.840611,
+    "b": 12.821977,
+    "q05": 12.613263,
+    "q95": 13.083395,
+    "sigma": 0.132396
+   },
+   "decile": 6
+  },
+  {
+   "township": "30",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1690,
+   "year_built": 1972,
+   "pred": {
+    "a": 12.839527,
+    "b": 12.828015,
+    "q05": 12.626794,
+    "q95": 13.084948,
+    "sigma": 0.123051
+   },
+   "decile": 6
+  },
+  {
+   "township": "30",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1690,
+   "year_built": 1986,
+   "pred": {
+    "a": 12.845331,
+    "b": 12.832264,
+    "q05": 12.631767,
+    "q95": 13.087024,
+    "sigma": 0.12279
+   },
+   "decile": 6
+  },
+  {
+   "township": "30",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2400,
+   "year_built": 1960,
+   "pred": {
+    "a": 12.99384,
+    "b": 12.977559,
+    "q05": 12.64409,
+    "q95": 13.194282,
+    "sigma": 0.132396
+   },
+   "decile": 7
+  },
+  {
+   "township": "30",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2400,
+   "year_built": 1972,
+   "pred": {
+    "a": 12.988468,
+    "b": 12.979233,
+    "q05": 12.653727,
+    "q95": 13.195835,
+    "sigma": 0.123051
+   },
+   "decile": 7
+  },
+  {
+   "township": "30",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2400,
+   "year_built": 1986,
+   "pred": {
+    "a": 12.994272,
+    "b": 12.984004,
+    "q05": 12.65896,
+    "q95": 13.195795,
+    "sigma": 0.12279
+   },
+   "decile": 7
+  },
+  {
+   "township": "31",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1020,
+   "year_built": 1929,
+   "pred": {
+    "a": 12.508441,
+    "b": 12.540336,
+    "q05": 12.114635,
+    "q95": 12.833284,
+    "sigma": 0.206633
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1020,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.50956,
+    "b": 12.557371,
+    "q05": 12.120198,
+    "q95": 12.826408,
+    "sigma": 0.172504
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1020,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.525948,
+    "b": 12.559281,
+    "q05": 12.130545,
+    "q95": 12.826001,
+    "sigma": 0.168691
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1210,
+   "year_built": 1929,
+   "pred": {
+    "a": 12.547576,
+    "b": 12.571317,
+    "q05": 12.143519,
+    "q95": 12.848758,
+    "sigma": 0.206633
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1210,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.548274,
+    "b": 12.580161,
+    "q05": 12.148724,
+    "q95": 12.847342,
+    "sigma": 0.172504
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1210,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.560856,
+    "b": 12.588634,
+    "q05": 12.162254,
+    "q95": 12.846233,
+    "sigma": 0.168691
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1530,
+   "year_built": 1929,
+   "pred": {
+    "a": 12.578821,
+    "b": 12.61625,
+    "q05": 12.220638,
+    "q95": 12.879226,
+    "sigma": 0.204841
+   },
+   "decile": 4
+  },
+  {
+   "township": "31",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1530,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.582825,
+    "b": 12.622852,
+    "q05": 12.227536,
+    "q95": 12.877985,
+    "sigma": 0.172179
+   },
+   "decile": 5
+  },
+  {
+   "township": "31",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1530,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.59425,
+    "b": 12.630517,
+    "q05": 12.236362,
+    "q95": 12.876877,
+    "sigma": 0.168366
+   },
+   "decile": 5
+  },
+  {
+   "township": "32",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1150,
+   "year_built": 1955,
+   "pred": {
+    "a": 11.954429,
+    "b": 11.983199,
+    "q05": 11.400207,
+    "q95": 12.416808,
+    "sigma": 0.262355
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1150,
+   "year_built": 1968,
+   "pred": {
+    "a": 11.964477,
+    "b": 11.993855,
+    "q05": 11.459995,
+    "q95": 12.416808,
+    "sigma": 0.261832
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1150,
+   "year_built": 1982,
+   "pred": {
+    "a": 11.981936,
+    "b": 11.998836,
+    "q05": 11.486392,
+    "q95": 12.417695,
+    "sigma": 0.247328
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1420,
+   "year_built": 1955,
+   "pred": {
+    "a": 12.036983,
+    "b": 12.041944,
+    "q05": 11.465515,
+    "q95": 12.445233,
+    "sigma": 0.261493
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1420,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.051681,
+    "b": 12.058825,
+    "q05": 11.526531,
+    "q95": 12.445233,
+    "sigma": 0.26097
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1420,
+   "year_built": 1982,
+   "pred": {
+    "a": 12.069057,
+    "b": 12.064719,
+    "q05": 11.553599,
+    "q95": 12.446414,
+    "sigma": 0.246467
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1930,
+   "year_built": 1955,
+   "pred": {
+    "a": 12.118502,
+    "b": 12.175617,
+    "q05": 11.529978,
+    "q95": 12.535321,
+    "sigma": 0.256386
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1930,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.129456,
+    "b": 12.188609,
+    "q05": 11.59253,
+    "q95": 12.535321,
+    "sigma": 0.254481
+   },
+   "decile": 2
+  },
+  {
+   "township": "32",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1930,
+   "year_built": 1982,
+   "pred": {
+    "a": 12.147324,
+    "b": 12.194038,
+    "q05": 11.629518,
+    "q95": 12.536502,
+    "sigma": 0.238014
+   },
+   "decile": 2
+  },
+  {
+   "township": "33",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1750,
+   "year_built": 1919,
+   "pred": {
+    "a": 13.53285,
+    "b": 13.521393,
+    "q05": 13.188539,
+    "q95": 13.803325,
+    "sigma": 0.167223
+   },
+   "decile": 9
+  },
+  {
+   "township": "33",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1750,
+   "year_built": 1927,
+   "pred": {
+    "a": 13.529497,
+    "b": 13.521393,
+    "q05": 13.192529,
+    "q95": 13.800565,
+    "sigma": 0.169395
+   },
+   "decile": 9
+  },
+  {
+   "township": "33",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1750,
+   "year_built": 1950,
+   "pred": {
+    "a": 13.520818,
+    "b": 13.514021,
+    "q05": 13.193347,
+    "q95": 13.798731,
+    "sigma": 0.157016
+   },
+   "decile": 9
+  },
+  {
+   "township": "33",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2290,
+   "year_built": 1919,
+   "pred": {
+    "a": 13.668237,
+    "b": 13.659008,
+    "q05": 13.318737,
+    "q95": 13.851015,
+    "sigma": 0.166376
+   },
+   "decile": 10
+  },
+  {
+   "township": "33",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2290,
+   "year_built": 1927,
+   "pred": {
+    "a": 13.664884,
+    "b": 13.659008,
+    "q05": 13.322727,
+    "q95": 13.848255,
+    "sigma": 0.168549
+   },
+   "decile": 10
+  },
+  {
+   "township": "33",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2290,
+   "year_built": 1950,
+   "pred": {
+    "a": 13.656206,
+    "b": 13.652226,
+    "q05": 13.323545,
+    "q95": 13.846421,
+    "sigma": 0.15617
+   },
+   "decile": 10
+  },
+  {
+   "township": "33",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 3090,
+   "year_built": 1919,
+   "pred": {
+    "a": 13.881251,
+    "b": 13.839001,
+    "q05": 13.468187,
+    "q95": 14.033128,
+    "sigma": 0.166376
+   },
+   "decile": 10
+  },
+  {
+   "township": "33",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 3090,
+   "year_built": 1927,
+   "pred": {
+    "a": 13.877898,
+    "b": 13.839001,
+    "q05": 13.471464,
+    "q95": 14.02979,
+    "sigma": 0.168549
+   },
+   "decile": 10
+  },
+  {
+   "township": "33",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 3090,
+   "year_built": 1950,
+   "pred": {
+    "a": 13.870629,
+    "b": 13.835748,
+    "q05": 13.473425,
+    "q95": 14.027956,
+    "sigma": 0.15617
+   },
+   "decile": 10
+  },
+  {
+   "township": "34",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1100,
+   "year_built": 1925,
+   "pred": {
+    "a": 12.830226,
+    "b": 12.829225,
+    "q05": 12.611473,
+    "q95": 13.037789,
+    "sigma": 0.152216
+   },
+   "decile": 6
+  },
+  {
+   "township": "34",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1100,
+   "year_built": 1942,
+   "pred": {
+    "a": 12.833557,
+    "b": 12.83053,
+    "q05": 12.617508,
+    "q95": 13.032959,
+    "sigma": 0.149719
+   },
+   "decile": 6
+  },
+  {
+   "township": "34",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1100,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.833761,
+    "b": 12.828706,
+    "q05": 12.620041,
+    "q95": 13.033965,
+    "sigma": 0.152259
+   },
+   "decile": 6
+  },
+  {
+   "township": "34",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1490,
+   "year_built": 1925,
+   "pred": {
+    "a": 12.94345,
+    "b": 12.928937,
+    "q05": 12.679914,
+    "q95": 13.183094,
+    "sigma": 0.151464
+   },
+   "decile": 7
+  },
+  {
+   "township": "34",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1490,
+   "year_built": 1942,
+   "pred": {
+    "a": 12.945154,
+    "b": 12.927173,
+    "q05": 12.685949,
+    "q95": 13.179379,
+    "sigma": 0.149719
+   },
+   "decile": 7
+  },
+  {
+   "township": "34",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1490,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.945154,
+    "b": 12.925349,
+    "q05": 12.688482,
+    "q95": 13.180384,
+    "sigma": 0.152259
+   },
+   "decile": 7
+  },
+  {
+   "township": "34",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2030,
+   "year_built": 1925,
+   "pred": {
+    "a": 13.088257,
+    "b": 13.074037,
+    "q05": 12.794648,
+    "q95": 13.321742,
+    "sigma": 0.151464
+   },
+   "decile": 8
+  },
+  {
+   "township": "34",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2030,
+   "year_built": 1942,
+   "pred": {
+    "a": 13.089962,
+    "b": 13.072272,
+    "q05": 12.800683,
+    "q95": 13.318026,
+    "sigma": 0.149719
+   },
+   "decile": 8
+  },
+  {
+   "township": "34",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2030,
+   "year_built": 1952,
+   "pred": {
+    "a": 13.089962,
+    "b": 13.070448,
+    "q05": 12.803436,
+    "q95": 13.319032,
+    "sigma": 0.152259
+   },
+   "decile": 8
+  },
+  {
+   "township": "35",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1200,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.829336,
+    "b": 12.853634,
+    "q05": 12.546262,
+    "q95": 12.978184,
+    "sigma": 0.119974
+   },
+   "decile": 6
+  },
+  {
+   "township": "35",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1200,
+   "year_built": 1973,
+   "pred": {
+    "a": 12.833027,
+    "b": 12.854756,
+    "q05": 12.556258,
+    "q95": 12.978184,
+    "sigma": 0.119196
+   },
+   "decile": 6
+  },
+  {
+   "township": "35",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1200,
+   "year_built": 1980,
+   "pred": {
+    "a": 12.840673,
+    "b": 12.855205,
+    "q05": 12.57025,
+    "q95": 12.980763,
+    "sigma": 0.113404
+   },
+   "decile": 6
+  },
+  {
+   "township": "35",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1460,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.843811,
+    "b": 12.891489,
+    "q05": 12.607383,
+    "q95": 13.027271,
+    "sigma": 0.119507
+   },
+   "decile": 7
+  },
+  {
+   "township": "35",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1460,
+   "year_built": 1973,
+   "pred": {
+    "a": 12.847502,
+    "b": 12.892611,
+    "q05": 12.617379,
+    "q95": 13.027271,
+    "sigma": 0.118729
+   },
+   "decile": 7
+  },
+  {
+   "township": "35",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1460,
+   "year_built": 1980,
+   "pred": {
+    "a": 12.854858,
+    "b": 12.893061,
+    "q05": 12.632418,
+    "q95": 13.02985,
+    "sigma": 0.112937
+   },
+   "decile": 7
+  },
+  {
+   "township": "35",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1890,
+   "year_built": 1968,
+   "pred": {
+    "a": 12.909862,
+    "b": 12.955806,
+    "q05": 12.699681,
+    "q95": 13.089957,
+    "sigma": 0.119507
+   },
+   "decile": 7
+  },
+  {
+   "township": "35",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1890,
+   "year_built": 1973,
+   "pred": {
+    "a": 12.913553,
+    "b": 12.956929,
+    "q05": 12.704307,
+    "q95": 13.089957,
+    "sigma": 0.118729
+   },
+   "decile": 7
+  },
+  {
+   "township": "35",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1890,
+   "year_built": 1980,
+   "pred": {
+    "a": 12.920909,
+    "b": 12.957378,
+    "q05": 12.719346,
+    "q95": 13.092536,
+    "sigma": 0.112937
+   },
+   "decile": 7
+  },
+  {
+   "township": "36",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1010,
+   "year_built": 1953,
+   "pred": {
+    "a": 12.578781,
+    "b": 12.608246,
+    "q05": 12.229334,
+    "q95": 12.844056,
+    "sigma": 0.167771
+   },
+   "decile": 4
+  },
+  {
+   "township": "36",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1010,
+   "year_built": 1958,
+   "pred": {
+    "a": 12.60318,
+    "b": 12.616664,
+    "q05": 12.247042,
+    "q95": 12.843109,
+    "sigma": 0.154828
+   },
+   "decile": 4
+  },
+  {
+   "township": "36",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1010,
+   "year_built": 1963,
+   "pred": {
+    "a": 12.598624,
+    "b": 12.624076,
+    "q05": 12.253583,
+    "q95": 12.843109,
+    "sigma": 0.15377
+   },
+   "decile": 5
+  },
+  {
+   "township": "36",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1130,
+   "year_built": 1953,
+   "pred": {
+    "a": 12.624415,
+    "b": 12.641618,
+    "q05": 12.25184,
+    "q95": 12.858028,
+    "sigma": 0.167771
+   },
+   "decile": 5
+  },
+  {
+   "township": "36",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1130,
+   "year_built": 1958,
+   "pred": {
+    "a": 12.645009,
+    "b": 12.648828,
+    "q05": 12.269549,
+    "q95": 12.858028,
+    "sigma": 0.154828
+   },
+   "decile": 5
+  },
+  {
+   "township": "36",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1130,
+   "year_built": 1963,
+   "pred": {
+    "a": 12.640453,
+    "b": 12.656239,
+    "q05": 12.279469,
+    "q95": 12.858347,
+    "sigma": 0.15377
+   },
+   "decile": 5
+  },
+  {
+   "township": "36",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1370,
+   "year_built": 1953,
+   "pred": {
+    "a": 12.663401,
+    "b": 12.676819,
+    "q05": 12.27509,
+    "q95": 12.878189,
+    "sigma": 0.167771
+   },
+   "decile": 5
+  },
+  {
+   "township": "36",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1370,
+   "year_built": 1958,
+   "pred": {
+    "a": 12.683088,
+    "b": 12.688919,
+    "q05": 12.291542,
+    "q95": 12.87708,
+    "sigma": 0.154828
+   },
+   "decile": 5
+  },
+  {
+   "township": "36",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1370,
+   "year_built": 1963,
+   "pred": {
+    "a": 12.677551,
+    "b": 12.693452,
+    "q05": 12.298248,
+    "q95": 12.87708,
+    "sigma": 0.15377
+   },
+   "decile": 5
+  },
+  {
+   "township": "37",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1010,
+   "year_built": 1950,
+   "pred": {
+    "a": 11.82,
+    "b": 11.888068,
+    "q05": 11.315837,
+    "q95": 12.41908,
+    "sigma": 0.33975
+   },
+   "decile": 1
+  },
+  {
+   "township": "37",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1010,
+   "year_built": 1957,
+   "pred": {
+    "a": 11.85431,
+    "b": 11.919334,
+    "q05": 11.334121,
+    "q95": 12.41908,
+    "sigma": 0.322421
+   },
+   "decile": 1
+  },
+  {
+   "township": "37",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1010,
+   "year_built": 1966,
+   "pred": {
+    "a": 11.875194,
+    "b": 11.93451,
+    "q05": 11.341528,
+    "q95": 12.41908,
+    "sigma": 0.30598
+   },
+   "decile": 1
+  },
+  {
+   "township": "37",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1150,
+   "year_built": 1950,
+   "pred": {
+    "a": 11.899215,
+    "b": 11.946134,
+    "q05": 11.350109,
+    "q95": 12.428488,
+    "sigma": 0.348553
+   },
+   "decile": 2
+  },
+  {
+   "township": "37",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1150,
+   "year_built": 1957,
+   "pred": {
+    "a": 11.919791,
+    "b": 11.952257,
+    "q05": 11.374683,
+    "q95": 12.428488,
+    "sigma": 0.330433
+   },
+   "decile": 2
+  },
+  {
+   "township": "37",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1150,
+   "year_built": 1966,
+   "pred": {
+    "a": 11.946019,
+    "b": 11.976412,
+    "q05": 11.398484,
+    "q95": 12.428488,
+    "sigma": 0.312099
+   },
+   "decile": 2
+  },
+  {
+   "township": "37",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1330,
+   "year_built": 1950,
+   "pred": {
+    "a": 11.909393,
+    "b": 11.953358,
+    "q05": 11.357701,
+    "q95": 12.439428,
+    "sigma": 0.348502
+   },
+   "decile": 2
+  },
+  {
+   "township": "37",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1330,
+   "year_built": 1957,
+   "pred": {
+    "a": 11.934163,
+    "b": 11.953913,
+    "q05": 11.382276,
+    "q95": 12.439428,
+    "sigma": 0.331883
+   },
+   "decile": 2
+  },
+  {
+   "township": "37",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1330,
+   "year_built": 1966,
+   "pred": {
+    "a": 11.956902,
+    "b": 11.98097,
+    "q05": 11.410537,
+    "q95": 12.439428,
+    "sigma": 0.311049
+   },
+   "decile": 2
+  },
+  {
+   "township": "38",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1240,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.989678,
+    "b": 13.018779,
+    "q05": 12.664117,
+    "q95": 13.199594,
+    "sigma": 0.158273
+   },
+   "decile": 8
+  },
+  {
+   "township": "38",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1240,
+   "year_built": 1965,
+   "pred": {
+    "a": 12.994414,
+    "b": 13.023053,
+    "q05": 12.677016,
+    "q95": 13.199594,
+    "sigma": 0.149885
+   },
+   "decile": 8
+  },
+  {
+   "township": "38",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1240,
+   "year_built": 1974,
+   "pred": {
+    "a": 12.995491,
+    "b": 13.023098,
+    "q05": 12.698303,
+    "q95": 13.19994,
+    "sigma": 0.144853
+   },
+   "decile": 8
+  },
+  {
+   "township": "38",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1570,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.050492,
+    "b": 13.082988,
+    "q05": 12.732349,
+    "q95": 13.269364,
+    "sigma": 0.158273
+   },
+   "decile": 8
+  },
+  {
+   "township": "38",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1570,
+   "year_built": 1965,
+   "pred": {
+    "a": 13.055557,
+    "b": 13.090584,
+    "q05": 12.745211,
+    "q95": 13.269364,
+    "sigma": 0.149885
+   },
+   "decile": 8
+  },
+  {
+   "township": "38",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1570,
+   "year_built": 1974,
+   "pred": {
+    "a": 13.056634,
+    "b": 13.090523,
+    "q05": 12.764596,
+    "q95": 13.272886,
+    "sigma": 0.144853
+   },
+   "decile": 8
+  },
+  {
+   "township": "38",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2170,
+   "year_built": 1957,
+   "pred": {
+    "a": 13.212504,
+    "b": 13.261598,
+    "q05": 12.852755,
+    "q95": 13.378413,
+    "sigma": 0.158273
+   },
+   "decile": 9
+  },
+  {
+   "township": "38",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2170,
+   "year_built": 1965,
+   "pred": {
+    "a": 13.215741,
+    "b": 13.265782,
+    "q05": 12.863548,
+    "q95": 13.378413,
+    "sigma": 0.149885
+   },
+   "decile": 9
+  },
+  {
+   "township": "38",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2170,
+   "year_built": 1974,
+   "pred": {
+    "a": 13.216819,
+    "b": 13.265721,
+    "q05": 12.883588,
+    "q95": 13.379899,
+    "sigma": 0.144853
+   },
+   "decile": 9
+  },
+  {
+   "township": "39",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1100,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.546789,
+    "b": 12.609324,
+    "q05": 12.312376,
+    "q95": 12.840138,
+    "sigma": 0.136949
+   },
+   "decile": 4
+  },
+  {
+   "township": "39",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1100,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.588944,
+    "b": 12.622304,
+    "q05": 12.324703,
+    "q95": 12.840138,
+    "sigma": 0.134602
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1100,
+   "year_built": 1966,
+   "pred": {
+    "a": 12.604374,
+    "b": 12.634838,
+    "q05": 12.353393,
+    "q95": 12.840138,
+    "sigma": 0.127851
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1280,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.57425,
+    "b": 12.633569,
+    "q05": 12.329206,
+    "q95": 12.86668,
+    "sigma": 0.136949
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1280,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.606154,
+    "b": 12.6528,
+    "q05": 12.343776,
+    "q95": 12.866856,
+    "sigma": 0.134602
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1280,
+   "year_built": 1966,
+   "pred": {
+    "a": 12.623731,
+    "b": 12.665334,
+    "q05": 12.372466,
+    "q95": 12.866856,
+    "sigma": 0.127851
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1590,
+   "year_built": 1952,
+   "pred": {
+    "a": 12.629388,
+    "b": 12.674341,
+    "q05": 12.436716,
+    "q95": 12.8902,
+    "sigma": 0.136687
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1590,
+   "year_built": 1957,
+   "pred": {
+    "a": 12.654623,
+    "b": 12.688118,
+    "q05": 12.446736,
+    "q95": 12.890376,
+    "sigma": 0.13434
+   },
+   "decile": 5
+  },
+  {
+   "township": "39",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1590,
+   "year_built": 1966,
+   "pred": {
+    "a": 12.67749,
+    "b": 12.707237,
+    "q05": 12.48075,
+    "q95": 12.890376,
+    "sigma": 0.127589
+   },
+   "decile": 5
+  },
+  {
+   "township": "70",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1000,
+   "year_built": 1918,
+   "pred": {
+    "a": 11.914193,
+    "b": 11.768681,
+    "q05": 11.129179,
+    "q95": 12.568245,
+    "sigma": 0.431109
+   },
+   "decile": 1
+  },
+  {
+   "township": "70",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1000,
+   "year_built": 1943,
+   "pred": {
+    "a": 11.988687,
+    "b": 11.863935,
+    "q05": 11.293686,
+    "q95": 12.561965,
+    "sigma": 0.400901
+   },
+   "decile": 1
+  },
+  {
+   "township": "70",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1000,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.003194,
+    "b": 11.899539,
+    "q05": 11.330347,
+    "q95": 12.561877,
+    "sigma": 0.355551
+   },
+   "decile": 1
+  },
+  {
+   "township": "70",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1160,
+   "year_built": 1918,
+   "pred": {
+    "a": 11.962426,
+    "b": 11.848858,
+    "q05": 11.284715,
+    "q95": 12.593692,
+    "sigma": 0.428392
+   },
+   "decile": 1
+  },
+  {
+   "township": "70",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1160,
+   "year_built": 1943,
+   "pred": {
+    "a": 12.053548,
+    "b": 11.937837,
+    "q05": 11.37507,
+    "q95": 12.588813,
+    "sigma": 0.398072
+   },
+   "decile": 1
+  },
+  {
+   "township": "70",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1160,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.070573,
+    "b": 11.963266,
+    "q05": 11.410498,
+    "q95": 12.588725,
+    "sigma": 0.356013
+   },
+   "decile": 2
+  },
+  {
+   "township": "70",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1450,
+   "year_built": 1918,
+   "pred": {
+    "a": 11.945555,
+    "b": 11.899221,
+    "q05": 11.37762,
+    "q95": 12.62133,
+    "sigma": 0.433495
+   },
+   "decile": 1
+  },
+  {
+   "township": "70",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1450,
+   "year_built": 1943,
+   "pred": {
+    "a": 12.046178,
+    "b": 11.976833,
+    "q05": 11.462239,
+    "q95": 12.61982,
+    "sigma": 0.397421
+   },
+   "decile": 2
+  },
+  {
+   "township": "70",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1450,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.074806,
+    "b": 12.001741,
+    "q05": 11.494199,
+    "q95": 12.619733,
+    "sigma": 0.350264
+   },
+   "decile": 2
+  },
+  {
+   "township": "71",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1080,
+   "year_built": 1923,
+   "pred": {
+    "a": 12.850147,
+    "b": 12.858839,
+    "q05": 12.526624,
+    "q95": 13.130899,
+    "sigma": 0.185502
+   },
+   "decile": 6
+  },
+  {
+   "township": "71",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1080,
+   "year_built": 1939,
+   "pred": {
+    "a": 12.850631,
+    "b": 12.85935,
+    "q05": 12.535899,
+    "q95": 13.117136,
+    "sigma": 0.164784
+   },
+   "decile": 6
+  },
+  {
+   "township": "71",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1080,
+   "year_built": 1954,
+   "pred": {
+    "a": 12.850468,
+    "b": 12.859241,
+    "q05": 12.544857,
+    "q95": 13.095734,
+    "sigma": 0.155534
+   },
+   "decile": 6
+  },
+  {
+   "township": "71",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1330,
+   "year_built": 1923,
+   "pred": {
+    "a": 12.913248,
+    "b": 12.89981,
+    "q05": 12.571339,
+    "q95": 13.186394,
+    "sigma": 0.18475
+   },
+   "decile": 7
+  },
+  {
+   "township": "71",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1330,
+   "year_built": 1939,
+   "pred": {
+    "a": 12.918004,
+    "b": 12.900321,
+    "q05": 12.580615,
+    "q95": 13.173588,
+    "sigma": 0.164784
+   },
+   "decile": 7
+  },
+  {
+   "township": "71",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1330,
+   "year_built": 1954,
+   "pred": {
+    "a": 12.918004,
+    "b": 12.900212,
+    "q05": 12.589573,
+    "q95": 13.159106,
+    "sigma": 0.155534
+   },
+   "decile": 7
+  },
+  {
+   "township": "71",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1730,
+   "year_built": 1923,
+   "pred": {
+    "a": 12.971046,
+    "b": 12.984401,
+    "q05": 12.667651,
+    "q95": 13.275566,
+    "sigma": 0.18475
+   },
+   "decile": 7
+  },
+  {
+   "township": "71",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1730,
+   "year_built": 1939,
+   "pred": {
+    "a": 12.975802,
+    "b": 12.984911,
+    "q05": 12.677123,
+    "q95": 13.271502,
+    "sigma": 0.164784
+   },
+   "decile": 7
+  },
+  {
+   "township": "71",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1730,
+   "year_built": 1954,
+   "pred": {
+    "a": 12.977191,
+    "b": 12.984803,
+    "q05": 12.686081,
+    "q95": 13.262645,
+    "sigma": 0.155534
+   },
+   "decile": 7
+  },
+  {
+   "township": "72",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 970,
+   "year_built": 1923,
+   "pred": {
+    "a": 12.473237,
+    "b": 12.507076,
+    "q05": 12.116449,
+    "q95": 12.854482,
+    "sigma": 0.20353
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 970,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.489346,
+    "b": 12.517111,
+    "q05": 12.123294,
+    "q95": 12.849978,
+    "sigma": 0.184708
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 970,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.493211,
+    "b": 12.519764,
+    "q05": 12.137111,
+    "q95": 12.848349,
+    "sigma": 0.185242
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1100,
+   "year_built": 1923,
+   "pred": {
+    "a": 12.511847,
+    "b": 12.532539,
+    "q05": 12.175682,
+    "q95": 12.864,
+    "sigma": 0.20277
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1100,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.531029,
+    "b": 12.539791,
+    "q05": 12.182527,
+    "q95": 12.859171,
+    "sigma": 0.182397
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1100,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.534894,
+    "b": 12.539677,
+    "q05": 12.193302,
+    "q95": 12.857543,
+    "sigma": 0.18293
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 1310,
+   "year_built": 1923,
+   "pred": {
+    "a": 12.56622,
+    "b": 12.594495,
+    "q05": 12.199566,
+    "q95": 12.924477,
+    "sigma": 0.20277
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 1310,
+   "year_built": 1948,
+   "pred": {
+    "a": 12.589198,
+    "b": 12.594241,
+    "q05": 12.211085,
+    "q95": 12.921232,
+    "sigma": 0.182397
+   },
+   "decile": 4
+  },
+  {
+   "township": "72",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 1310,
+   "year_built": 1956,
+   "pred": {
+    "a": 12.587233,
+    "b": 12.592423,
+    "q05": 12.229743,
+    "q95": 12.921232,
+    "sigma": 0.183283
+   },
+   "decile": 4
+  },
+  {
+   "township": "73",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1660,
+   "year_built": 1902,
+   "pred": {
+    "a": 13.896629,
+    "b": 13.882363,
+    "q05": 13.640723,
+    "q95": 14.122634,
+    "sigma": 0.133382
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1660,
+   "year_built": 1989,
+   "pred": {
+    "a": 13.888215,
+    "b": 13.885342,
+    "q05": 13.669657,
+    "q95": 14.100037,
+    "sigma": 0.105233
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1660,
+   "year_built": 2004,
+   "pred": {
+    "a": 13.883912,
+    "b": 13.902517,
+    "q05": 13.767325,
+    "q95": 14.12968,
+    "sigma": 0.104701
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2320,
+   "year_built": 1902,
+   "pred": {
+    "a": 14.122027,
+    "b": 14.10298,
+    "q05": 13.786945,
+    "q95": 14.219076,
+    "sigma": 0.133382
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2320,
+   "year_built": 1989,
+   "pred": {
+    "a": 14.122056,
+    "b": 14.103031,
+    "q05": 13.816564,
+    "q95": 14.205985,
+    "sigma": 0.105233
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2320,
+   "year_built": 2004,
+   "pred": {
+    "a": 14.133112,
+    "b": 14.134184,
+    "q05": 13.911052,
+    "q95": 14.239426,
+    "sigma": 0.104701
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2840,
+   "year_built": 1902,
+   "pred": {
+    "a": 14.23488,
+    "b": 14.208578,
+    "q05": 13.839145,
+    "q95": 14.342838,
+    "sigma": 0.134246
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2840,
+   "year_built": 1989,
+   "pred": {
+    "a": 14.247319,
+    "b": 14.211774,
+    "q05": 13.868764,
+    "q95": 14.335228,
+    "sigma": 0.105719
+   },
+   "decile": 10
+  },
+  {
+   "township": "73",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2840,
+   "year_built": 2004,
+   "pred": {
+    "a": 14.287036,
+    "b": 14.286637,
+    "q05": 13.963398,
+    "q95": 14.419916,
+    "sigma": 0.105187
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1800,
+   "year_built": 1892,
+   "pred": {
+    "a": 13.950376,
+    "b": 13.973334,
+    "q05": 13.651419,
+    "q95": 14.246959,
+    "sigma": 0.179568
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1800,
+   "year_built": 1987,
+   "pred": {
+    "a": 13.949563,
+    "b": 13.968184,
+    "q05": 13.663549,
+    "q95": 14.218327,
+    "sigma": 0.161181
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1800,
+   "year_built": 2000,
+   "pred": {
+    "a": 13.968779,
+    "b": 13.98231,
+    "q05": 13.647468,
+    "q95": 14.23422,
+    "sigma": 0.16131
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 2520,
+   "year_built": 1892,
+   "pred": {
+    "a": 14.225964,
+    "b": 14.209287,
+    "q05": 13.792927,
+    "q95": 14.39227,
+    "sigma": 0.183074
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 2520,
+   "year_built": 1987,
+   "pred": {
+    "a": 14.232216,
+    "b": 14.206942,
+    "q05": 13.805057,
+    "q95": 14.387955,
+    "sigma": 0.162077
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 2520,
+   "year_built": 2000,
+   "pred": {
+    "a": 14.249299,
+    "b": 14.226108,
+    "q05": 13.782944,
+    "q95": 14.401196,
+    "sigma": 0.162207
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 3650,
+   "year_built": 1892,
+   "pred": {
+    "a": 14.482866,
+    "b": 14.465702,
+    "q05": 13.905482,
+    "q95": 14.644967,
+    "sigma": 0.188727
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 3650,
+   "year_built": 1987,
+   "pred": {
+    "a": 14.489118,
+    "b": 14.461377,
+    "q05": 13.917682,
+    "q95": 14.647142,
+    "sigma": 0.17079
+   },
+   "decile": 10
+  },
+  {
+   "township": "74",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 3650,
+   "year_built": 2000,
+   "pred": {
+    "a": 14.521182,
+    "b": 14.510541,
+    "q05": 13.89574,
+    "q95": 14.662875,
+    "sigma": 0.17092
+   },
+   "decile": 10
+  },
+  {
+   "township": "75",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1280,
+   "year_built": 1922,
+   "pred": {
+    "a": 12.986894,
+    "b": 12.989334,
+    "q05": 12.689141,
+    "q95": 13.247745,
+    "sigma": 0.18378
+   },
+   "decile": 7
+  },
+  {
+   "township": "75",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1280,
+   "year_built": 1949,
+   "pred": {
+    "a": 12.987095,
+    "b": 12.992491,
+    "q05": 12.700618,
+    "q95": 13.232075,
+    "sigma": 0.164497
+   },
+   "decile": 7
+  },
+  {
+   "township": "75",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1280,
+   "year_built": 1954,
+   "pred": {
+    "a": 12.987095,
+    "b": 12.992475,
+    "q05": 12.701191,
+    "q95": 13.232673,
+    "sigma": 0.160635
+   },
+   "decile": 7
+  },
+  {
+   "township": "75",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1590,
+   "year_built": 1922,
+   "pred": {
+    "a": 13.132331,
+    "b": 13.094728,
+    "q05": 12.789824,
+    "q95": 13.330902,
+    "sigma": 0.18378
+   },
+   "decile": 8
+  },
+  {
+   "township": "75",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1590,
+   "year_built": 1949,
+   "pred": {
+    "a": 13.131122,
+    "b": 13.094816,
+    "q05": 12.800064,
+    "q95": 13.326614,
+    "sigma": 0.164497
+   },
+   "decile": 8
+  },
+  {
+   "township": "75",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1590,
+   "year_built": 1954,
+   "pred": {
+    "a": 13.131122,
+    "b": 13.0948,
+    "q05": 12.800637,
+    "q95": 13.327212,
+    "sigma": 0.160635
+   },
+   "decile": 8
+  },
+  {
+   "township": "75",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2020,
+   "year_built": 1922,
+   "pred": {
+    "a": 13.251553,
+    "b": 13.206622,
+    "q05": 12.910999,
+    "q95": 13.450626,
+    "sigma": 0.18378
+   },
+   "decile": 8
+  },
+  {
+   "township": "75",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2020,
+   "year_built": 1949,
+   "pred": {
+    "a": 13.249167,
+    "b": 13.205608,
+    "q05": 12.917085,
+    "q95": 13.44669,
+    "sigma": 0.164497
+   },
+   "decile": 8
+  },
+  {
+   "township": "75",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2020,
+   "year_built": 1954,
+   "pred": {
+    "a": 13.249167,
+    "b": 13.205591,
+    "q05": 12.917658,
+    "q95": 13.447266,
+    "sigma": 0.160635
+   },
+   "decile": 8
+  },
+  {
+   "township": "76",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1120,
+   "year_built": 1893,
+   "pred": {
+    "a": 12.708588,
+    "b": 12.734042,
+    "q05": 12.592714,
+    "q95": 13.0775,
+    "sigma": 0.279643
+   },
+   "decile": 5
+  },
+  {
+   "township": "76",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1120,
+   "year_built": 1992,
+   "pred": {
+    "a": 12.781839,
+    "b": 12.768063,
+    "q05": 12.747835,
+    "q95": 13.079509,
+    "sigma": 0.216725
+   },
+   "decile": 6
+  },
+  {
+   "township": "76",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1120,
+   "year_built": 2005,
+   "pred": {
+    "a": 12.822621,
+    "b": 12.784769,
+    "q05": 12.865056,
+    "q95": 13.082776,
+    "sigma": 0.185684
+   },
+   "decile": 6
+  },
+  {
+   "township": "76",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1590,
+   "year_built": 1893,
+   "pred": {
+    "a": 12.821952,
+    "b": 12.857241,
+    "q05": 12.668453,
+    "q95": 13.216251,
+    "sigma": 0.280958
+   },
+   "decile": 6
+  },
+  {
+   "township": "76",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1590,
+   "year_built": 1992,
+   "pred": {
+    "a": 12.920903,
+    "b": 12.928991,
+    "q05": 12.828906,
+    "q95": 13.220755,
+    "sigma": 0.209972
+   },
+   "decile": 7
+  },
+  {
+   "township": "76",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1590,
+   "year_built": 2005,
+   "pred": {
+    "a": 12.961684,
+    "b": 12.947134,
+    "q05": 12.946127,
+    "q95": 13.224021,
+    "sigma": 0.178931
+   },
+   "decile": 7
+  },
+  {
+   "township": "76",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2060,
+   "year_built": 1893,
+   "pred": {
+    "a": 12.952225,
+    "b": 13.028676,
+    "q05": 12.785598,
+    "q95": 13.297251,
+    "sigma": 0.280958
+   },
+   "decile": 8
+  },
+  {
+   "township": "76",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2060,
+   "year_built": 1992,
+   "pred": {
+    "a": 13.108225,
+    "b": 13.126883,
+    "q05": 12.963595,
+    "q95": 13.307254,
+    "sigma": 0.209972
+   },
+   "decile": 8
+  },
+  {
+   "township": "76",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2060,
+   "year_built": 2005,
+   "pred": {
+    "a": 13.163544,
+    "b": 13.136043,
+    "q05": 13.084166,
+    "q95": 13.31052,
+    "sigma": 0.178931
+   },
+   "decile": 8
+  },
+  {
+   "township": "77",
+   "size": "smaller",
+   "age": "older",
+   "bldg_sf": 1140,
+   "year_built": 1898,
+   "pred": {
+    "a": 13.279265,
+    "b": 13.308603,
+    "q05": 12.746195,
+    "q95": 13.615757,
+    "sigma": 0.20359
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "smaller",
+   "age": "typical",
+   "bldg_sf": 1140,
+   "year_built": 1920,
+   "pred": {
+    "a": 13.290789,
+    "b": 13.307136,
+    "q05": 12.756892,
+    "q95": 13.611473,
+    "sigma": 0.201004
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "smaller",
+   "age": "newer",
+   "bldg_sf": 1140,
+   "year_built": 1999,
+   "pred": {
+    "a": 13.308351,
+    "b": 13.318664,
+    "q05": 12.894162,
+    "q95": 13.582249,
+    "sigma": 0.167599
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "typical",
+   "age": "older",
+   "bldg_sf": 1600,
+   "year_built": 1898,
+   "pred": {
+    "a": 13.374374,
+    "b": 13.380644,
+    "q05": 12.892883,
+    "q95": 13.6955,
+    "sigma": 0.205554
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "typical",
+   "age": "typical",
+   "bldg_sf": 1600,
+   "year_built": 1920,
+   "pred": {
+    "a": 13.385898,
+    "b": 13.379177,
+    "q05": 12.90358,
+    "q95": 13.691319,
+    "sigma": 0.202968
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "typical",
+   "age": "newer",
+   "bldg_sf": 1600,
+   "year_built": 1999,
+   "pred": {
+    "a": 13.403703,
+    "b": 13.408011,
+    "q05": 13.037439,
+    "q95": 13.674816,
+    "sigma": 0.169964
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "larger",
+   "age": "older",
+   "bldg_sf": 2110,
+   "year_built": 1898,
+   "pred": {
+    "a": 13.538317,
+    "b": 13.534916,
+    "q05": 13.017336,
+    "q95": 13.75414,
+    "sigma": 0.20518
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "larger",
+   "age": "typical",
+   "bldg_sf": 2110,
+   "year_built": 1920,
+   "pred": {
+    "a": 13.552627,
+    "b": 13.533449,
+    "q05": 13.026293,
+    "q95": 13.751622,
+    "sigma": 0.202595
+   },
+   "decile": 9
+  },
+  {
+   "township": "77",
+   "size": "larger",
+   "age": "newer",
+   "bldg_sf": 2110,
+   "year_built": 1999,
+   "pred": {
+    "a": 13.574137,
+    "b": 13.547861,
+    "q05": 13.16752,
+    "q95": 13.749681,
+    "sigma": 0.171901
+   },
+   "decile": 9
+  }
+ ]
+}

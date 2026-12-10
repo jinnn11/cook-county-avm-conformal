@@ -1,5 +1,7 @@
 # Data: raw downloads, interim tables, models and intervals never leave this machine
+# (docs/data holds the demo's aggregates and synthetic profiles and is tracked)
 data/
+!docs/data/
 .salt
 
 # Python
