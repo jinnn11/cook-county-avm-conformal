@@ -3267,7 +3267,8 @@ def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
                 )
                 + "."
                 if cmp["other_tracked_files_changed"]
-                else ""
+                else " No other tracked file changed: the figures, the demo data, RESULTS.md, "
+                "this README, MODEL_CARD.md and DATA.md it regenerated came out identical."
             ),
             "",
         ]
