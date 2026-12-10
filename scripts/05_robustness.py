@@ -317,14 +317,32 @@ def swap_bounds(
     return E
 
 
+POOLED_KEYS = ("overall", "bottom_decile", "top_decile", "gap_top_minus_bottom")
+
+
 def summarize_variant(
-    ev, E: pd.DataFrame, methods, boot, alpha: float, periods, years, k: int, min_n: int, base=None
+    ev,
+    E: pd.DataFrame,
+    methods,
+    boot,
+    alpha: float,
+    periods,
+    years,
+    k: int,
+    min_n: int,
+    base=None,
+    boot_c=None,
+    base_c=None,
 ) -> dict[str, Any]:
     """Per method: overall, bottom, top, gap (with CIs), worst decile-year, median relative width;
-    with `base` (the primary run's statistics on the same draws), the paired changes."""
+    with `base` (the primary run's statistics on the same draws), the paired changes. With
+    `boot_c` (neighbourhood x year blocks; `base_c` the primary run's statistics on them), the
+    ratio of the coarse interval's width to the reported one for the pooled levels and changes
+    (fix3; the robustness readouts report the neighbourhood x month intervals)."""
     groupings = R.make_groupings(E, CHECK_GROUPINGS, k)
     out: dict[str, Any] = {}
     stats: dict[str, Any] = {}
+    stats_c: dict[str, Any] = {}
     v = E["validated"].to_numpy(dtype=bool)
     for m in methods:
         sc = R.Scores(E, m, boot, groupings, alpha)
@@ -354,9 +372,34 @@ def summarize_variant(
                 key: ev.sj(st["pooled"][key] - base[m]["pooled"][key])
                 for key in ("overall", "bottom_decile", "top_decile", "gap_top_minus_bottom")
             }
+        if boot_c is not None:
+            sc_c = R.Scores(
+                E, m, boot_c, [g for g in groupings if g.name == "decile|validated"], alpha
+            )
+            st_c = ev.decile_stats(sc_c, "validated", ["pooled"], k)
+            stats_c[m] = st_c
+            ratios: dict[str, Any] = {
+                "levels": {
+                    key: ev.width_ratio(
+                        B.percentile_ci(st["pooled"][key].reps),
+                        B.percentile_ci(st_c["pooled"][key].reps),
+                    )
+                    for key in POOLED_KEYS
+                }
+            }
+            if base_c is not None and m in base_c and base is not None and m in base:
+                ratios["changes"] = {
+                    key: ev.width_ratio(
+                        B.percentile_ci((st["pooled"][key] - base[m]["pooled"][key]).reps),
+                        B.percentile_ci((st_c["pooled"][key] - base_c[m]["pooled"][key]).reps),
+                    )
+                    for key in POOLED_KEYS
+                }
+            rec["coarse_block_width_ratio"] = ratios
+            del sc_c
         out[m] = rec
         stats[m] = st
-    return {"methods": out, "_stats": stats}
+    return {"methods": out, "_stats": stats, "_stats_c": stats_c}
 
 
 def conclusions(res: dict[str, Any], threshold: float, h1_threshold: float) -> dict[str, Any]:
@@ -432,6 +475,13 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
     boot_h3 = ev.make_boot(
         E0, "block_nm", int(cfg["bootstrap"]["replicates_primary"]), seed, "test/nbhd_month"
     )
+    boot_c = ev.make_boot(
+        E0,
+        "block_ny",
+        int(cfg["bootstrap"]["replicates_robustness"]),
+        seed,
+        "robustness/nbhd_year",
+    )
     log(f"primary frame {len(E0):,} rows; draws ready")
     common = {
         "written_by": "scripts/05_robustness.py",
@@ -441,8 +491,9 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
         "block": "neighbourhood x sale month within test year (paired with the primary run: same draws)",
         "frozen": {"aci_gamma": gamma, "tcp_rho": rho},
     }
-    base = summarize_variant(ev, E0, methods, boot, alpha, periods, years, k, min_n)
+    base = summarize_variant(ev, E0, methods, boot, alpha, periods, years, k, min_n, boot_c=boot_c)
     base_stats = base["_stats"]
+    base_stats_c = base["_stats_c"]
     base_concl = conclusions(base, threshold, h1_thr)
     results: dict[str, Any] = {}
 
@@ -460,13 +511,33 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
                 0
             ]
         E = swap_bounds(E0, frames, methods)
-        res = summarize_variant(ev, E, methods, boot, alpha, periods, years, k, min_n, base_stats)
+        res = summarize_variant(
+            ev,
+            E,
+            methods,
+            boot,
+            alpha,
+            periods,
+            years,
+            k,
+            min_n,
+            base_stats,
+            boot_c=boot_c,
+            base_c=base_stats_c,
+        )
         concl = conclusions(res, threshold, h1_thr)
+        same = [
+            m
+            for m in methods
+            if np.array_equal(E[f"{m}_lo"].to_numpy(), E0[f"{m}_lo"].to_numpy())
+            and np.array_equal(E[f"{m}_hi"].to_numpy(), E0[f"{m}_hi"].to_numpy())
+        ]
         save(
             cid,
             {
                 "columns": columns,
                 "note": note,
+                "unchanged_by_construction": same,
                 "methods": res["methods"],
                 "conclusions": concl,
                 "primary_conclusions": base_concl,
@@ -594,10 +665,13 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
                 abs(ch["overall"]["estimate"]) > r11_material
                 or abs(ch["bottom_decile"]["estimate"]) > r11_material
             ),
+            "refit": m not in results["R11"]["unchanged_by_construction"],
         }
     results["R11"]["registered_rule"] = {
         "rule": "if pooled or bottom-decile coverage moves by more than 1 point, say so",
         "by_method": flags,
+        "scope": "R11 refits the point models only; methods in unchanged_by_construction keep "
+        "the primary quantile models and cannot move",
     }
     ev.write_json(
         "robustness/R11.json",
@@ -613,7 +687,9 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
             t: iv.build(preds[t], t, cfg, R4_METHODS, a_lvl, gamma=gamma, rho=rho)[0] for t in years
         }
         E = swap_bounds(E0, frames, R4_METHODS)
-        res = summarize_variant(ev, E, R4_METHODS, boot, a_lvl, periods, years, k, min_n)
+        res = summarize_variant(
+            ev, E, R4_METHODS, boot, a_lvl, periods, years, k, min_n, boot_c=boot_c
+        )
         for rec in res["methods"].values():
             gap = rec["pooled"]["gap_top_minus_bottom"]
             rec["gap_persists"] = bool(gap["ci"][0] > 0)
@@ -688,8 +764,21 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
         }
     E5 = swap_bounds(E0, frames, ("scp_a", "tcp"))
     res5 = summarize_variant(
-        ev, E5, ("scp_a", "tcp"), boot, alpha, periods, years, k, min_n, base_stats
+        ev,
+        E5,
+        ("scp_a", "tcp"),
+        boot,
+        alpha,
+        periods,
+        years,
+        k,
+        min_n,
+        base_stats,
+        boot_c=boot_c,
+        base_c=base_stats_c,
     )
+    # R5 changes SCP-A and TCP only; H2 is re-read on the primary methods with these two swapped
+    res5_all = {"methods": {**base["methods"], **res5["methods"]}}
     for t in years:
         q5[str(t)]["primary_scp_a_q"] = json.loads((RESULTS_DIR / "intervals.json").read_text())[
             "origins"
@@ -700,13 +789,9 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
             "methods": res5["methods"],
             "quantiles": q5,
             "leak": leak,
-            "conclusions": {
-                kk: v
-                for kk, v in conclusions(res5, threshold, h1_thr).items()
-                if kk in ("H1", "H4")
-            },
+            "conclusions": conclusions(res5_all, threshold, h1_thr),
             "primary_conclusions": base_concl,
-            "note": "Only SCP-A and TCP use arm A. Arm B, the deciles and the test sales are unchanged.",
+            "note": "Only SCP-A and TCP use arm A. Arm B, the deciles and the test sales are unchanged. H1, H3 and H4 are re-read on R5's SCP-A; H2 on the primary methods with R5's SCP-A and TCP in place of the primary ones (fix3: before, R5 re-read H1 and H4 only).",
         },
     )
     log("R5 done")
@@ -793,6 +878,14 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
             "holds_under_every_check_that_tests_it": all(cells.values()) if cells else None,
         }
     extra = [r for r in rows if r["conclusion"] not in keys]
+    ratios: dict[str, list[float]] = {"levels": [], "changes": []}
+    for cid in ("R2", "R3", "R5", "R11"):
+        for rec in results[cid]["methods"].values():
+            for kind in ("levels", "changes"):
+                ratios[kind] += list(rec.get("coarse_block_width_ratio", {}).get(kind, {}).values())
+    for lv in results["R4"]["levels"].values():
+        for rec in lv["methods"].values():
+            ratios["levels"] += list(rec["coarse_block_width_ratio"]["levels"].values())
     ev.write_json(
         "robustness/summary.json",
         {
@@ -807,6 +900,17 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
             "r3_full_gap_below_half_of_basic": results["R3"]["registered_rule"][
                 "full_gap_below_half_of_basic"
             ],
+            "coarse_block_sensitivity": {
+                "note": "fix3. Robustness readouts report neighbourhood x month intervals (the "
+                "coarse check is registered for H1-H4 only). Ratios of the neighbourhood x test "
+                "year interval's width (500 replicates, 'robustness/nbhd_year') to the reported "
+                "one, over every method: pooled levels (overall, cheapest and most expensive "
+                "decile, gap) of R2, R3, R4, R5 and R11, and their changes vs the primary run "
+                "(R2, R3, R5, R11). R1 equals H3, whose numbers carry the coarse rule in "
+                "results/headline.json; R8 and R12 are not included.",
+                "levels": ev.summarize_ratios(ratios["levels"]),
+                "changes_vs_primary": ev.summarize_ratios(ratios["changes"]),
+            },
         },
     )
     ev.update_runtime("robust", {"seconds": round(time.time() - t0, 1)})

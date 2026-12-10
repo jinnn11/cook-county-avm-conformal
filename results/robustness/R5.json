@@ -179,6 +179,20 @@
       -0.004323
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.8914,
+     "bottom_decile": 2.222955,
+     "top_decile": 1.323319,
+     "gap_top_minus_bottom": 2.164753
+    },
+    "changes": {
+     "overall": 1.08506,
+     "bottom_decile": 1.049125,
+     "top_decile": 0.975895,
+     "gap_top_minus_bottom": 1.063016
+    }
    }
   },
   "tcp": {
@@ -343,6 +357,20 @@
       -0.004717
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.959055,
+     "bottom_decile": 2.247497,
+     "top_decile": 1.328967,
+     "gap_top_minus_bottom": 2.217103
+    },
+    "changes": {
+     "overall": 1.119608,
+     "bottom_decile": 1.090606,
+     "top_decile": 0.932383,
+     "gap_top_minus_bottom": 1.061228
+    }
    }
   }
  },
@@ -428,6 +456,16 @@
     ]
    }
   },
+  "H3": {
+   "holds": true,
+   "bottom_decile_change": {
+    "estimate": -0.042576,
+    "ci": [
+     -0.045266,
+     -0.040283
+    ]
+   }
+  },
   "H4": {
    "holds": true,
    "contrast": {
@@ -436,6 +474,14 @@
      0.3132,
      0.346577
     ]
+   }
+  },
+  "H2": {
+   "holds": true,
+   "winner": null,
+   "highest_worst_decile_year": {
+    "method": "aci_dec",
+    "estimate": 0.843185
    }
   }
  },
@@ -486,5 +532,5 @@
    }
   }
  },
- "note": "Only SCP-A and TCP use arm A. Arm B, the deciles and the test sales are unchanged."
+ "note": "Only SCP-A and TCP use arm A. Arm B, the deciles and the test sales are unchanged. H1, H3 and H4 are re-read on R5's SCP-A; H2 on the primary methods with R5's SCP-A and TCP in place of the primary ones (fix3: before, R5 re-read H1 and H4 only)."
 }

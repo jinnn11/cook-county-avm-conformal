@@ -46,6 +46,7 @@ ARM_A_METHODS = ("scp_a", "tcp")
 VALUES = ("n", "covered", "below", "above", "log_width", "interval_score")
 FLAG_TYPES = D.FLAG_TYPES  # valid, a_price_only, b_price_nonmarket, c_price_supplementary
 MIN_CELL = 30  # cells with fewer sales report their count only (no coverage), see decisions.md
+COLLAPSED = 1e-9  # an interval narrower than this is a point (floating-point noise in medians)
 MONTH_DAYS = 365.25 / 12
 CONTEXT_COLUMNS = [
     "meta_nbhd_code",
@@ -79,6 +80,10 @@ MEMO_LABELS = (
     "not a repeat sale",
     "repeat sale, home in arm A's fitting portion",
     "repeat sale, home in arm A's calibration portion",
+)
+RECENT_LABELS = (
+    "earlier sale before July of t-1 (or no repeat sale)",
+    "earlier sale in July-December of t-1",
 )
 
 
@@ -220,6 +225,9 @@ def build_eval_frame(
             ctx["pin_bucket"], share_a, seed, P.split_purpose("arm_a_calibration", o), bits
         )
         memo = np.where(~repeat, 0, np.where(cal_side, 2, 1))
+        # post-hoc (fix3): was the home's latest validated window sale in the window's last six
+        # months (July-December of t-1)?
+        recent = repeat & np.asarray(last_t >= pd.Timestamp(year=t - 1, month=7, day=1))
         month = d.month.to_numpy()
         cls = ctx["meta_class"].astype("string").isin(MULTI_UNIT_CLASSES).to_numpy(dtype=bool)
         out = pd.DataFrame(
@@ -244,6 +252,7 @@ def build_eval_frame(
                 "repeat": repeat.astype(np.int64),
                 "repeat_any": earlier_all[rid].astype(np.int64),
                 "memo": memo.astype(np.int64),
+                "memo_recent": (2 * memo + recent).astype(np.int64),
                 "months_prev": months_prev,
                 "nbhd": nbhd_idx[rid],
                 "has_review": ctx["sv_has_review"].to_numpy(dtype=bool),
@@ -354,12 +363,17 @@ def make_groupings(E: pd.DataFrame, names: Sequence[str], k: int = 10) -> list[G
             "decile_x_memo",
             "decile_x_class",
             "decile_x_final",
+            "decile_x_memo_recent",
         ):
             col, labs = {
                 "decile_x_flag": ("flag", FLAG_TYPES),
                 "decile_x_repeat": ("repeat", REPEAT_LABELS),
                 "decile_x_any": ("repeat_any", ANY_LABELS),
                 "decile_x_memo": ("memo", MEMO_LABELS),
+                "decile_x_memo_recent": (
+                    "memo_recent",
+                    tuple(f"{m} / {r}" for m in MEMO_LABELS for r in RECENT_LABELS),
+                ),
                 "decile_x_class": ("class_group", CLASS_GROUPS),
                 "decile_x_final": (
                     "algo_final",
@@ -550,7 +564,9 @@ def reported_ci(
     if coarse is None:
         return {**out, "ci": primary, "ci_source": "nbhd_month"}
     wp, wc = primary[1] - primary[0], coarse[1] - coarse[0]
-    ratio = wc / wp if wp > 0 else float("inf")
+    # a collapsed primary interval (a median that takes few distinct values) counts as a point
+    collapsed_ratio = float("inf") if wc > COLLAPSED else 1.0
+    ratio = wc / wp if wp > COLLAPSED else collapsed_ratio
     use = coarse if ratio > 1 + widening else primary
     return {
         **out,

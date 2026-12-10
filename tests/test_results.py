@@ -46,10 +46,35 @@ def test_reported_ci_is_the_coarse_one_exactly_where_it_is_much_wider() -> None:
         if "ci_nbhd_year" not in d:
             assert d["ci"] == d["ci_nbhd_month"]
             continue
-        wide = d["width_ratio_nbhd_year"] > 1 + widening
+        ratio = d["width_ratio_nbhd_year"]  # None: a collapsed primary interval (infinite ratio)
+        wide = ratio is None or ratio > 1 + widening
         assert d["ci"] == (d["ci_nbhd_year"] if wide else d["ci_nbhd_month"])
         assert d["ci_source"] == ("nbhd_year" if wide else "nbhd_month")
     assert seen > 10
+
+
+def test_every_h1_to_h4_number_carries_both_block_intervals() -> None:
+    """PREREGISTRATION.md section 6: the neighbourhood x year check covers every H1-H4 readout,
+    pooled and by year (fix3: the yearly values and the leave-one-year-out cells too)."""
+    h = load("headline.json")
+    seen = yearly = 0
+    for key in ("H1", "H2", "H3", "H4"):
+        for d in walk(h[key]):
+            if "estimate" in d and "ci" in d:
+                seen += 1
+                assert "ci_nbhd_year" in d and "ci_nbhd_month" in d, d
+        for d in walk(h[key]):
+            for p, rec in d.get("yearly", {}).items():
+                yearly += 1
+                assert "ci_nbhd_year" in rec, (key, p)
+    assert seen > 100 and yearly >= 20
+    for rec in h["H2"]["leave_one_year_out"]:
+        assert "ci_nbhd_year" in rec["held_out_worst_decile"]
+    for p in map(str, h["test_years"]):
+        for scope in ("bottom_decile", "overall"):
+            assert "ci_nbhd_year" in h["H3"]["methods"]["scp_a"][scope]["yearly_change"][p]
+        rec = h["H4"]["scp_a"]["by_definition"]["validated_sale_in_window"][p]
+        assert "ci_nbhd_year" in rec["above_contrast_repeat_minus_other"]
 
 
 def test_h1_decision_follows_its_numbers() -> None:

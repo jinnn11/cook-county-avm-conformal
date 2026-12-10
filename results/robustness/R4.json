@@ -153,6 +153,14 @@
        0.395201
       ]
      },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 3.035163,
+       "bottom_decile": 1.731701,
+       "top_decile": 1.400553,
+       "gap_top_minus_bottom": 1.702278
+      }
+     },
      "gap_persists": true
     },
     "scp_b": {
@@ -287,6 +295,14 @@
        0.343763,
        0.377786
       ]
+     },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.882278,
+       "bottom_decile": 1.918279,
+       "top_decile": 1.37025,
+       "gap_top_minus_bottom": 1.739199
+      }
      },
      "gap_persists": true
     },
@@ -423,6 +439,14 @@
        0.226671
       ]
      },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.199818,
+       "bottom_decile": 2.236692,
+       "top_decile": 1.378694,
+       "gap_top_minus_bottom": 2.065056
+      }
+     },
      "gap_persists": false
     },
     "tcp": {
@@ -558,6 +582,14 @@
        0.395307
       ]
      },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.982111,
+       "bottom_decile": 1.729463,
+       "top_decile": 1.37532,
+       "gap_top_minus_bottom": 1.733597
+      }
+     },
      "gap_persists": true
     },
     "aci_dec": {
@@ -692,6 +724,14 @@
        0.1971,
        0.226895
       ]
+     },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.264247,
+       "bottom_decile": 2.228134,
+       "top_decile": 1.394876,
+       "gap_top_minus_bottom": 2.030924
+      }
      },
      "gap_persists": false
     }
@@ -833,6 +873,14 @@
        0.24848
       ]
      },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.933806,
+       "bottom_decile": 2.263342,
+       "top_decile": 1.214269,
+       "gap_top_minus_bottom": 2.2737
+      }
+     },
      "gap_persists": true
     },
     "scp_b": {
@@ -967,6 +1015,14 @@
        0.213299,
        0.245939
       ]
+     },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.913249,
+       "bottom_decile": 2.412454,
+       "top_decile": 1.241534,
+       "gap_top_minus_bottom": 2.368483
+      }
      },
      "gap_persists": true
     },
@@ -1103,6 +1159,14 @@
        0.075359
       ]
      },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.302851,
+       "bottom_decile": 2.025048,
+       "top_decile": 1.466497,
+       "gap_top_minus_bottom": 1.881387
+      }
+     },
      "gap_persists": false
     },
     "tcp": {
@@ -1238,6 +1302,14 @@
        0.252806
       ]
      },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.87112,
+       "bottom_decile": 2.238633,
+       "top_decile": 1.165063,
+       "gap_top_minus_bottom": 2.295407
+      }
+     },
      "gap_persists": true
     },
     "aci_dec": {
@@ -1372,6 +1444,14 @@
        0.05564,
        0.074154
       ]
+     },
+     "coarse_block_width_ratio": {
+      "levels": {
+       "overall": 2.333494,
+       "bottom_decile": 2.189812,
+       "top_decile": 1.366913,
+       "gap_top_minus_bottom": 1.942058
+      }
      },
      "gap_persists": false
     }

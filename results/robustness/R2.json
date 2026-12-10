@@ -25,6 +25,7 @@
   "ref": "full_b"
  },
  "note": "Every point and quantile prediction without the trend correction (sigma-hat never had one). Deciles stay the primary reference.",
+ "unchanged_by_construction": [],
  "methods": {
   "scp_a": {
    "label": "SCP-A",
@@ -187,6 +188,20 @@
       -0.000633,
       0.004741
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.998276,
+     "bottom_decile": 2.266785,
+     "top_decile": 1.239364,
+     "gap_top_minus_bottom": 2.043743
+    },
+    "changes": {
+     "overall": 1.157919,
+     "bottom_decile": 1.20633,
+     "top_decile": 0.934919,
+     "gap_top_minus_bottom": 1.150457
     }
    }
   },
@@ -352,6 +367,20 @@
       0.013862
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.029056,
+     "bottom_decile": 2.099729,
+     "top_decile": 1.283444,
+     "gap_top_minus_bottom": 2.073161
+    },
+    "changes": {
+     "overall": 1.206249,
+     "bottom_decile": 1.184263,
+     "top_decile": 1.16339,
+     "gap_top_minus_bottom": 1.141163
+    }
    }
   },
   "cqr_b": {
@@ -515,6 +544,20 @@
       -0.048981,
       -0.040234
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.331176,
+     "bottom_decile": 1.536328,
+     "top_decile": 1.448563,
+     "gap_top_minus_bottom": 1.522212
+    },
+    "changes": {
+     "overall": 1.31551,
+     "bottom_decile": 1.1618,
+     "top_decile": 1.222346,
+     "gap_top_minus_bottom": 1.153226
     }
    }
   },
@@ -680,6 +723,20 @@
       -0.002876
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.442652,
+     "bottom_decile": 2.361294,
+     "top_decile": 1.351568,
+     "gap_top_minus_bottom": 2.109164
+    },
+    "changes": {
+     "overall": 1.385699,
+     "bottom_decile": 1.144211,
+     "top_decile": 1.169393,
+     "gap_top_minus_bottom": 1.169126
+    }
    }
   },
   "aci_dec": {
@@ -843,6 +900,20 @@
       -0.007076,
       -0.000284
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.422781,
+     "bottom_decile": 2.373416,
+     "top_decile": 1.34803,
+     "gap_top_minus_bottom": 2.081419
+    },
+    "changes": {
+     "overall": 1.269815,
+     "bottom_decile": 1.160302,
+     "top_decile": 1.229033,
+     "gap_top_minus_bottom": 1.217943
     }
    }
   },
@@ -1008,6 +1079,20 @@
       0.004907
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.047962,
+     "bottom_decile": 2.183714,
+     "top_decile": 1.318189,
+     "gap_top_minus_bottom": 2.041677
+    },
+    "changes": {
+     "overall": 1.231336,
+     "bottom_decile": 1.243271,
+     "top_decile": 0.840701,
+     "gap_top_minus_bottom": 1.234982
+    }
    }
   },
   "ncp_b": {
@@ -1172,6 +1257,20 @@
       -0.010453
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.899515,
+     "bottom_decile": 1.854473,
+     "top_decile": 1.190997,
+     "gap_top_minus_bottom": 1.471449
+    },
+    "changes": {
+     "overall": 1.416854,
+     "bottom_decile": 1.43687,
+     "top_decile": 1.241735,
+     "gap_top_minus_bottom": 1.263508
+    }
    }
   },
   "mcqr_dec": {
@@ -1335,6 +1434,20 @@
       -0.033088,
       -0.02579
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.461666,
+     "bottom_decile": 1.534224,
+     "top_decile": 1.35081,
+     "gap_top_minus_bottom": 1.465021
+    },
+    "changes": {
+     "overall": 1.349776,
+     "bottom_decile": 1.298912,
+     "top_decile": 1.23192,
+     "gap_top_minus_bottom": 1.224889
     }
    }
   }

@@ -25,6 +25,10 @@
   "ref": "full_b"
  },
  "note": "Only the point predictions change: CQR-B and MCQR-dec use the full quantile models and NCP-B the full sigma-hat, so CQR-B and MCQR-dec equal the primary run.",
+ "unchanged_by_construction": [
+  "cqr_b",
+  "mcqr_dec"
+ ],
  "methods": {
   "scp_a": {
    "label": "SCP-A",
@@ -187,6 +191,20 @@
       -0.021772,
       -0.010018
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.031313,
+     "bottom_decile": 2.217605,
+     "top_decile": 1.269541,
+     "gap_top_minus_bottom": 2.260504
+    },
+    "changes": {
+     "overall": 1.352129,
+     "bottom_decile": 1.235847,
+     "top_decile": 1.244669,
+     "gap_top_minus_bottom": 1.167508
     }
    }
   },
@@ -352,6 +370,20 @@
       -0.01468
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.050143,
+     "bottom_decile": 2.190577,
+     "top_decile": 1.354174,
+     "gap_top_minus_bottom": 1.99407
+    },
+    "changes": {
+     "overall": 1.35189,
+     "bottom_decile": 1.344273,
+     "top_decile": 1.234735,
+     "gap_top_minus_bottom": 1.340439
+    }
    }
   },
   "cqr_b": {
@@ -515,6 +547,20 @@
       0.0,
       0.0
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.458841,
+     "bottom_decile": 1.419232,
+     "top_decile": 1.311704,
+     "gap_top_minus_bottom": 1.361602
+    },
+    "changes": {
+     "overall": null,
+     "bottom_decile": null,
+     "top_decile": null,
+     "gap_top_minus_bottom": null
     }
    }
   },
@@ -680,6 +726,20 @@
       0.006409
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.386096,
+     "bottom_decile": 1.95922,
+     "top_decile": 1.449958,
+     "gap_top_minus_bottom": 1.794526
+    },
+    "changes": {
+     "overall": 1.424915,
+     "bottom_decile": 1.276594,
+     "top_decile": 1.130418,
+     "gap_top_minus_bottom": 1.279199
+    }
    }
   },
   "aci_dec": {
@@ -843,6 +903,20 @@
       -0.004888,
       0.005686
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.332509,
+     "bottom_decile": 2.064299,
+     "top_decile": 1.425542,
+     "gap_top_minus_bottom": 1.732242
+    },
+    "changes": {
+     "overall": 1.392249,
+     "bottom_decile": 1.329093,
+     "top_decile": 1.135813,
+     "gap_top_minus_bottom": 1.191159
     }
    }
   },
@@ -1008,6 +1082,20 @@
       -0.01024
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.989971,
+     "bottom_decile": 2.253222,
+     "top_decile": 1.267617,
+     "gap_top_minus_bottom": 2.189346
+    },
+    "changes": {
+     "overall": 1.359183,
+     "bottom_decile": 1.322956,
+     "top_decile": 1.245845,
+     "gap_top_minus_bottom": 1.299126
+    }
    }
   },
   "ncp_b": {
@@ -1172,6 +1260,20 @@
       -0.006094
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.68849,
+     "bottom_decile": 1.617655,
+     "top_decile": 1.259806,
+     "gap_top_minus_bottom": 1.391233
+    },
+    "changes": {
+     "overall": 1.494559,
+     "bottom_decile": 1.544422,
+     "top_decile": 1.178136,
+     "gap_top_minus_bottom": 1.36697
+    }
    }
   },
   "mcqr_dec": {
@@ -1335,6 +1437,20 @@
       0.0,
       0.0
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.350181,
+     "bottom_decile": 1.46671,
+     "top_decile": 1.351739,
+     "gap_top_minus_bottom": 1.378734
+    },
+    "changes": {
+     "overall": null,
+     "bottom_decile": null,
+     "top_decile": null,
+     "gap_top_minus_bottom": null
     }
    }
   }

@@ -25,6 +25,10 @@
   "ref": "full_b"
  },
  "note": "Both arms' point models refit with the acs5_* columns; CQR-B and MCQR-dec keep the full quantile models, NCP-B the full sigma-hat.",
+ "unchanged_by_construction": [
+  "cqr_b",
+  "mcqr_dec"
+ ],
  "methods": {
   "scp_a": {
    "label": "SCP-A",
@@ -187,6 +191,20 @@
       -0.004959,
       0.002879
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.077583,
+     "bottom_decile": 2.405279,
+     "top_decile": 1.279973,
+     "gap_top_minus_bottom": 2.328248
+    },
+    "changes": {
+     "overall": 1.018524,
+     "bottom_decile": 1.152404,
+     "top_decile": 0.982364,
+     "gap_top_minus_bottom": 1.07222
     }
    }
   },
@@ -352,6 +370,20 @@
       0.003877
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.097384,
+     "bottom_decile": 2.210322,
+     "top_decile": 1.456638,
+     "gap_top_minus_bottom": 2.163597
+    },
+    "changes": {
+     "overall": 1.03254,
+     "bottom_decile": 1.069834,
+     "top_decile": 0.881263,
+     "gap_top_minus_bottom": 1.066162
+    }
    }
   },
   "cqr_b": {
@@ -515,6 +547,20 @@
       0.0,
       0.0
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.458841,
+     "bottom_decile": 1.419232,
+     "top_decile": 1.311704,
+     "gap_top_minus_bottom": 1.361602
+    },
+    "changes": {
+     "overall": null,
+     "bottom_decile": null,
+     "top_decile": null,
+     "gap_top_minus_bottom": null
     }
    }
   },
@@ -680,6 +726,20 @@
       0.011301
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.326918,
+     "bottom_decile": 2.230441,
+     "top_decile": 1.366323,
+     "gap_top_minus_bottom": 2.125008
+    },
+    "changes": {
+     "overall": 1.195442,
+     "bottom_decile": 1.10478,
+     "top_decile": 0.985541,
+     "gap_top_minus_bottom": 1.096695
+    }
    }
   },
   "aci_dec": {
@@ -843,6 +903,20 @@
       0.002486,
       0.009257
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 2.296028,
+     "bottom_decile": 2.196692,
+     "top_decile": 1.347411,
+     "gap_top_minus_bottom": 2.138266
+    },
+    "changes": {
+     "overall": 1.186165,
+     "bottom_decile": 1.343936,
+     "top_decile": 0.933972,
+     "gap_top_minus_bottom": 1.131925
     }
    }
   },
@@ -1008,6 +1082,20 @@
       0.001167
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 3.01781,
+     "bottom_decile": 2.353325,
+     "top_decile": 1.309656,
+     "gap_top_minus_bottom": 2.290579
+    },
+    "changes": {
+     "overall": 1.026834,
+     "bottom_decile": 1.151808,
+     "top_decile": 0.918721,
+     "gap_top_minus_bottom": 1.098693
+    }
    }
   },
   "ncp_b": {
@@ -1171,6 +1259,20 @@
       -0.000233,
       0.007066
      ]
+    }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.614905,
+     "bottom_decile": 1.756222,
+     "top_decile": 1.197018,
+     "gap_top_minus_bottom": 1.429971
+    },
+    "changes": {
+     "overall": 1.246701,
+     "bottom_decile": 1.332606,
+     "top_decile": 1.057921,
+     "gap_top_minus_bottom": 1.14846
     }
    }
   },
@@ -1336,6 +1438,20 @@
       0.0
      ]
     }
+   },
+   "coarse_block_width_ratio": {
+    "levels": {
+     "overall": 1.350181,
+     "bottom_decile": 1.46671,
+     "top_decile": 1.351739,
+     "gap_top_minus_bottom": 1.378734
+    },
+    "changes": {
+     "overall": null,
+     "bottom_decile": null,
+     "top_decile": null,
+     "gap_top_minus_bottom": null
+    }
    }
   }
  },
@@ -1439,43 +1555,52 @@
    "scp_a": {
     "overall_change": 1.5e-05,
     "bottom_decile_change": 0.002256,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": true
    },
    "scp_b": {
     "overall_change": -0.000577,
     "bottom_decile_change": 0.000376,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": true
    },
    "cqr_b": {
     "overall_change": 0.0,
     "bottom_decile_change": 0.0,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": false
    },
    "mcp_dec": {
     "overall_change": -0.000844,
     "bottom_decile_change": -0.003546,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": true
    },
    "aci_dec": {
     "overall_change": -0.000685,
     "bottom_decile_change": -0.003492,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": true
    },
    "tcp": {
     "overall_change": 0.000242,
     "bottom_decile_change": 0.003707,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": true
    },
    "ncp_b": {
     "overall_change": -0.000654,
     "bottom_decile_change": -0.00231,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": true
    },
    "mcqr_dec": {
     "overall_change": 0.0,
     "bottom_decile_change": 0.0,
-    "moves_more_than_1_point": false
+    "moves_more_than_1_point": false,
+    "refit": false
    }
-  }
+  },
+  "scope": "R11 refits the point models only; methods in unchanged_by_construction keep the primary quantile models and cannot move"
  }
 }

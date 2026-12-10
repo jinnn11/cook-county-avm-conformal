@@ -2226,6 +2226,13 @@
       0.224065,
       0.238479
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.069782,
+     "ci": [
+      -0.079666,
+      -0.059355
+     ]
     }
    },
    {
@@ -2243,6 +2250,13 @@
      "ci": [
       0.114315,
       0.125264
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.013425,
+     "ci": [
+      0.005646,
+      0.021198
      ]
     }
    },
@@ -2262,6 +2276,13 @@
       0.046342,
       0.053823
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.02934,
+     "ci": [
+      0.023598,
+      0.035412
+     ]
     }
    },
    {
@@ -2279,6 +2300,13 @@
      "ci": [
       0.02266,
       0.027994
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.027479,
+     "ci": [
+      0.023252,
+      0.031719
      ]
     }
    },
@@ -2298,6 +2326,13 @@
       0.011993,
       0.015685
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.01762,
+     "ci": [
+      0.014576,
+      0.020641
+     ]
     }
    },
    {
@@ -2315,6 +2350,13 @@
      "ci": [
       0.008174,
       0.011089
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.012114,
+     "ci": [
+      0.009493,
+      0.014631
      ]
     }
    },
@@ -2334,6 +2376,13 @@
       0.007568,
       0.010306
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.004807,
+     "ci": [
+      0.002696,
+      0.006813
+     ]
     }
    },
    {
@@ -2351,6 +2400,13 @@
      "ci": [
       0.008058,
       0.010686
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.003698,
+     "ci": [
+      0.001672,
+      0.005663
      ]
     }
    },
@@ -2370,6 +2426,13 @@
       0.008568,
       0.011268
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.005185,
+     "ci": [
+      0.002986,
+      0.00724
+     ]
     }
    },
    {
@@ -2387,6 +2450,13 @@
      "ci": [
       0.016538,
       0.020258
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.002622,
+     "ci": [
+      -0.005214,
+      -0.00013
      ]
     }
    }
@@ -2408,6 +2478,13 @@
       0.254231,
       0.270683
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.103411,
+     "ci": [
+      -0.11523,
+      -0.091565
+     ]
     }
    },
    {
@@ -2425,6 +2502,13 @@
      "ci": [
       0.119465,
       0.131334
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.019517,
+     "ci": [
+      0.010837,
+      0.028325
      ]
     }
    },
@@ -2444,6 +2528,13 @@
       0.049081,
       0.056784
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.040776,
+     "ci": [
+      0.034223,
+      0.047523
+     ]
     }
    },
    {
@@ -2461,6 +2552,13 @@
      "ci": [
       0.023477,
       0.028946
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.037318,
+     "ci": [
+      0.032761,
+      0.041954
      ]
     }
    },
@@ -2480,6 +2578,13 @@
       0.013698,
       0.017553
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.025818,
+     "ci": [
+      0.022321,
+      0.029499
+     ]
     }
    },
    {
@@ -2497,6 +2602,13 @@
      "ci": [
       0.008726,
       0.011752
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.019211,
+     "ci": [
+      0.016342,
+      0.022291
      ]
     }
    },
@@ -2516,6 +2628,13 @@
       0.007983,
       0.010763
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.011668,
+     "ci": [
+      0.009212,
+      0.014064
+     ]
     }
    },
    {
@@ -2533,6 +2652,13 @@
      "ci": [
       0.007768,
       0.010461
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.010538,
+     "ci": [
+      0.00812,
+      0.0128
      ]
     }
    },
@@ -2552,6 +2678,13 @@
       0.009094,
       0.012041
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.012483,
+     "ci": [
+      0.00981,
+      0.015026
+     ]
     }
    },
    {
@@ -2569,6 +2702,13 @@
      "ci": [
       0.016871,
       0.020466
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.002215,
+     "ci": [
+      -0.000506,
+      0.00497
      ]
     }
    }
@@ -2590,6 +2730,13 @@
       0.044122,
       0.052532
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.018372,
+     "ci": [
+      0.011805,
+      0.02517
+     ]
     }
    },
    {
@@ -2607,6 +2754,13 @@
      "ci": [
       0.068888,
       0.078722
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.00771,
+     "ci": [
+      -0.014412,
+      -0.000757
      ]
     }
    },
@@ -2626,6 +2780,13 @@
       0.06554,
       0.073671
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.011263,
+     "ci": [
+      -0.017116,
+      -0.005387
+     ]
     }
    },
    {
@@ -2643,6 +2804,13 @@
      "ci": [
       0.060844,
       0.069541
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.006389,
+     "ci": [
+      -0.012295,
+      -0.000166
      ]
     }
    },
@@ -2662,6 +2830,13 @@
       0.061157,
       0.069508
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.009156,
+     "ci": [
+      -0.01492,
+      -0.003357
+     ]
     }
    },
    {
@@ -2679,6 +2854,13 @@
      "ci": [
       0.057558,
       0.065115
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.008698,
+     "ci": [
+      -0.013987,
+      -0.003197
      ]
     }
    },
@@ -2698,6 +2880,13 @@
       0.063161,
       0.070658
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.013771,
+     "ci": [
+      -0.01878,
+      -0.008588
+     ]
     }
    },
    {
@@ -2715,6 +2904,13 @@
      "ci": [
       0.063846,
       0.070796
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.012109,
+     "ci": [
+      -0.017335,
+      -0.007175
      ]
     }
    },
@@ -2734,6 +2930,13 @@
       0.074088,
       0.08199
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.029862,
+     "ci": [
+      -0.035185,
+      -0.02464
+     ]
     }
    },
    {
@@ -2751,6 +2954,13 @@
      "ci": [
       0.119913,
       0.129468
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.093593,
+     "ci": [
+      -0.099405,
+      -0.087974
      ]
     }
    }
@@ -2772,6 +2982,13 @@
       0.063002,
       0.072515
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.021649,
+     "ci": [
+      -0.027767,
+      -0.015252
+     ]
     }
    },
    {
@@ -2789,6 +3006,13 @@
      "ci": [
       0.034038,
       0.040786
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.036662,
+     "ci": [
+      0.031285,
+      0.041724
      ]
     }
    },
@@ -2808,6 +3032,13 @@
       0.039357,
       0.046491
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.038293,
+     "ci": [
+      0.03227,
+      0.04436
+     ]
     }
    },
    {
@@ -2825,6 +3056,13 @@
      "ci": [
       0.045577,
       0.05298
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.033982,
+     "ci": [
+      0.028343,
+      0.039631
      ]
     }
    },
@@ -2844,6 +3082,13 @@
       0.050531,
       0.057897
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.023849,
+     "ci": [
+      0.018372,
+      0.029574
+     ]
     }
    },
    {
@@ -2861,6 +3106,13 @@
      "ci": [
       0.051008,
       0.057972
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.022146,
+     "ci": [
+      0.016533,
+      0.027637
      ]
     }
    },
@@ -2880,6 +3132,13 @@
       0.048809,
       0.055562
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.007111,
+     "ci": [
+      0.002265,
+      0.011985
+     ]
     }
    },
    {
@@ -2897,6 +3156,13 @@
      "ci": [
       0.052196,
       0.058986
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.006286,
+     "ci": [
+      0.001238,
+      0.01109
      ]
     }
    },
@@ -2916,6 +3182,13 @@
       0.048845,
       0.055477
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.010514,
+     "ci": [
+      0.005561,
+      0.01553
+     ]
     }
    },
    {
@@ -2933,6 +3206,13 @@
      "ci": [
       0.060135,
       0.066842
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.011665,
+     "ci": [
+      -0.016393,
+      -0.006761
      ]
     }
    }
@@ -2954,6 +3234,13 @@
       0.060959,
       0.070227
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.020682,
+     "ci": [
+      -0.026574,
+      -0.01435
+     ]
     }
    },
    {
@@ -2971,6 +3258,13 @@
      "ci": [
       0.033288,
       0.039899
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.035961,
+     "ci": [
+      0.03067,
+      0.040981
      ]
     }
    },
@@ -2990,6 +3284,13 @@
       0.038114,
       0.045002
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.036791,
+     "ci": [
+      0.030927,
+      0.042868
+     ]
     }
    },
    {
@@ -3007,6 +3308,13 @@
      "ci": [
       0.040623,
       0.047582
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.035904,
+     "ci": [
+      0.030339,
+      0.041558
      ]
     }
    },
@@ -3026,6 +3334,13 @@
       0.047348,
       0.054301
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.024009,
+     "ci": [
+      0.018717,
+      0.029664
+     ]
     }
    },
    {
@@ -3043,6 +3358,13 @@
      "ci": [
       0.047104,
       0.053781
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.02204,
+     "ci": [
+      0.016646,
+      0.027142
      ]
     }
    },
@@ -3062,6 +3384,13 @@
       0.047497,
       0.0541
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.008463,
+     "ci": [
+      0.003708,
+      0.013265
+     ]
     }
    },
    {
@@ -3079,6 +3408,13 @@
      "ci": [
       0.049322,
       0.055734
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.008181,
+     "ci": [
+      0.003404,
+      0.012813
      ]
     }
    },
@@ -3098,6 +3434,13 @@
       0.046922,
       0.053331
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.011378,
+     "ci": [
+      0.006433,
+      0.016432
+     ]
     }
    },
    {
@@ -3115,6 +3458,13 @@
      "ci": [
       0.058438,
       0.065152
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.011213,
+     "ci": [
+      -0.015871,
+      -0.006417
      ]
     }
    }
@@ -3136,6 +3486,13 @@
       0.227294,
       0.241667
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.070642,
+     "ci": [
+      -0.080822,
+      -0.060281
+     ]
     }
    },
    {
@@ -3153,6 +3510,13 @@
      "ci": [
       0.116996,
       0.128369
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.0124,
+     "ci": [
+      0.004472,
+      0.020342
      ]
     }
    },
@@ -3172,6 +3536,13 @@
       0.04728,
       0.054978
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.029398,
+     "ci": [
+      0.023442,
+      0.035484
+     ]
     }
    },
    {
@@ -3189,6 +3560,13 @@
      "ci": [
       0.023412,
       0.028906
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.027592,
+     "ci": [
+      0.02339,
+      0.03182
      ]
     }
    },
@@ -3208,6 +3586,13 @@
       0.012585,
       0.016359
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.017408,
+     "ci": [
+      0.014249,
+      0.020527
+     ]
     }
    },
    {
@@ -3225,6 +3610,13 @@
      "ci": [
       0.008395,
       0.011332
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.012167,
+     "ci": [
+      0.009491,
+      0.014649
      ]
     }
    },
@@ -3244,6 +3636,13 @@
       0.00779,
       0.010598
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.005108,
+     "ci": [
+      0.002985,
+      0.007189
+     ]
     }
    },
    {
@@ -3261,6 +3660,13 @@
      "ci": [
       0.007961,
       0.010613
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.004298,
+     "ci": [
+      0.002224,
+      0.00628
      ]
     }
    },
@@ -3280,6 +3686,13 @@
       0.008694,
       0.011354
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.005521,
+     "ci": [
+      0.003296,
+      0.007578
+     ]
     }
    },
    {
@@ -3297,6 +3710,13 @@
      "ci": [
       0.017063,
       0.020864
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.002442,
+     "ci": [
+      -0.005088,
+      0.000135
      ]
     }
    }
@@ -3318,6 +3738,13 @@
       0.047992,
       0.05606
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.011228,
+     "ci": [
+      -0.017032,
+      -0.005579
+     ]
     }
    },
    {
@@ -3335,6 +3762,13 @@
      "ci": [
       0.025454,
       0.030674
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.038225,
+     "ci": [
+      0.033282,
+      0.043186
      ]
     }
    },
@@ -3354,6 +3788,13 @@
       0.042569,
       0.049814
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.024431,
+     "ci": [
+      0.018699,
+      0.030568
+     ]
     }
    },
    {
@@ -3371,6 +3812,13 @@
      "ci": [
       0.046561,
       0.053807
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.025953,
+     "ci": [
+      0.020409,
+      0.031815
      ]
     }
    },
@@ -3390,6 +3838,13 @@
       0.052142,
       0.059383
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.017833,
+     "ci": [
+      0.012108,
+      0.023763
+     ]
     }
    },
    {
@@ -3407,6 +3862,13 @@
      "ci": [
       0.056626,
       0.064165
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.010726,
+     "ci": [
+      0.004926,
+      0.016681
      ]
     }
    },
@@ -3426,6 +3888,13 @@
       0.061979,
       0.069743
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.001903,
+     "ci": [
+      -0.003727,
+      0.007497
+     ]
     }
    },
    {
@@ -3443,6 +3912,13 @@
      "ci": [
       0.064835,
       0.072287
+     ]
+    },
+    "below_minus_above": {
+     "estimate": 0.003004,
+     "ci": [
+      -0.002933,
+      0.008715
      ]
     }
    },
@@ -3462,6 +3938,13 @@
       0.064767,
       0.072135
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.002064,
+     "ci": [
+      -0.007731,
+      0.003122
+     ]
     }
    },
    {
@@ -3479,6 +3962,13 @@
      "ci": [
       0.072364,
       0.080242
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.018764,
+     "ci": [
+      -0.023983,
+      -0.013513
      ]
     }
    }
@@ -3500,6 +3990,13 @@
       0.044304,
       0.052835
      ]
+    },
+    "below_minus_above": {
+     "estimate": 0.015471,
+     "ci": [
+      0.008925,
+      0.022095
+     ]
     }
    },
    {
@@ -3517,6 +4014,13 @@
      "ci": [
       0.060756,
       0.070003
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.00124,
+     "ci": [
+      -0.007432,
+      0.005431
      ]
     }
    },
@@ -3536,6 +4040,13 @@
       0.066129,
       0.074232
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.010454,
+     "ci": [
+      -0.016155,
+      -0.00453
+     ]
     }
    },
    {
@@ -3553,6 +4064,13 @@
      "ci": [
       0.065483,
       0.074614
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.010573,
+     "ci": [
+      -0.016716,
+      -0.00421
      ]
     }
    },
@@ -3572,6 +4090,13 @@
       0.067516,
       0.076249
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.011552,
+     "ci": [
+      -0.01761,
+      -0.005709
+     ]
     }
    },
    {
@@ -3589,6 +4114,13 @@
      "ci": [
       0.064779,
       0.072707
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.011847,
+     "ci": [
+      -0.017196,
+      -0.006097
      ]
     }
    },
@@ -3608,6 +4140,13 @@
       0.065078,
       0.072687
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.016375,
+     "ci": [
+      -0.02162,
+      -0.011096
+     ]
     }
    },
    {
@@ -3625,6 +4164,13 @@
      "ci": [
       0.069015,
       0.076388
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.017332,
+     "ci": [
+      -0.022763,
+      -0.012176
      ]
     }
    },
@@ -3644,6 +4190,13 @@
       0.072909,
       0.080813
      ]
+    },
+    "below_minus_above": {
+     "estimate": -0.028614,
+     "ci": [
+      -0.033889,
+      -0.023516
+     ]
     }
    },
    {
@@ -3661,6 +4214,13 @@
      "ci": [
       0.095054,
       0.103676
+     ]
+    },
+    "below_minus_above": {
+     "estimate": -0.074603,
+     "ci": [
+      -0.079649,
+      -0.069714
      ]
     }
    }
@@ -4762,7 +5322,7 @@
   }
  },
  "review_2025": {
-  "note": "Hand-reviewed 2025 test sales grouped by the analyst's answers (Amendment 1, item 5); the groups overlap. 'algorithm kept' = validated sample, 'algorithm flagged' = flagged by the algorithmic flag. Descriptive: the review sample is not random.",
+  "note": "Hand-reviewed 2025 test sales grouped by the analyst's answers (Amendment 1, item 5); the groups overlap. 'algorithm kept' = validated sample, 'algorithm flagged' = flagged by the algorithmic flag. Descriptive: the review sample is not random. final_label_counts: how many sales of each group the final, human-reviewed label (sv_is_outlier) calls valid or an outlier, for reference.",
   "methods": {
    "scp_a": {
     "not_arms_length": {
@@ -7132,6 +7692,125 @@
      }
     }
    }
+  },
+  "final_label_counts": {
+   "not_arms_length": {
+    "algorithm kept": {
+     "final_valid": 1017,
+     "final_outlier": 115
+    },
+    "algorithm flagged": {
+     "final_valid": 0,
+     "final_outlier": 561
+    }
+   },
+   "flip": {
+    "algorithm kept": {
+     "final_valid": 317,
+     "final_outlier": 114
+    },
+    "algorithm flagged": {
+     "final_valid": 0,
+     "final_outlier": 109
+    }
+   },
+   "not_arms_length_or_flip": {
+    "algorithm kept": {
+     "final_valid": 1271,
+     "final_outlier": 209
+    },
+    "algorithm flagged": {
+     "final_valid": 0,
+     "final_outlier": 659
+    }
+   },
+   "major_characteristic_change": {
+    "algorithm kept": {
+     "final_valid": 0,
+     "final_outlier": 392
+    },
+    "algorithm flagged": {
+     "final_valid": 0,
+     "final_outlier": 97
+    }
+   },
+   "minor_characteristic_change": {
+    "algorithm kept": {
+     "final_valid": 1436,
+     "final_outlier": 113
+    },
+    "algorithm flagged": {
+     "final_valid": 91,
+     "final_outlier": 105
+    }
+   },
+   "class_change": {
+    "algorithm kept": {
+     "final_valid": 0,
+     "final_outlier": 287
+    },
+    "algorithm flagged": {
+     "final_valid": 0,
+     "final_outlier": 98
+    }
+   },
+   "analyst_valid": {
+    "algorithm kept": {
+     "final_valid": 3484,
+     "final_outlier": 0
+    },
+    "algorithm flagged": {
+     "final_valid": 188,
+     "final_outlier": 0
+    }
+   }
+  }
+ },
+ "coarse_block_sensitivity": {
+  "note": "fix3. The secondary readouts report neighbourhood x month intervals (the coarse check is registered for H1-H4 only). These are the ratios of the neighbourhood x test year interval's width to the reported one, over every method: levels (coverage and miss shares of the cells in each table, worst townships) and the paired differences of the time-shift table (pooled and by year). Same 2,000-replicate draws as the headline.",
+  "levels": {
+   "n": 2262,
+   "min": 0.398696,
+   "median": 1.311827,
+   "max": 3.589632
+  },
+  "levels_by_family": {
+   "township_and_income_cells": {
+    "n": 1782,
+    "min": 0.398696,
+    "median": 1.300095,
+    "max": 3.203447
+   },
+   "worst_township": {
+    "n": 48,
+    "min": 0.889645,
+    "median": 2.008194,
+    "max": 3.589632
+   },
+   "coverage_by_year": {
+    "n": 48,
+    "min": 1.209917,
+    "median": 2.28209,
+    "max": 3.183913
+   },
+   "miss_direction_by_decile": {
+    "n": 160,
+    "min": 1.065995,
+    "median": 1.536196,
+    "max": 2.408887
+   },
+   "review_2025": {
+    "n": 224,
+    "min": 0.892588,
+    "median": 1.142061,
+    "max": 1.825783
+   }
+  },
+  "paired_differences": {
+   "n": 36,
+   "min": 0.922097,
+   "median": 1.193945,
+   "max": 2.195036
   }
  },
  "written_by": "scripts/04_evaluate.py",
