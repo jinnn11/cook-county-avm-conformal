@@ -13654,5 +13654,1371 @@
     "rows_fit": 94255
    }
   }
+ },
+ "calibration_rows": {
+  "note": "Accuracy of each point model on its own arm's calibration sales (validated): arm A's are PIN-held-out homes inside the fitting window, predicted at their own sale day with no trend correction (no forecast); arm B's are July-December of t-1, forecast up to six months past its fitting window with the trend correction. Pooled = the five origins' calibration rows together (a sale can count in several origins).",
+  "by_origin": {
+   "2021": {
+    "full_a": {
+     "n": 35781,
+     "rmse_log": 0.320243,
+     "mae_log": 0.225445,
+     "r2_log": 0.842218,
+     "mdape_pct": 14.921302,
+     "median_log_residual": 0.017559,
+     "mean_log_residual": -0.00329,
+     "median_ratio": 0.982595,
+     "mean_ratio": 1.059968,
+     "weighted_mean_ratio": 0.969603,
+     "cod": 24.834564,
+     "prd": 1.093198,
+     "prb": -0.115494,
+     "prb_ci": [
+      -0.118721,
+      -0.112268
+     ],
+     "vei": -44.778971,
+     "vei_ci": [
+      -47.36532,
+      -42.192623
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.399008,
+     "vei_median_ratio_last_group": 0.959012,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_a": {
+     "n": 35781,
+     "rmse_log": 0.324399,
+     "mae_log": 0.227913,
+     "r2_log": 0.838096,
+     "mdape_pct": 15.032216,
+     "median_log_residual": 0.016925,
+     "mean_log_residual": -0.00323,
+     "median_ratio": 0.983217,
+     "mean_ratio": 1.061702,
+     "weighted_mean_ratio": 0.970226,
+     "cod": 25.185778,
+     "prd": 1.094284,
+     "prb": -0.116273,
+     "prb_ci": [
+      -0.119573,
+      -0.112974
+     ],
+     "vei": -44.559003,
+     "vei_ci": [
+      -47.173704,
+      -41.944302
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.398794,
+     "vei_median_ratio_last_group": 0.960682,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "full_b": {
+     "n": 27333,
+     "rmse_log": 0.293816,
+     "mae_log": 0.207403,
+     "r2_log": 0.821667,
+     "mdape_pct": 13.993604,
+     "median_log_residual": 0.061198,
+     "mean_log_residual": 0.052018,
+     "median_ratio": 0.940637,
+     "mean_ratio": 0.992752,
+     "weighted_mean_ratio": 0.93831,
+     "cod": 21.486541,
+     "prd": 1.058021,
+     "prb": -0.081965,
+     "prb_ci": [
+      -0.085828,
+      -0.078101
+     ],
+     "vei": -23.379139,
+     "vei_ci": [
+      -26.081332,
+      -20.676945
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.163889,
+     "vei_median_ratio_last_group": 0.943977,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_b": {
+     "n": 27333,
+     "rmse_log": 0.29352,
+     "mae_log": 0.207532,
+     "r2_log": 0.822027,
+     "mdape_pct": 14.09702,
+     "median_log_residual": 0.047706,
+     "mean_log_residual": 0.033408,
+     "median_ratio": 0.953414,
+     "mean_ratio": 1.013243,
+     "weighted_mean_ratio": 0.945917,
+     "cod": 22.243159,
+     "prd": 1.071175,
+     "prb": -0.10386,
+     "prb_ci": [
+      -0.107914,
+      -0.099805
+     ],
+     "vei": -29.301657,
+     "vei_ci": [
+      -32.016671,
+      -26.586643
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.21319,
+     "vei_median_ratio_last_group": 0.933824,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    }
+   },
+   "2022": {
+    "full_a": {
+     "n": 35706,
+     "rmse_log": 0.304318,
+     "mae_log": 0.211347,
+     "r2_log": 0.839143,
+     "mdape_pct": 13.847351,
+     "median_log_residual": 0.015578,
+     "mean_log_residual": -0.003783,
+     "median_ratio": 0.984543,
+     "mean_ratio": 1.055868,
+     "weighted_mean_ratio": 0.975802,
+     "cod": 23.319355,
+     "prd": 1.082051,
+     "prb": -0.111069,
+     "prb_ci": [
+      -0.114617,
+      -0.107521
+     ],
+     "vei": -38.795295,
+     "vei_ci": [
+      -41.310557,
+      -36.280034
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.354214,
+     "vei_median_ratio_last_group": 0.972258,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_a": {
+     "n": 35706,
+     "rmse_log": 0.308221,
+     "mae_log": 0.21409,
+     "r2_log": 0.834991,
+     "mdape_pct": 14.059224,
+     "median_log_residual": 0.016504,
+     "mean_log_residual": -0.002863,
+     "median_ratio": 0.983632,
+     "mean_ratio": 1.056866,
+     "weighted_mean_ratio": 0.974106,
+     "cod": 23.741879,
+     "prd": 1.08496,
+     "prb": -0.113433,
+     "prb_ci": [
+      -0.117239,
+      -0.109627
+     ],
+     "vei": -39.092173,
+     "vei_ci": [
+      -41.641106,
+      -36.543239
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.3502,
+     "vei_median_ratio_last_group": 0.965677,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "full_b": {
+     "n": 23788,
+     "rmse_log": 0.291413,
+     "mae_log": 0.201084,
+     "r2_log": 0.815247,
+     "mdape_pct": 13.218522,
+     "median_log_residual": -0.003598,
+     "mean_log_residual": -0.021971,
+     "median_ratio": 1.003605,
+     "mean_ratio": 1.070005,
+     "weighted_mean_ratio": 0.991159,
+     "cod": 22.06715,
+     "prd": 1.079549,
+     "prb": -0.112404,
+     "prb_ci": [
+      -0.116729,
+      -0.108078
+     ],
+     "vei": -28.626115,
+     "vei_ci": [
+      -31.417646,
+      -25.834584
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.25593,
+     "vei_median_ratio_last_group": 0.968637,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_b": {
+     "n": 23788,
+     "rmse_log": 0.298327,
+     "mae_log": 0.204063,
+     "r2_log": 0.806376,
+     "mdape_pct": 13.362125,
+     "median_log_residual": -0.0295,
+     "mean_log_residual": -0.058523,
+     "median_ratio": 1.02994,
+     "mean_ratio": 1.112262,
+     "weighted_mean_ratio": 1.019809,
+     "cod": 22.863936,
+     "prd": 1.090658,
+     "prb": -0.138563,
+     "prb_ci": [
+      -0.143206,
+      -0.133921
+     ],
+     "vei": -36.866619,
+     "vei_ci": [
+      -39.807415,
+      -33.925822
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.374881,
+     "vei_median_ratio_last_group": 0.995177,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    }
+   },
+   "2023": {
+    "full_a": {
+     "n": 35719,
+     "rmse_log": 0.293452,
+     "mae_log": 0.204622,
+     "r2_log": 0.838913,
+     "mdape_pct": 13.480759,
+     "median_log_residual": 0.018338,
+     "mean_log_residual": -0.001295,
+     "median_ratio": 0.98183,
+     "mean_ratio": 1.048718,
+     "weighted_mean_ratio": 0.972978,
+     "cod": 22.394127,
+     "prd": 1.077843,
+     "prb": -0.110063,
+     "prb_ci": [
+      -0.113248,
+      -0.106877
+     ],
+     "vei": -34.847147,
+     "vei_ci": [
+      -37.253145,
+      -32.44115
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.307518,
+     "vei_median_ratio_last_group": 0.965378,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_a": {
+     "n": 35719,
+     "rmse_log": 0.296236,
+     "mae_log": 0.206567,
+     "r2_log": 0.835841,
+     "mdape_pct": 13.632885,
+     "median_log_residual": 0.019736,
+     "mean_log_residual": -0.001621,
+     "median_ratio": 0.980457,
+     "mean_ratio": 1.050451,
+     "weighted_mean_ratio": 0.972543,
+     "cod": 22.738752,
+     "prd": 1.080107,
+     "prb": -0.114611,
+     "prb_ci": [
+      -0.117905,
+      -0.111316
+     ],
+     "vei": -35.421139,
+     "vei_ci": [
+      -37.872178,
+      -32.970101
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.310989,
+     "vei_median_ratio_last_group": 0.963699,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "full_b": {
+     "n": 19496,
+     "rmse_log": 0.29177,
+     "mae_log": 0.205545,
+     "r2_log": 0.817948,
+     "mdape_pct": 13.947992,
+     "median_log_residual": -0.023064,
+     "mean_log_residual": -0.044192,
+     "median_ratio": 1.023333,
+     "mean_ratio": 1.092941,
+     "weighted_mean_ratio": 1.009877,
+     "cod": 22.400266,
+     "prd": 1.082252,
+     "prb": -0.111636,
+     "prb_ci": [
+      -0.116209,
+      -0.107063
+     ],
+     "vei": -33.335721,
+     "vei_ci": [
+      -36.327678,
+      -30.343763
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.320273,
+     "vei_median_ratio_last_group": 0.979138,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_b": {
+     "n": 19496,
+     "rmse_log": 0.294636,
+     "mae_log": 0.207981,
+     "r2_log": 0.814354,
+     "mdape_pct": 14.23777,
+     "median_log_residual": -0.031602,
+     "mean_log_residual": -0.055025,
+     "median_ratio": 1.032106,
+     "mean_ratio": 1.105785,
+     "weighted_mean_ratio": 1.022161,
+     "cod": 22.712783,
+     "prd": 1.081812,
+     "prb": -0.116251,
+     "prb_ci": [
+      -0.120974,
+      -0.111527
+     ],
+     "vei": -33.999922,
+     "vei_ci": [
+      -37.027806,
+      -30.972037
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.347595,
+     "vei_median_ratio_last_group": 0.99668,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    }
+   },
+   "2024": {
+    "full_a": {
+     "n": 33520,
+     "rmse_log": 0.29088,
+     "mae_log": 0.20262,
+     "r2_log": 0.830567,
+     "mdape_pct": 13.406776,
+     "median_log_residual": 0.017644,
+     "mean_log_residual": -0.002996,
+     "median_ratio": 0.98251,
+     "mean_ratio": 1.050835,
+     "weighted_mean_ratio": 0.974801,
+     "cod": 22.37907,
+     "prd": 1.077999,
+     "prb": -0.113132,
+     "prb_ci": [
+      -0.116819,
+      -0.109446
+     ],
+     "vei": -32.935833,
+     "vei_ci": [
+      -35.339936,
+      -30.531729
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.288692,
+     "vei_median_ratio_last_group": 0.965094,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_a": {
+     "n": 33520,
+     "rmse_log": 0.294036,
+     "mae_log": 0.205035,
+     "r2_log": 0.826871,
+     "mdape_pct": 13.549159,
+     "median_log_residual": 0.018797,
+     "mean_log_residual": -0.002455,
+     "median_ratio": 0.981379,
+     "mean_ratio": 1.051605,
+     "weighted_mean_ratio": 0.972841,
+     "cod": 22.716818,
+     "prd": 1.080963,
+     "prb": -0.117339,
+     "prb_ci": [
+      -0.121131,
+      -0.113546
+     ],
+     "vei": -34.376655,
+     "vei_ci": [
+      -36.808314,
+      -31.944996
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.301179,
+     "vei_median_ratio_last_group": 0.963813,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "full_b": {
+     "n": 17764,
+     "rmse_log": 0.31069,
+     "mae_log": 0.223527,
+     "r2_log": 0.80504,
+     "mdape_pct": 15.323186,
+     "median_log_residual": 0.046176,
+     "mean_log_residual": 0.015507,
+     "median_ratio": 0.954874,
+     "mean_ratio": 1.037846,
+     "weighted_mean_ratio": 0.948115,
+     "cod": 24.679722,
+     "prd": 1.094641,
+     "prb": -0.141195,
+     "prb_ci": [
+      -0.146454,
+      -0.135935
+     ],
+     "vei": -51.234439,
+     "vei_ci": [
+      -54.878265,
+      -47.590614
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.418319,
+     "vei_median_ratio_last_group": 0.929094,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_b": {
+     "n": 17764,
+     "rmse_log": 0.312791,
+     "mae_log": 0.223083,
+     "r2_log": 0.802395,
+     "mdape_pct": 15.167432,
+     "median_log_residual": 0.015884,
+     "mean_log_residual": -0.011942,
+     "median_ratio": 0.984242,
+     "mean_ratio": 1.067675,
+     "weighted_mean_ratio": 0.977123,
+     "cod": 24.960048,
+     "prd": 1.092671,
+     "prb": -0.135249,
+     "prb_ci": [
+      -0.140594,
+      -0.129905
+     ],
+     "vei": -48.645943,
+     "vei_ci": [
+      -52.326544,
+      -44.965342
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.437944,
+     "vei_median_ratio_last_group": 0.959151,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    }
+   },
+   "2025": {
+    "full_a": {
+     "n": 32575,
+     "rmse_log": 0.288661,
+     "mae_log": 0.203841,
+     "r2_log": 0.829983,
+     "mdape_pct": 13.693408,
+     "median_log_residual": 0.019584,
+     "mean_log_residual": -0.002083,
+     "median_ratio": 0.980606,
+     "mean_ratio": 1.048196,
+     "weighted_mean_ratio": 0.974385,
+     "cod": 22.333211,
+     "prd": 1.075752,
+     "prb": -0.107823,
+     "prb_ci": [
+      -0.111297,
+      -0.104349
+     ],
+     "vei": -35.859303,
+     "vei_ci": [
+      -38.237519,
+      -33.481087
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.314552,
+     "vei_median_ratio_last_group": 0.962913,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_a": {
+     "n": 32575,
+     "rmse_log": 0.290431,
+     "mae_log": 0.205262,
+     "r2_log": 0.827891,
+     "mdape_pct": 13.851113,
+     "median_log_residual": 0.019425,
+     "mean_log_residual": -0.001646,
+     "median_ratio": 0.980763,
+     "mean_ratio": 1.048508,
+     "weighted_mean_ratio": 0.973255,
+     "cod": 22.506013,
+     "prd": 1.077321,
+     "prb": -0.109847,
+     "prb_ci": [
+      -0.113411,
+      -0.106283
+     ],
+     "vei": -36.748628,
+     "vei_ci": [
+      -39.144382,
+      -34.352874
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.319626,
+     "vei_median_ratio_last_group": 0.959209,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "full_b": {
+     "n": 17314,
+     "rmse_log": 0.295073,
+     "mae_log": 0.209296,
+     "r2_log": 0.817312,
+     "mdape_pct": 14.182265,
+     "median_log_residual": 0.028109,
+     "mean_log_residual": 0.009464,
+     "median_ratio": 0.972283,
+     "mean_ratio": 1.039306,
+     "weighted_mean_ratio": 0.959418,
+     "cod": 22.904746,
+     "prd": 1.083267,
+     "prb": -0.112116,
+     "prb_ci": [
+      -0.118178,
+      -0.106054
+     ],
+     "vei": -38.573097,
+     "vei_ci": [
+      -41.744844,
+      -35.40135
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.302285,
+     "vei_median_ratio_last_group": 0.927246,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    },
+    "basic_b": {
+     "n": 17314,
+     "rmse_log": 0.298296,
+     "mae_log": 0.20903,
+     "r2_log": 0.813299,
+     "mdape_pct": 14.086139,
+     "median_log_residual": -0.01335,
+     "mean_log_residual": -0.03817,
+     "median_ratio": 1.013439,
+     "mean_ratio": 1.091162,
+     "weighted_mean_ratio": 1.003175,
+     "cod": 23.351314,
+     "prd": 1.087708,
+     "prb": -0.124424,
+     "prb_ci": [
+      -0.130851,
+      -0.117996
+     ],
+     "vei": -43.487626,
+     "vei_ci": [
+      -46.793954,
+      -40.181298
+     ],
+     "vei_groups": 10,
+     "vei_outcome": "regressive (not acceptable)",
+     "vei_median_ratio_first_group": 1.413796,
+     "vei_median_ratio_last_group": 0.973076,
+     "meets": {
+      "cod": false,
+      "prd": false,
+      "prb": false,
+      "vei": false
+     }
+    }
+   }
+  },
+  "pooled": {
+   "full_a": {
+    "n": 173301,
+    "rmse_log": 0.300053,
+    "mae_log": 0.209773,
+    "r2_log": 0.840284,
+    "mdape_pct": 13.85925,
+    "median_log_residual": 0.01768,
+    "mean_log_residual": -0.002697,
+    "median_ratio": 0.982475,
+    "mean_ratio": 1.052825,
+    "weighted_mean_ratio": 0.973586,
+    "cod": 23.074527,
+    "prd": 1.081389,
+    "prb": -0.109709,
+    "prb_ci": [
+     -0.11122,
+     -0.108197
+    ],
+    "vei": -37.69363,
+    "vei_ci": [
+     -38.817057,
+     -36.570202
+    ],
+    "vei_groups": 10,
+    "vei_outcome": "regressive (not acceptable)",
+    "vei_median_ratio_first_group": 1.335828,
+    "vei_median_ratio_last_group": 0.965497,
+    "meets": {
+     "cod": false,
+     "prd": false,
+     "prb": false,
+     "vei": false
+    }
+   },
+   "basic_a": {
+    "n": 173301,
+    "rmse_log": 0.303259,
+    "mae_log": 0.211983,
+    "r2_log": 0.836854,
+    "mdape_pct": 14.002061,
+    "median_log_residual": 0.018361,
+    "mean_log_residual": -0.002375,
+    "median_ratio": 0.981806,
+    "mean_ratio": 1.053954,
+    "weighted_mean_ratio": 0.972638,
+    "cod": 23.406775,
+    "prd": 1.083603,
+    "prb": -0.112399,
+    "prb_ci": [
+     -0.113969,
+     -0.11083
+    ],
+    "vei": -38.180703,
+    "vei_ci": [
+     -39.317335,
+     -37.044072
+    ],
+    "vei_groups": 10,
+    "vei_outcome": "regressive (not acceptable)",
+    "vei_median_ratio_first_group": 1.338522,
+    "vei_median_ratio_last_group": 0.963661,
+    "meets": {
+     "cod": false,
+     "prd": false,
+     "prb": false,
+     "vei": false
+    }
+   },
+   "full_b": {
+    "n": 105695,
+    "rmse_log": 0.296017,
+    "mae_log": 0.208658,
+    "r2_log": 0.817881,
+    "mdape_pct": 14.075861,
+    "median_log_residual": 0.023335,
+    "mean_log_residual": 0.004512,
+    "median_ratio": 0.976935,
+    "mean_ratio": 1.043824,
+    "weighted_mean_ratio": 0.968885,
+    "cod": 22.789435,
+    "prd": 1.077346,
+    "prb": -0.104237,
+    "prb_ci": [
+     -0.106339,
+     -0.102134
+    ],
+    "vei": -32.190905,
+    "vei_ci": [
+     -33.55741,
+     -30.824401
+    ],
+    "vei_groups": 10,
+    "vei_outcome": "regressive (not acceptable)",
+    "vei_median_ratio_first_group": 1.265863,
+    "vei_median_ratio_last_group": 0.951378,
+    "meets": {
+     "cod": false,
+     "prd": false,
+     "prb": false,
+     "vei": false
+    }
+   },
+   "basic_b": {
+    "n": 105695,
+    "rmse_log": 0.298901,
+    "mae_log": 0.209693,
+    "r2_log": 0.814314,
+    "mdape_pct": 14.121135,
+    "median_log_residual": -5.1e-05,
+    "mean_log_residual": -0.022941,
+    "median_ratio": 1.000051,
+    "mean_ratio": 1.074511,
+    "weighted_mean_ratio": 0.992442,
+    "cod": 23.328331,
+    "prd": 1.082693,
+    "prb": -0.116114,
+    "prb_ci": [
+     -0.118321,
+     -0.113907
+    ],
+    "vei": -35.376321,
+    "vei_ci": [
+     -36.775747,
+     -33.976895
+    ],
+    "vei_groups": 10,
+    "vei_outcome": "regressive (not acceptable)",
+    "vei_median_ratio_first_group": 1.326796,
+    "vei_median_ratio_last_group": 0.973015,
+    "meets": {
+     "cod": false,
+     "prd": false,
+     "prb": false,
+     "vei": false
+    }
+   }
+  }
+ },
+ "gain_importance": {
+  "note": "Share of each saved point model's total split gain (LightGBM gain importance) carried by its categorical inputs together, and its five inputs with the most gain. Gain measures what the trees split on, not causal importance.",
+  "2021": {
+   "full_a": {
+    "inputs": 113,
+    "categorical_share": 0.755148,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.411435
+     ],
+     [
+      "char_bldg_sf",
+      0.114872
+     ],
+     [
+      "meta_nbhd_code",
+      0.103279
+     ],
+     [
+      "meta_township_code",
+      0.094331
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.089807
+     ]
+    ]
+   },
+   "full_b": {
+    "inputs": 113,
+    "categorical_share": 0.764387,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.417702
+     ],
+     [
+      "char_bldg_sf",
+      0.111467
+     ],
+     [
+      "meta_nbhd_code",
+      0.104767
+     ],
+     [
+      "meta_township_code",
+      0.095104
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.091303
+     ]
+    ]
+   },
+   "basic_a": {
+    "inputs": 25,
+    "categorical_share": 0.51178,
+    "top": [
+     [
+      "meta_township_code",
+      0.422489
+     ],
+     [
+      "loc_latitude",
+      0.135998
+     ],
+     [
+      "char_bldg_sf",
+      0.133116
+     ],
+     [
+      "loc_longitude",
+      0.115801
+     ],
+     [
+      "meta_class",
+      0.048348
+     ]
+    ]
+   },
+   "basic_b": {
+    "inputs": 25,
+    "categorical_share": 0.543942,
+    "top": [
+     [
+      "meta_township_code",
+      0.449537
+     ],
+     [
+      "loc_latitude",
+      0.139129
+     ],
+     [
+      "loc_longitude",
+      0.115337
+     ],
+     [
+      "char_bldg_sf",
+      0.112179
+     ],
+     [
+      "meta_class",
+      0.05775
+     ]
+    ]
+   }
+  },
+  "2022": {
+   "full_a": {
+    "inputs": 113,
+    "categorical_share": 0.732838,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.391234
+     ],
+     [
+      "char_bldg_sf",
+      0.122831
+     ],
+     [
+      "meta_nbhd_code",
+      0.10279
+     ],
+     [
+      "meta_township_code",
+      0.091129
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.089388
+     ]
+    ]
+   },
+   "full_b": {
+    "inputs": 113,
+    "categorical_share": 0.747151,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.394549
+     ],
+     [
+      "char_bldg_sf",
+      0.11846
+     ],
+     [
+      "meta_nbhd_code",
+      0.100803
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.097059
+     ],
+     [
+      "meta_township_code",
+      0.092719
+     ]
+    ]
+   },
+   "basic_a": {
+    "inputs": 25,
+    "categorical_share": 0.485807,
+    "top": [
+     [
+      "meta_township_code",
+      0.403097
+     ],
+     [
+      "char_bldg_sf",
+      0.153075
+     ],
+     [
+      "loc_latitude",
+      0.131342
+     ],
+     [
+      "loc_longitude",
+      0.108221
+     ],
+     [
+      "meta_class",
+      0.043175
+     ]
+    ]
+   },
+   "basic_b": {
+    "inputs": 25,
+    "categorical_share": 0.498924,
+    "top": [
+     [
+      "meta_township_code",
+      0.414783
+     ],
+     [
+      "char_bldg_sf",
+      0.148245
+     ],
+     [
+      "loc_latitude",
+      0.134014
+     ],
+     [
+      "loc_longitude",
+      0.11094
+     ],
+     [
+      "meta_class",
+      0.044185
+     ]
+    ]
+   }
+  },
+  "2023": {
+   "full_a": {
+    "inputs": 113,
+    "categorical_share": 0.717567,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.380701
+     ],
+     [
+      "char_bldg_sf",
+      0.13397
+     ],
+     [
+      "meta_nbhd_code",
+      0.099637
+     ],
+     [
+      "meta_township_code",
+      0.090789
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.088879
+     ]
+    ]
+   },
+   "full_b": {
+    "inputs": 113,
+    "categorical_share": 0.721677,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.381898
+     ],
+     [
+      "char_bldg_sf",
+      0.133623
+     ],
+     [
+      "meta_nbhd_code",
+      0.096983
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.093134
+     ],
+     [
+      "meta_township_code",
+      0.089848
+     ]
+    ]
+   },
+   "basic_a": {
+    "inputs": 25,
+    "categorical_share": 0.476939,
+    "top": [
+     [
+      "meta_township_code",
+      0.392589
+     ],
+     [
+      "char_bldg_sf",
+      0.168541
+     ],
+     [
+      "loc_latitude",
+      0.126088
+     ],
+     [
+      "loc_longitude",
+      0.10256
+     ],
+     [
+      "meta_class",
+      0.044901
+     ]
+    ]
+   },
+   "basic_b": {
+    "inputs": 25,
+    "categorical_share": 0.48228,
+    "top": [
+     [
+      "meta_township_code",
+      0.397777
+     ],
+     [
+      "char_bldg_sf",
+      0.165298
+     ],
+     [
+      "loc_latitude",
+      0.129418
+     ],
+     [
+      "loc_longitude",
+      0.103947
+     ],
+     [
+      "meta_class",
+      0.045516
+     ]
+    ]
+   }
+  },
+  "2024": {
+   "full_a": {
+    "inputs": 113,
+    "categorical_share": 0.712187,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.383787
+     ],
+     [
+      "char_bldg_sf",
+      0.153008
+     ],
+     [
+      "meta_nbhd_code",
+      0.094359
+     ],
+     [
+      "meta_township_code",
+      0.092181
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.08263
+     ]
+    ]
+   },
+   "full_b": {
+    "inputs": 113,
+    "categorical_share": 0.720059,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.385685
+     ],
+     [
+      "char_bldg_sf",
+      0.153548
+     ],
+     [
+      "meta_nbhd_code",
+      0.095501
+     ],
+     [
+      "meta_township_code",
+      0.093725
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.084999
+     ]
+    ]
+   },
+   "basic_a": {
+    "inputs": 25,
+    "categorical_share": 0.483315,
+    "top": [
+     [
+      "meta_township_code",
+      0.399957
+     ],
+     [
+      "char_bldg_sf",
+      0.180382
+     ],
+     [
+      "loc_latitude",
+      0.123449
+     ],
+     [
+      "loc_longitude",
+      0.097868
+     ],
+     [
+      "meta_class",
+      0.043555
+     ]
+    ]
+   },
+   "basic_b": {
+    "inputs": 25,
+    "categorical_share": 0.485825,
+    "top": [
+     [
+      "meta_township_code",
+      0.402059
+     ],
+     [
+      "char_bldg_sf",
+      0.181087
+     ],
+     [
+      "loc_latitude",
+      0.123013
+     ],
+     [
+      "loc_longitude",
+      0.100161
+     ],
+     [
+      "meta_class",
+      0.045018
+     ]
+    ]
+   }
+  },
+  "2025": {
+   "full_a": {
+    "inputs": 113,
+    "categorical_share": 0.715589,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.386114
+     ],
+     [
+      "char_bldg_sf",
+      0.156692
+     ],
+     [
+      "meta_township_code",
+      0.093333
+     ],
+     [
+      "meta_nbhd_code",
+      0.088781
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.087283
+     ]
+    ]
+   },
+   "full_b": {
+    "inputs": 113,
+    "categorical_share": 0.722018,
+    "top": [
+     [
+      "loc_school_secondary_district_geoid",
+      0.390438
+     ],
+     [
+      "char_bldg_sf",
+      0.155843
+     ],
+     [
+      "meta_township_code",
+      0.094657
+     ],
+     [
+      "meta_nbhd_code",
+      0.091432
+     ],
+     [
+      "loc_school_elementary_district_geoid",
+      0.086684
+     ]
+    ]
+   },
+   "basic_a": {
+    "inputs": 25,
+    "categorical_share": 0.489319,
+    "top": [
+     [
+      "meta_township_code",
+      0.404033
+     ],
+     [
+      "char_bldg_sf",
+      0.187502
+     ],
+     [
+      "loc_latitude",
+      0.120705
+     ],
+     [
+      "loc_longitude",
+      0.095533
+     ],
+     [
+      "meta_class",
+      0.044072
+     ]
+    ]
+   },
+   "basic_b": {
+    "inputs": 25,
+    "categorical_share": 0.493966,
+    "top": [
+     [
+      "meta_township_code",
+      0.408573
+     ],
+     [
+      "char_bldg_sf",
+      0.187391
+     ],
+     [
+      "loc_latitude",
+      0.121445
+     ],
+     [
+      "loc_longitude",
+      0.095307
+     ],
+     [
+      "meta_class",
+      0.04538
+     ]
+    ]
+   }
+  }
  }
 }

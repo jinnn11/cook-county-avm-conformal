@@ -219,6 +219,27 @@ Validated test sales, 2021-2025 pooled.
 | Basic 25-feature model, arm B (R3) | 0.313 | 15.5% | 0.004 | 24.7 | 1.085 | -0.105 |
 <!-- END GENERATED: r2_r3 -->
 
+The full model has 113 inputs and the basic model 25 (coordinates, sale day, class, township and 20
+characteristics of the home and lot; `configs/features.yaml`), with the same frozen settings. The
+table below compares their accuracy on next-year sales and on each arm's own calibration sales, and
+the last bullet says where the full model's split gain goes. Robustness check R3 reads the
+basic-versus-full comparison as one between feature sets, not between a weak and a strong model
+(PREREGISTRATION.md, Amendment 2).
+
+<!-- BEGIN GENERATED: full_vs_basic -->
+Validated sales. Next-year: test sales of 2021-2025, pooled. Calibration rows: each arm's own calibration sales, pooled over the five origins (arm A: held-out homes inside the fitting window; arm B: July-December of t-1, forecast up to six months ahead).
+
+| Arm | Next-year RMSE, full | basic | Full lower by | Years full is lower | MdAPE, full | basic | Calibration-row RMSE, full | basic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arm A | 0.3003 | 0.3036 | 1.1% | 4 of 5 | 14.89% | 14.78% | 0.3001 | 0.3033 |
+| Arm B | 0.3106 | 0.3129 | 0.7% | 3 of 5 | 15.61% | 15.54% | 0.2960 | 0.2989 |
+
+- The full model's next-year RMSE is within 1.1% of the basic model's on both arms.
+- Pooled over 2021-2025, the full model's next-year RMSE of log price is 1.1% lower than the basic model's for arm A and 0.7% lower for arm B, while its MdAPE is higher on both arms.
+- On arm A's calibration homes, which lie inside the fitting window (no forecast), the full model's RMSE is 0.6% to 1.3% lower than the basic model's across the five origins; on arm B's calibration half-year it is between 0.1% higher and 2.3% lower.
+- In the ten full models of 2021-2025 (both arms), categorical inputs carry 71% to 76% of the split gain; the input with the most gain is `loc_school_secondary_district_geoid` in 10 of 10 models (38% to 42% of the gain).
+<!-- END GENERATED: full_vs_basic -->
+
 <!-- BEGIN GENERATED: trend -->
 Trends in log points per year (x 100; about % per year): 12 x the Theil-Sen slope of the monthly medians over the last 24 months of each fitting window.
 
@@ -262,6 +283,10 @@ in RESULTS.md once they exist.
   validation regime changed for 2025 sales. Training uses the same algorithmic flag in every year.
 - **Five test years** are few market regimes, and the forecasts assume the last 24 months' trend
   continues for up to 18 months.
+- **The extra features add little accuracy.** The 113-feature model is barely more accurate than
+  the 25-feature basic model, next year and on its own calibration sales, and most of its split
+  gain goes to its categorical inputs, led by a school-district code (section "Trend correction and
+  the basic model").
 
 ## Ethical considerations
 

@@ -21,12 +21,14 @@ its 1st percentile there); and the basic 25-feature model on both arms (R3). Eve
 LightGBM text under data/models/origin_<t>/ with a JSON sidecar, after its inputs are checked
 against the whitelist; a fit whose parameters, input columns, input content (feature matrix,
 category dictionary, target and dates) and rows match a saved model is loaded instead, so an
-interrupted run resumes and a changed input is always refit. Predictions for the calibration and test rows go to
-data/predictions/origin_<t>.parquet (git-ignored).
+interrupted run resumes and a changed input is always refit. Predictions for the calibration and
+test rows go to data/predictions/origin_<t>.parquet (git-ignored).
 
 --metrics writes results/point_metrics.json: RMSE, MAE, R-squared and MdAPE, and the IAAO ratio
 study (COD, PRD, PRB, VEI) by test year, pooled, and by predicted-price decile, on validated and on
-all test sales, with the trend correction on and off; plus each model's trend slopes and rounds.
+all test sales, with the trend correction on and off; each model's trend slopes and rounds; each
+point model's accuracy on its own arm's calibration sales; and each point model's split-gain
+shares (categorical inputs together, and its top five inputs).
 """
 
 from __future__ import annotations
@@ -65,6 +67,14 @@ MODEL_SPECS: dict[str, tuple[str, str, str, float | None]] = {
 }
 TUNING_MODELS = ("full_a", "full_b")
 POINT_MODELS = ("full_a", "full_b", "basic_a", "basic_b")
+# each point model's own calibration rows: arm A's held-out homes inside the window, arm B's
+# July-December of t-1 (forecast up to six months ahead)
+CALIBRATION_ROWS = {
+    "full_a": "in_cal_a",
+    "basic_a": "in_cal_a",
+    "full_b": "in_cal_b",
+    "basic_b": "in_cal_b",
+}
 
 
 def log(msg: str) -> None:
@@ -528,6 +538,34 @@ def point_metrics(y: np.ndarray, yhat: np.ndarray, price: np.ndarray) -> dict[st
     return out
 
 
+def calibration_metrics(pr: pd.DataFrame) -> dict[str, Any]:
+    """Point metrics of each point model on its own arm's calibration rows (all validated)."""
+    out = {}
+    for name, col in CALIBRATION_ROWS.items():
+        s = pr[pr[col]]
+        out[name] = point_metrics(s["y"].to_numpy(), s[name].to_numpy(), s["price"].to_numpy())
+    return out
+
+
+def gain_shares(t: int, names: tuple[str, ...], top: int = 5) -> dict[str, Any]:
+    """Share of each saved model's total split gain by input: the categorical inputs together and
+    the `top` inputs with the most gain."""
+    cats = set(F.categorical_features(F.load_upstream_schema(2026)))
+    out: dict[str, Any] = {}
+    for name in names:
+        path = P.MODEL_DIR / f"origin_{t}" / f"{name}.txt"
+        booster = lgb.Booster(model_file=str(path))
+        gain = np.asarray(booster.feature_importance(importance_type="gain"), dtype=float)
+        share = dict(zip(booster.feature_name(), gain / gain.sum(), strict=True))
+        order = sorted(share, key=lambda c: (-share[c], c))
+        out[name] = {
+            "inputs": len(share),
+            "categorical_share": float(sum(v for c, v in share.items() if c in cats)),
+            "top": [[c, float(share[c])] for c in order[:top]],
+        }
+    return out
+
+
 def rounded(obj: Any, digits: int = 6) -> Any:
     if isinstance(obj, float):
         return round(obj, digits) if np.isfinite(obj) else None
@@ -547,6 +585,9 @@ def run_metrics(cfg: dict[str, Any]) -> None:
     pooled_parts: dict[str, list[pd.DataFrame]] = {}
     trend: dict[str, Any] = {}
     fits: dict[str, Any] = {}
+    calibration: dict[str, Any] = {}
+    calibration_parts: list[pd.DataFrame] = []
+    gains: dict[str, Any] = {}
     for t in years:
         pr = pd.read_parquet(P.PRED_DIR / f"origin_{t}.parquet")
         cuts = G.decile_cuts(pr.loc[pr["in_cal_b"], "full_b"].to_numpy(), k)
@@ -574,6 +615,9 @@ def run_metrics(cfg: dict[str, Any]) -> None:
                         for dd, g in s.groupby("decile", sort=True)
                     ]
         pooled_parts.setdefault("test", []).append(test)
+        calibration[str(t)] = calibration_metrics(pr)
+        calibration_parts.append(pr[pr["in_cal_a"] | pr["in_cal_b"]])
+        gains[str(t)] = gain_shares(t, POINT_MODELS)
         trend[str(t)], fits[str(t)] = {}, {}
         for side_path in sorted((P.MODEL_DIR / f"origin_{t}").glob("*.json")):
             side = json.loads(side_path.read_text())
@@ -651,6 +695,26 @@ def run_metrics(cfg: dict[str, Any]) -> None:
         "pooled_by_decile": pooled_by_decile,
         "trend": trend,
         "fits": fits,
+        "calibration_rows": {
+            "note": (
+                "Accuracy of each point model on its own arm's calibration sales (validated): arm "
+                "A's are PIN-held-out homes inside the fitting window, predicted at their own sale "
+                "day with no trend correction (no forecast); arm B's are July-December of t-1, "
+                "forecast up to six months past its fitting window with the trend correction. "
+                "Pooled = the five origins' calibration rows together (a sale can count in "
+                "several origins)."
+            ),
+            "by_origin": calibration,
+            "pooled": calibration_metrics(pd.concat(calibration_parts, ignore_index=True)),
+        },
+        "gain_importance": {
+            "note": (
+                "Share of each saved point model's total split gain (LightGBM gain importance) "
+                "carried by its categorical inputs together, and its five inputs with the most "
+                "gain. Gain measures what the trees split on, not causal importance."
+            ),
+            **gains,
+        },
     }
     (RESULTS_DIR / "point_metrics.json").write_text(json.dumps(rounded(out), indent=1) + "\n")
     log("wrote results/point_metrics.json")

@@ -235,6 +235,113 @@ def block_r2_r3(pm: dict) -> str:
     return "Validated test sales, 2021-2025 pooled.\n\n" + table(head, rows, align="lrrrrrr")
 
 
+def rel_words(v: float) -> str:
+    """A relative RMSE difference (positive = the full model lower) in words."""
+    return f"{v:.1f}% lower" if v >= 0 else f"{-v:.1f}% higher"
+
+
+def rel_range(values: list[float]) -> str:
+    """A range of relative RMSE differences (positive = the full model lower) in words."""
+    lo, hi = min(values), max(values)
+    if lo >= 0:
+        return f"{lo:.1f}% to {hi:.1f}% lower"
+    if hi <= 0:
+        return f"{-hi:.1f}% to {-lo:.1f}% higher"
+    return f"between {-lo:.1f}% higher and {hi:.1f}% lower"
+
+
+def mdape_words(pooled: dict) -> str:
+    """'higher on both arms', 'lower on both arms' or the direction for each arm."""
+    side = {
+        arm: "lower"
+        if pooled[f"full_{arm}"]["validated"]["mdape_pct"]
+        < pooled[f"basic_{arm}"]["validated"]["mdape_pct"]
+        else "higher"
+        for arm in ("a", "b")
+    }
+    if side["a"] == side["b"]:
+        return f"{side['a']} on both arms"
+    return f"{side['a']} for arm A and {side['b']} for arm B"
+
+
+def block_full_vs_basic(pm: dict) -> str:
+    """How much the 113-feature model gains over the basic 25-feature model (decisions.md, 66):
+    next-year accuracy, accuracy on each arm's own calibration rows, and where its split gain goes."""
+    pooled, cal = pm["pooled_2021_2025"], pm["calibration_rows"]
+    rows, rel = [], {}
+    for arm in ("a", "b"):
+        full, basic = pooled[f"full_{arm}"]["validated"], pooled[f"basic_{arm}"]["validated"]
+        wins = sum(
+            pm["by_year"][t][f"full_{arm}"]["validated"]["rmse_log"]
+            < pm["by_year"][t][f"basic_{arm}"]["validated"]["rmse_log"]
+            for t in YEARS
+        )
+        rel[arm] = 100 * (1 - full["rmse_log"] / basic["rmse_log"])
+        rows.append(
+            [
+                f"Arm {arm.upper()}",
+                f(full["rmse_log"], 4),
+                f(basic["rmse_log"], 4),
+                pct(rel[arm]),
+                f"{wins} of 5",
+                pct(full["mdape_pct"], 2),
+                pct(basic["mdape_pct"], 2),
+                f(cal["pooled"][f"full_{arm}"]["rmse_log"], 4),
+                f(cal["pooled"][f"basic_{arm}"]["rmse_log"], 4),
+            ]
+        )
+    head = [
+        "Arm",
+        "Next-year RMSE, full",
+        "basic",
+        "Full lower by",
+        "Years full is lower",
+        "MdAPE, full",
+        "basic",
+        "Calibration-row RMSE, full",
+        "basic",
+    ]
+    cal_rel = {
+        arm: [
+            100
+            * (
+                1
+                - cal["by_origin"][t][f"full_{arm}"]["rmse_log"]
+                / cal["by_origin"][t][f"basic_{arm}"]["rmse_log"]
+            )
+            for t in YEARS
+        ]
+        for arm in ("a", "b")
+    }
+    gains = [pm["gain_importance"][t][m] for t in YEARS for m in ("full_a", "full_b")]
+    cat = [g["categorical_share"] * 100 for g in gains]
+    tops = [g["top"][0][0] for g in gains]
+    lead = min(set(tops), key=lambda c: (-tops.count(c), c))  # most common; ties by name
+    lead_share = [100 * g["top"][0][1] for g in gains if g["top"][0][0] == lead]
+    lines = [
+        f"- The full model's next-year RMSE is within {max(abs(v) for v in rel.values()):.1f}% "
+        "of the basic model's on both arms.",
+        f"- Pooled over 2021-2025, the full model's next-year RMSE of log price is "
+        f"{rel_words(rel['a'])} than the basic model's for arm A and {rel_words(rel['b'])} for "
+        f"arm B, while its MdAPE is {mdape_words(pooled)}.",
+        f"- On arm A's calibration homes, which lie inside the fitting window (no forecast), the "
+        f"full model's RMSE is {rel_range(cal_rel['a'])} than the basic model's across the five "
+        f"origins; on arm B's calibration half-year it is {rel_range(cal_rel['b'])}.",
+        f"- In the ten full models of 2021-2025 (both arms), categorical inputs carry "
+        f"{min(cat):.0f}% to {max(cat):.0f}% of the split gain; the input with the most gain is "
+        f"`{lead}` in {tops.count(lead)} of 10 models ({min(lead_share):.0f}% to "
+        f"{max(lead_share):.0f}% of the gain).",
+    ]
+    return (
+        "Validated sales. Next-year: test sales of 2021-2025, pooled. Calibration rows: each arm's "
+        "own calibration sales, pooled over the five origins (arm A: held-out homes inside the "
+        "fitting window; arm B: July-December of t-1, forecast up to six months ahead).\n\n"
+        + table(head, rows, align="lrrrrrrrr")
+        + "\n\n"
+        + "\n".join(lines)
+    )
+
+
 def block_trend(pm: dict) -> str:
     rows = []
     for t in YEARS:
@@ -299,6 +406,7 @@ def main() -> int:
         "ratio_summary": block_ratio_summary(pm),
         "by_decile": block_decile(pm),
         "r2_r3": block_r2_r3(pm),
+        "full_vs_basic": block_full_vs_basic(pm),
         "trend": block_trend(pm),
         "rounds": block_rounds(pm),
     }
