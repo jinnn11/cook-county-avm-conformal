@@ -8,8 +8,9 @@ LightGBM model, its tuning on a separate 2020 origin, its next-year accuracy and
 against IAAO guidance are in [MODEL_CARD.md](MODEL_CARD.md). The conformal intervals are built for
 2021-2025, with a first coverage table that has no confidence intervals yet
 (`results/coverage_first.json`). The block bootstrap and the pre-registered readouts come next, and
-this README will report results only from `results/*.json`. [RESULTS.md](RESULTS.md) lists the pre-registration commit and
-its one amendment, made before any model.
+this README will report results only from `results/*.json`. [RESULTS.md](RESULTS.md) lists the
+pre-registration commit and its two amendments: the first made before any model, the second before
+any interval or coverage result of robustness check R3.
 
 ## The question
 
@@ -20,7 +21,7 @@ predicted-price decile, township and income group, how much of any gap comes fro
 what it costs in interval width to keep every price tier near the target, and how much the
 assessor-standard evaluation sample (validated sales only) flatters coverage. The hypotheses,
 metrics, decision rules and fallbacks are fixed in [PREREGISTRATION.md](PREREGISTRATION.md),
-with a clarifying amendment appended before any model was fitted.
+with dated amendments appended below the registered text.
 
 ## Data
 
@@ -34,18 +35,21 @@ in [DATA.md](DATA.md); prior work is in [docs/prior_work.md](docs/prior_work.md)
 ## Reproduce
 
 ```bash
-make setup   # uv sync (Python 3.12)
-make data    # version check, column-selective fetch, filters, contract tests, DATA.md tables
-make tune    # 2020 tuning origin only: 32-configuration LightGBM grid -> configs/frozen.yaml
-make point   # 2021-2025 point, quantile, sigma-hat and basic models; point metrics; MODEL_CARD.md
-make test    # fast tests, as in CI
+make setup       # uv sync (Python 3.12), with the MAPIE/crepes cross-check extra
+make data        # version check, column-selective fetch, filters, contract tests, DATA.md tables
+make tune        # 2020 tuning origin only: 32-configuration LightGBM grid, then ACI gamma and
+                 # TCP rho on the 2020 models' predictions -> configs/frozen.yaml
+make point       # 2021-2025 point, quantile, sigma-hat and basic models; metrics; MODEL_CARD.md
+make intervals   # every interval method for 2021-2025; first coverage table (no CIs yet)
+make test        # fast tests, as in CI
+make fresh-check # CI's steps on a fresh clone of HEAD (no data/), to catch untracked dependencies
 ```
 
 LightGBM on macOS needs OpenMP (`brew install libomp`). Thread pools are capped at 5.
 
 ## Limitations noted so far
 
-The full list comes with the results. Known from the data work:
+The full list comes with the results. Known from the data and interval work:
 
 - **Mild look-ahead in yearly joined features.** The ACS columns are excluded because they are
   joined by sale year ([DATA.md](DATA.md), section 7), but some kept features are also yearly
@@ -58,6 +62,12 @@ The full list comes with the results. Known from the data work:
 - **Validation flags define the sample,** and the CCAO's validation regime changed for 2025 sales
   (human review; [DATA.md](DATA.md), section 6). The primary flag is the algorithmic one in every
   year.
+- **The adaptive method learns from a flag set with hindsight.** ACI-dec updates each price tier's
+  interval from the misses of validated sales two months earlier. The flag comes from CCAO
+  validation runs made after the sales (almost all in July 2026), so the method assumes that the
+  same flag would have been known two months after each sale. Scoring all sales with the same
+  updates (H3) shows how it covers the sales it did not learn from
+  ([docs/decisions.md](docs/decisions.md), item 73).
 - **The data may disappear.** The raw file cannot be redistributed; if the CCAO removes or replaces
   it, the version pins detect the change, but the pipeline can no longer be rerun from scratch.
 

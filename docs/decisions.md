@@ -368,3 +368,140 @@ A re-check of the step-1 work found the issues below; each entry gives the chang
     the width comes from the tuned LightGBM quantile models themselves. That they spread more in the
     cheapest tier than the spot check's model did is the most likely reason for the difference, but
     it is an inference: the spot check did not record its own spread (decision 72).
+
+## 2026-12-09 (corrections to steps 2 and 3)
+
+A re-check of the work of steps 2 and 3 found the issues below; each entry gives the change and
+its reason.
+
+64. **The fast suite failed on a fresh clone.**
+    `test_saved_models_use_only_whitelisted_columns` decided that the point models had run from the
+    tracked `results/point_metrics.json`, so a fresh clone (no `data/`) failed it, and so would CI.
+    It now decides from `data/predictions/origin_*.parquet`, which is git-ignored and written by the
+    same run as the models: it skips without them and still fails when predictions exist without
+    saved models. This replaces decision 36's trigger (`results/point_metrics.json` existing).
+    `make fresh-check` runs CI's steps (locked environment with the cross-check extra, ruff, fast
+    tests) on a clone of HEAD in a temporary directory; on HEAD after these fixes it is clean: ruff
+    passes and 123 fast tests pass, with 3 skipped for want of `data/` (the saved-model check, the
+    interim-file privacy check and the step-5 demo check). Step 6 runs it before the fresh-clone
+    `make all`. The step-3 line of PLAN.md ("111 fast + 23 slow tests pass") held only on a machine
+    with `data/`.
+65. **Tests of `build()` in `scripts/03_intervals.py`.** `tests/test_intervals.py`
+    builds a synthetic origin (arm-A-only, shared and arm-B-only calibration homes, 2021 test sales
+    with about 12% flagged) and checks: every method's bounds against an independent re-computation
+    (the ceil((n+1)(1-alpha))-th score written out, TCP's weights from the sale month to December of
+    t-1, rho = 1 giving SCP-A); decile cut points from arm B's calibration predictions, unchanged
+    when calibration prices are shuffled or arm-A-only predictions move; every non-ACI bound
+    unchanged when all test prices change; ACI unchanged when flagged test prices change, and
+    changed by April's validated prices only from June on; one ACI quantile per decile and month for
+    validated and flagged sales; arm-A methods blind to arm-B-only calibration rows and the reverse;
+    CQR's uncorrected quantile spread (decision 72); and the R2 and R3 column swaps keeping the
+    deciles. Each of twelve deliberate wiring errors, run on a copy of the script, makes at least
+    one test fail or error: ACI learning from flagged sales, with no reporting lag, or with flagged
+    sales kept on the first month's quantile; decile cut points from prices or from both calibration
+    sets, or a variant moving the decile reference; SCP-A calibrated on both calibration sets; TCP's
+    weights reversed, anchored at the window start or six months late; TCP centred on arm B; MCP-dec
+    at alpha/2. `variant_columns()` builds the column sets of the robustness variants and refuses to
+    swap the decile reference; `R2_COLUMNS` and `R3_COLUMNS` are the ones step 4 uses (R3 changes
+    only the point predictions: the quantile and sigma-hat models exist for the full feature set
+    only).
+66. **The full model is barely more accurate than the basic model.** Step 2 reported
+    both but did not say so. Pooled over 2021-2025 on validated sales, the full model's next-year
+    RMSE of log price is 0.3003 against 0.3036 for arm A (1.1% lower) and 0.3106 against 0.3129 for
+    arm B (0.7% lower); the basic model is lower in 2021 on arm A and in 2021 and 2024 on arm B
+    (`results/point_metrics.json`, `pooled_2021_2025`, `by_year`). On arm A's calibration homes,
+    inside the fitting window, the full model's RMSE is 0.6% to 1.3% lower across the five origins,
+    and on arm B's calibration half-year between 0.1% higher and 2.3% lower (`calibration_rows`). In
+    the ten full models, categorical inputs carry 71% to 76% of the split gain;
+    `loc_school_secondary_district_geoid` leads in all ten, with 38% to 42% alone
+    (`gain_importance`). MODEL_CARD.md now has a generated block (`full_vs_basic`) with these
+    comparisons, and a limitation saying the extra features add little accuracy; the block is built
+    from two new parts of `results/point_metrics.json`: `calibration_rows` (each point model's
+    accuracy on its own arm's calibration sales: arm A's held-out homes inside the window, arm B's
+    six months after its window) and `gain_importance` (each model's split-gain share of its
+    categorical inputs and its top five inputs). Further diagnostics on the 2020 origin (the
+    basic model, stronger categorical regularisation, categoricals as integer codes) were not
+    repeated, and nothing is retuned: the frozen settings stay. R3 keeps its registered comparison
+    and rule but is read as the sensitivity of the gap to the feature set, not to model strength
+    (PREREGISTRATION.md, Amendment 2, committed alone before any R3 interval or coverage existed,
+    with two same-day corrections, each committed alone: the R2/R3 column sets already existed,
+    contrary to its "no robustness code existed", and it had shortened a quotation). Fallback wording that presents the full model as the stronger one ("a basic model left an
+    A-point gap, and the full model leaves B points") is not used. A variant with stronger categorical regularisation, if a later step runs
+    one, is a labelled post-hoc check chosen on the 2020 origin only.
+67. **The tracked gamma and rho record is tested:** `results/tuning_conformal.json`
+    must use the 2020 origin, exactly the registered gamma and rho grids, the registered threshold
+    and minimum group size, selections that `choose()` reproduces, and the values in the conformal
+    block of `configs/frozen.yaml`. It runs on tracked files, so CI runs it too.
+68. **MAPIE and crepes cross-check.** `tests/test_crosscheck.py` compares the
+    in-house split conformal with MAPIE 1.6 (`SplitConformalRegressor`) and crepes 0.9
+    (`ConformalRegressor`), CQR with MAPIE (`ConformalizedQuantileRegressor`, symmetric correction,
+    which is Romano et al.'s CQR), and normalized and Mondrian split conformal with crepes, on
+    simulated data: all bounds agree to 1e-12. One convention differs: when (n+1)(1-alpha) is a
+    whole number, crepes takes one rank higher than the textbook rank, through floating-point error
+    in 1 - 0.9; MAPIE and the in-house code agree there. A test shows the case, and the other tests
+    use calibration sizes that avoid it. The tests skip without the `crosscheck` extra;
+    `make setup`, `make fresh-check` and CI install it, so they run everywhere the suite runs. The
+    pyproject comment now points to a file that exists.
+69. **Stale status text.** RESULTS.md no longer says no model has been fitted, and
+    the README's command list has `make intervals`, says that `make tune` also freezes gamma and
+    rho, and lists `make fresh-check`. Neither file holds a number.
+70. **The trend index's rows are tested on the saved models.** `trend_index`
+    refuses only rows after the window end, and arm A's calibration homes lie inside the window, so
+    only the caller (`fit_point_like` passes the fitting mask) kept them out. A slow test in
+    `tests/test_trend.py` now recomputes, for every saved model
+    with a trend (the 2020 origin's two models and the full and basic models of both arms for
+    2021-2025), the fitting rows of the window's last 24 months from `arm_a_masks` or `arm_b_masks`
+    and requires the sidecar's `trend.rows` to equal it, and, for arm A, to be smaller than the
+    count over all window rows of those months. An alternative (passing the calibration
+    mask into `trend_index` and asserting that it is disjoint from the trend rows) would still rely
+    on the caller passing the right mask; the test checks the saved models against masks recomputed
+    independently.
+71. **What `--tune` reads.** The docstring of `scripts/02_point_models.py` said no
+    2021-2025 row is read by `--tune`. Every run loads the whole filtered file, and the category
+    dictionary spans all years (decision 41: codes, never prices). It now says that, and that no
+    2020-2025 sale enters a fit, early stopping, a trend index or the grid's score; the 2020 sales
+    only get predictions, which `03_intervals.py --tune` scores. Building the dictionary from window
+    rows only was not adopted: it would change the category codes of every model, and a check found
+    the 2020 score unchanged with a pre-2020 dictionary.
+72. **Evidence for CQR-B's width in the cheapest decile.** Decision 63 said the
+    width comes from the quantile models spreading more in the cheapest tier than the spot check's
+    model did, but nothing in `results/` showed the spread. `results/intervals.json` now holds, for
+    CQR-B and MCQR-dec, the median spread of the quantile models (q95 - q05 in log points, before
+    the conformal correction) over validated test sales by decile and year
+    (`median_quantile_spread_by_decile`), and `results/coverage_first.json` the pooled spread by
+    decile (`pooled_median_quantile_spread_by_decile`) with, in each summary, the cheapest decile's
+    spread next to its median log width (`bottom_decile_median_quantile_spread`,
+    `bottom_decile_median_log_width`). Pooled over 2021-2025 on validated sales, the cheapest
+    decile's median spread is 1.545 log points against CQR-B's median log width of 1.646
+    (`methods.cqr_b.summary`), so the conformal correction adds little. Decision 63 now says this,
+    and calls the comparison with the spot check's model "most likely": the spot check did not
+    record its own quantile spread.
+73. **ACI-dec learns from a validation flag set with hindsight.** ACI-dec updates
+    each decile's alpha from the misses of validated sales two months earlier (decisions 20 and 59).
+    "Validated" is the CCAO's algorithmic flag, set by validation runs that compare each sale's
+    price with its peer group (DATA.md, section 5) and that ran after the sales: the `sv_run_id` of
+    almost every row starts with 2026-07-23, and a few 2017-2023 rows carry 2024-01-19. So ACI-dec
+    assumes that the flag known two months after a sale would have been the published one; a
+    real-time flag could differ, for example if the peer-group statistics include later sales. Two
+    things limit the effect: flagged test sales get the same monthly quantile as validated ones (so
+    the flag decides only what ACI learns from), and H3 scores all sales under the same alpha path,
+    which shows how the method covers the sales it did not learn from. A variant that learns from
+    all test sales needs no flag; if step 4 runs it, it is a labelled post-hoc sensitivity check. The
+    README's limitations state the assumption.
+74. **Model cache keys include the content of the inputs.** A fit key (decision
+    43) held the parameters, column names, row masks and the literal "log_price" (and sigma-hat's
+    target), but nothing else about the data, so a changed interim file or feature-matrix
+    construction with identical masks would have reloaded a stale model. `point.inputs_digest` now
+    hashes what every fit reads (the feature matrix as built, with `avmcp.data.content_fingerprint`;
+    the category dictionary, whose order sets LightGBM's category codes; the target; the sale dates)
+    together with `FEATURE_FRAME_VERSION`; `fit_key` requires this digest and also hashes the
+    version. The digest is salt-free (no salted ID is an input), like the manifest fingerprint
+    (decision 30). Bump the version whenever `feature_frame`, `category_levels` or the target change
+    meaning. This is used instead of the manifest's fingerprint of the interim file, which covers
+    columns no model reads and is only as current as the last `make data`. The new keys invalidated
+    every cached model, so `make tune` and the 2021-2025 fits were rerun: the 32 grid configurations
+    reproduced their scores and rounds, the same settings, gamma and rho were selected, all 52
+    LightGBM text models came out byte-identical (SHA-256) and all six prediction files identical
+    value for value, so the refit itself changed no tracked result. Wall-clock times differ between
+    runs: `results/runtime.json` now holds the refit's, so the seven minutes of decision 44
+    and the 24 minutes of PLAN.md's step-2 line describe the first run.
