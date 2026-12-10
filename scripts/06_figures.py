@@ -13,10 +13,12 @@ Figure 1 (figures/overview.tex, a standalone TikZ figure):
 Result plots (PDF plus 300-dpi PNG, one shared style in avmcp.plotting): coverage_by_year,
 validated_vs_all, township_coverage, miss_direction and income_quintile.
 
-Intervals in the plots are the paired block bootstrap's 95% intervals with neighbourhood x month
-blocks (results/bootstrap_ci.json, coverage_grid.json, secondary.json); the wider neighbourhood x
-year intervals that RESULTS.md reports for some H1-H4 numbers are not drawn. The red note in
-panel (b) quotes the H1 gap with its reported interval.
+Every interval drawn or quoted in the figures is the paired block bootstrap's 95% interval with
+neighbourhood x month blocks: from results/bootstrap_ci.json, coverage_grid.json and
+secondary.json, and for the H1-H4 numbers taken from headline.json (panel (b)'s note, panel (c),
+the flagged shares in validated_vs_all) their `ci_nbhd_month`. The wider neighbourhood x year
+intervals that RESULTS.md and the README report for some H1-H4 numbers (marked †) are not drawn;
+the README's caption of Figure 1 says so.
 """
 
 from __future__ import annotations
@@ -93,10 +95,11 @@ def panel_b(h: dict[str, Any], b: dict[str, Any]) -> Path:
     PL.nominal_line(ax, 1 - h["alpha"], f"{100 * (1 - h['alpha']):.0f}\\% target", x=10.35)
     a = h["H1"]["scp_a"]
     gap = a["gap_top_minus_bottom"]
+    lo, hi = gap["ci_nbhd_month"]
     note = (
         f"SCP-A covers {pct1(a['bottom_decile']['estimate'])} of the cheapest\n"
         f"decile vs {pct1(a['top_decile']['estimate'])} of the priciest: a gap of\n"
-        f"{pts(gap['estimate'])} points [{pts(gap['ci'][0])}, {pts(gap['ci'][1])}]"
+        f"{pts(gap['estimate'])} points [{pts(lo)}, {pts(hi)}]"
     )
     ax.annotate(
         note,
@@ -122,23 +125,30 @@ def panel_b(h: dict[str, Any], b: dict[str, Any]) -> Path:
     return path.with_suffix(".pdf")
 
 
-# label positions for panel (c): (x, y) of the text, chosen so labels clear points and bars
+# panel (c): label positions (x, y of the text) for the methods outside the zoomed cluster, and
+# for the cluster, label offsets in points from the marker with the text's alignment
 PANEL_C_LABELS = {
-    "aci_dec": (0.762, 0.862),
-    "mcp_dec": (0.662, 0.858),
-    "ncp_b": (0.662, 0.786),
-    "mcqr_dec": (0.762, 0.812),
-    "cqr_b": (0.762, 0.772),
-    "tcp": (0.958, 0.618),
-    "scp_a": (1.022, 0.618),
-    "scp_b": (0.958, 0.512),
+    "tcp": (0.955, 0.578),
+    "scp_a": (1.030, 0.578),
+    "scp_b": (0.955, 0.512),
 }
+PANEL_C_ZOOM_LABELS = {
+    "aci_dec": (0, 7.5, "center"),
+    "mcp_dec": (-5, 1.5, "right"),
+    "ncp_b": (-5, -5, "right"),
+    "mcqr_dec": (5, 3, "left"),
+    "cqr_b": (5, -3, "left"),
+}
+# where the zoomed view sits, in axes fractions of panel (c): [x0, y0, width, height]
+PANEL_C_INSET = [0.425, 0.37, 0.545, 0.44]
 
 
 def panel_c(h: dict[str, Any]) -> Path:
     """Each method by pooled median relative width (x) and worst decile-year coverage (y), the
     88% threshold, and the H2 reading: the winner if one qualifies, else the best worst
-    decile-year (the registered fallback)."""
+    decile-year (the registered fallback). The tier-aware methods sit close together, so a zoomed
+    view shows them apart. Whiskers are 95% neighbourhood x month block intervals, as in panel (b)
+    (RESULTS.md also gives the wider neighbourhood x year ones)."""
     lab = labels(h)
     h2 = h["H2"]
     cands = {c["method"]: c for c in h2["candidates"]}
@@ -147,28 +157,38 @@ def panel_c(h: dict[str, Any]) -> Path:
     thr = h2["threshold"]
     ax.axhspan(thr, 0.95, color="#F3F4F6", lw=0, zorder=0.5)
     PL.nominal_line(ax, thr, None)
-    for m, c in cands.items():
-        x, y = c["median_rel_width"], c["worst_decile_year"]["estimate"]
-        xl, xh = c["median_rel_width_interval"]["ci"]
-        yl, yh = c["worst_decile_year"]["ci"]
+    zoom = [m for m in cands if m in PANEL_C_ZOOM_LABELS]
+    axz = ax.inset_axes(PANEL_C_INSET, zorder=6)
+
+    def xy(c: dict[str, Any]) -> tuple[float, float, list[float], list[float]]:
+        return (
+            c["median_rel_width"],
+            c["worst_decile_year"]["estimate"],
+            c["median_rel_width_interval"]["ci_nbhd_month"],
+            c["worst_decile_year"]["ci_nbhd_month"],
+        )
+
+    def point(a, m: str, c: dict[str, Any], lw: float, ms: float) -> None:
+        x, y, (xl, xh), (yl, yh) = xy(c)
         st = PL.METHOD_STYLE[m]
         col = st["color"]
-        ax.errorbar(
+        a.errorbar(
             x,
             y,
             xerr=[[x - xl], [xh - x]],
             yerr=[[y - yl], [yh - y]],
             fmt="none",
             ecolor=col,
-            elinewidth=0.7,
+            elinewidth=lw,
+            alpha=0.75,
             capsize=0,
             zorder=3,
         )
-        ax.plot(
+        a.plot(
             x,
             y,
             marker=st["marker"],
-            ms=4.6 if m == best else 3.8,
+            ms=ms + (0.8 if m == best else 0.0),
             color=col,
             markerfacecolor=col if st["filled"] else "white",
             markeredgecolor=PL.INK if m == best else col,
@@ -176,12 +196,20 @@ def panel_c(h: dict[str, Any]) -> Path:
             ls="none",
             zorder=4,
         )
-        tx, ty = PANEL_C_LABELS[m]
-        text = lab[m]
+
+    def text_of(m: str) -> str:
         if m == best:
-            text = f"\\textbf{{{lab[m]}}}: best, {pct1(y)}"
+            return f"\\textbf{{{lab[m]}}}: best, {pct1(cands[m]['worst_decile_year']['estimate'])}"
+        return lab[m]
+
+    for m, c in cands.items():
+        point(ax, m, c, 0.6, 3.0 if m in zoom else 3.8)
+        if m in zoom:
+            continue
+        x, y = c["median_rel_width"], c["worst_decile_year"]["estimate"]
+        tx, ty = PANEL_C_LABELS[m]
         ax.annotate(
-            text,
+            text_of(m),
             xy=(x, y),
             xytext=(tx, ty),
             ha="left" if tx > x else "right",
@@ -191,7 +219,39 @@ def panel_c(h: dict[str, Any]) -> Path:
             arrowprops={"arrowstyle": "-", "color": PL.GREY_LIGHT, "lw": 0.6, "shrinkB": 2.5},
             zorder=5,
         )
-    ax.set_xlim(0.55, 1.10)
+    # the zoomed view: every cluster method with its whiskers, labelled next to its marker
+    for m in zoom:
+        point(axz, m, cands[m], 0.8, 3.8)
+        x, y = cands[m]["median_rel_width"], cands[m]["worst_decile_year"]["estimate"]
+        dx, dy, ha = PANEL_C_ZOOM_LABELS[m]
+        axz.annotate(
+            text_of(m),
+            xy=(x, y),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            ha=ha,
+            va="center",
+            fontsize=PL.TINY,
+            color=PL.INK,
+            zorder=5,
+        )
+    xs = [v for m in zoom for v in xy(cands[m])[2]]
+    ys = [v for m in zoom for v in xy(cands[m])[3]]
+    axz.set_xlim(min(xs) - 0.041, max(xs) + 0.041)
+    axz.set_ylim(min(ys) - 0.008, max(ys) + 0.024)
+    axz.set_facecolor("white")
+    axz.grid(False)
+    for side in ("top", "right", "bottom", "left"):
+        axz.spines[side].set_visible(True)
+        axz.spines[side].set_color(PL.GREY)
+        axz.spines[side].set_linewidth(0.6)
+    axz.xaxis.set_major_locator(MultipleLocator(0.04))
+    axz.yaxis.set_major_locator(MultipleLocator(0.04))
+    axz.xaxis.set_major_formatter(PL.pct_formatter())
+    axz.yaxis.set_major_formatter(PL.pct_formatter())
+    axz.tick_params(labelsize=PL.TINY, length=2, pad=1.5)
+    ax.indicate_inset_zoom(axz, edgecolor=PL.GREY, alpha=0.9, lw=0.6)
+    ax.set_xlim(0.60, 1.10)
     ax.set_ylim(0.48, 0.95)
     ax.xaxis.set_major_locator(MultipleLocator(0.1))
     ax.xaxis.set_major_formatter(PL.pct_formatter())
@@ -209,7 +269,7 @@ def panel_c(h: dict[str, Any]) -> Path:
     )
     if not h2["winner"]:
         ax.text(
-            0.565,
+            0.612,
             0.915,
             "No method qualifies",
             ha="left",
@@ -359,8 +419,8 @@ def validated_vs_all(h: dict[str, Any], b: dict[str, Any]) -> None:
     ax.legend(loc="lower right", ncol=1)
     fs = h["H3"]["flagged_share_by_predicted_decile"]["pooled"]
     share = np.array([c["flagged"]["estimate"] for c in fs])
-    lo = np.array([c["flagged"]["ci"][0] for c in fs])
-    hi = np.array([c["flagged"]["ci"][1] for c in fs])
+    lo = np.array([c["flagged"]["ci_nbhd_month"][0] for c in fs])
+    hi = np.array([c["flagged"]["ci_nbhd_month"][1] for c in fs])
     axf.bar(x, share, width=0.62, color=PL.GREY_LIGHT, edgecolor="white", lw=1.0, zorder=2)
     axf.errorbar(
         x,

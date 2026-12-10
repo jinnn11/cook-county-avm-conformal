@@ -84,8 +84,8 @@
 %% ===================== (a) rolling-origin design =====================
 \pgfmathsetmacro{\xend}{\Xorg+9*\Uyr}
 % 2022-2023 rate shock, behind everything
-\fill[cgray!11] ({\Xorg+5*\Uyr},0.42) rectangle ({\Xorg+7*\Uyr},-3.42);
-\node[font=\scriptsize, text=cgray!95!black, align=center] at ({\Xorg+6*\Uyr},-0.47)
+\fill[cgray!11] ({\Xorg+5*\Uyr},0.42) rectangle ({\Xorg+7*\Uyr},-3.07);
+\node[font=\scriptsize, text=cgray!95!black, align=center] at ({\Xorg+6*\Uyr},-0.43)
   {2022--23\\mortgage-rate\\shock};
 % year axis
 \draw[ink!55, line width=0.5pt] (\Xorg,0.12) -- (\xend,0.12);
@@ -97,15 +97,15 @@
 }
 % origins: the 2020 tuning origin (3-year window, never reported), then the five test years
 \originrow{-0.05}{2020}{2017}{\textit{2020: tuning}}{opacity=0.55}
-\originrow{-0.62}{2021}{2017}{\textbf{2021}\enspace\nTestA}{}
-\originrow{-1.19}{2022}{2018}{\textbf{2022}\enspace\nTestB}{}
-\originrow{-1.76}{2023}{2019}{\textbf{2023}\enspace\nTestC}{}
-\originrow{-2.33}{2024}{2020}{\textbf{2024}\enspace\nTestD}{}
-\originrow{-2.90}{2025}{2021}{\textbf{2025}\enspace\nTestE}{}
+\originrow{-0.55}{2021}{2017}{\textbf{2021}\enspace\nTestA}{}
+\originrow{-1.05}{2022}{2018}{\textbf{2022}\enspace\nTestB}{}
+\originrow{-1.55}{2023}{2019}{\textbf{2023}\enspace\nTestC}{}
+\originrow{-2.05}{2024}{2020}{\textbf{2024}\enspace\nTestD}{}
+\originrow{-2.55}{2025}{2021}{\textbf{2025}\enspace\nTestE}{}
 \node[panel] at (0,0.62) {(a) Rolling-origin design: one model per test year, two calibration arms};
 
 % legend, in the empty corner below the staircase
-\begin{scope}[shift={(0.3,-2.34)}]
+\begin{scope}[shift={(0.3,-2.05)}]
   \node[key, fitw] (k1) at (0,0) {};
   \node[keyt] at (k1.east) {model fitting};
   \node[key, fitw] (k2) at (0,-0.34) {};
@@ -118,7 +118,7 @@
 \end{scope}
 
 % pipeline
-\begin{scope}[shift={(0,-4.45)}]
+\begin{scope}[shift={(0,-4.16)}]
   \node[data, anchor=west, minimum width=25mm] (sales) at (0,0) {CCAO sales\sub{2017--2025}};
   \node[box=cpurple, text width=29mm, right=12mm of sales] (avm) {LightGBM AVM\sub{\nFeatures\ features, log price}};
   \node[box, text width=31mm, right=12mm of avm] (conf) {Conformal layer\sub{\nMethods\ methods, \targetPct\ target}};
@@ -129,8 +129,8 @@
 \end{scope}
 
 %% ===================== (b) and (c): matplotlib panels =====================
-\node[anchor=north west, inner sep=0pt] (pb) at (0,-5.85) {\includegraphics{overview_panel_b.pdf}};
-\node[anchor=north east, inner sep=0pt] (pc) at (\xend,-5.85) {\includegraphics{overview_panel_c.pdf}};
+\node[anchor=north west, inner sep=0pt] (pb) at (0,-5.56) {\includegraphics{overview_panel_b.pdf}};
+\node[anchor=north east, inner sep=0pt] (pc) at (\xend,-5.56) {\includegraphics{overview_panel_c.pdf}};
 \node[panel] at ($(pb.north west)+(0,0.12)$) {(b) Coverage by price decile, pooled 2021--2025};
 \node[panel] at ($(pc.north west)+(0,0.12)$) {(c) Width against the worst decile-year};
 \end{tikzpicture}
