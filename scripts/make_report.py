@@ -3231,6 +3231,21 @@ CHANGED_AFTER_RUN = {
 }
 
 
+def run_mismatches(X: Callable[..., str], cmp: dict[str, Any]) -> str:
+    """The README's account of a fresh-clone run whose results files do not all match."""
+    labels = {
+        "differing_files": "Results files of that run that differ from the committed ones",
+        "not_rewritten": "Tracked results files the run did not write",
+    }
+    parts = []
+    for key, label in labels.items():
+        sub = "/file" if key == "differing_files" else ""
+        if cmp[key]:
+            names = (f"`{X(f'comparison/{key}/{i}{sub}')}`" for i in range(len(cmp[key])))
+            parts.append(f"{label}: " + ", ".join(names))
+    return ". ".join(parts) + " (`results/reproduce.json` has the details)."
+
+
 def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
     """The fresh-clone run (results/reproduce.json) if there is one; otherwise the step timings
     of the last run (results/runtime.json)."""
@@ -3258,12 +3273,7 @@ def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
                 "committed ones byte for byte, apart from the timings in `results/runtime.json` "
                 "(now that run's, with finer timings: the tuning grid, each test year's models)."
                 if same
-                else "Results files of that run that differ from the committed ones: "
-                + ", ".join(
-                    f"`{X(f'comparison/differing_files/{i}/file')}`"
-                    for i in range(len(cmp["differing_files"]))
-                )
-                + " (`results/reproduce.json` has the details)."
+                else run_mismatches(X, cmp)
             )
             + (
                 " The only other tracked file the run changed was this README's table of "

@@ -14,8 +14,9 @@ a rerun skips the steps already recorded.
 
 `compare` checks every tracked file under results/ of the clone: it must have been rewritten by
 the run (modified after the clone) and equal the cloned commit's version byte for byte, except
-results/runtime.json, which holds wall-clock times. For a JSON file that differs it lists the
-differing keys. It also lists the other tracked files the run changed (README.md shows the run's
+results/runtime.json, which holds wall-clock times. results/reproduce.json, the record of an
+earlier run, is skipped: `compare` writes it, and `make all` never does. For a JSON file that
+differs it lists the differing keys. It also lists the other tracked files the run changed (README.md shows the run's
 timings; binary figures can differ in metadata). It writes results/reproduce.json in this
 repository and copies the clone's results/runtime.json here, so both describe the same run.
 Nothing in either file names the clone's location.
@@ -48,7 +49,8 @@ STEPS = (
     "demo",
     "report",
 )
-EXCLUDED = ("results/runtime.json",)
+EXCLUDED = ("results/runtime.json",)  # rewritten by every run, but holds wall-clock times
+RECORD = "results/reproduce.json"  # written by `compare`, never by `make all`: not compared
 
 
 def log(msg: str) -> None:
@@ -168,17 +170,14 @@ def json_differences(a: Any, b: Any, path: str = "", out: list[str] | None = Non
     return out
 
 
-def compare(clone: Path) -> None:
-    clone = clone.resolve()
-    rec = json.loads(state_path(clone).read_text())
-    steps = [s["target"] for s in rec["steps"]]
-    if steps != all_steps():
-        raise SystemExit(f"the run is not complete: {steps}")
-    tracked = git(clone, "ls-files", "results").splitlines()
+def comparison(clone: Path, cloned_at: float) -> dict[str, Any]:
+    """The clone's tracked results files (all but RECORD) against the cloned commit's versions,
+    and the other files the run changed. Writes nothing."""
+    tracked = [n for n in git(clone, "ls-files", "results").splitlines() if n != RECORD]
     compared, differing, not_rewritten = 0, [], []
     for name in tracked:
         path = clone / name
-        if not path.exists() or path.stat().st_mtime <= rec["cloned_at"]:
+        if not path.exists() or path.stat().st_mtime <= cloned_at:
             not_rewritten.append(name)
         if name in EXCLUDED:
             continue
@@ -201,39 +200,52 @@ def compare(clone: Path) -> None:
         capture_output=True,
         text=True,
     ).stdout.splitlines()
-    changed = sorted(line[3:] for line in status if not line[3:].startswith("results/"))
-    new_results = sorted(
-        line[3:] for line in status if line.startswith("??") and line[3:].startswith("results/")
-    )
+    return {
+        "files_compared": compared,
+        "identical": compared - len(differing),
+        "differing_files": differing,
+        "not_rewritten": not_rewritten,
+        "untracked_results_files": sorted(
+            line[3:] for line in status if line.startswith("??") and line[3:].startswith("results/")
+        ),
+        "excluded": list(EXCLUDED),
+        "skipped": [RECORD],
+        "other_tracked_files_changed": sorted(
+            line[3:] for line in status if not line[3:].startswith("results/")
+        ),
+    }
+
+
+def compare(clone: Path) -> None:
+    clone = clone.resolve()
+    rec = json.loads(state_path(clone).read_text())
+    steps = [s["target"] for s in rec["steps"]]
+    if steps != all_steps():
+        raise SystemExit(f"the run is not complete: {steps}")
+    cmp = comparison(clone, rec["cloned_at"])
     out = {
         "note": "A fresh clone of the commit below, with no data/, ran `make setup` and then each "
         "step of `make all` (ROBUST=all), timed by scripts/reproduce.py; seconds are wall-clock "
         "and vary between runs. comparison: every tracked results file of that run against the "
-        "cloned commit's, byte for byte (runtime.json excluded: wall-clock times); not_rewritten "
-        "lists tracked results files the run did not write; other_tracked_files_changed lists "
-        "the other tracked files the run changed.",
+        "cloned commit's, byte for byte (runtime.json excluded: wall-clock times; skipped: this "
+        "record, which `make all` does not write); not_rewritten lists tracked results files the "
+        "run did not write; other_tracked_files_changed lists the other tracked files the run "
+        "changed.",
         "written_by": "scripts/reproduce.py",
         "commit": rec["commit"],
         "date": rec["date"],
         "machine": rec["machine"],
         "steps": rec["steps"],
         "total_seconds": round(sum(s["seconds"] for s in rec["steps"]), 1),
-        "comparison": {
-            "files_compared": compared,
-            "identical": compared - len(differing),
-            "differing_files": differing,
-            "not_rewritten": not_rewritten,
-            "untracked_results_files": new_results,
-            "excluded": list(EXCLUDED),
-            "other_tracked_files_changed": changed,
-        },
+        "comparison": cmp,
     }
     target = ROOT / "results" / "reproduce.json"
     target.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     shutil.copyfile(clone / "results" / "runtime.json", ROOT / "results" / "runtime.json")
     log(
-        f"{compared} results files compared, {len(differing)} differ, {len(not_rewritten)} not "
-        f"rewritten; other tracked files changed: {changed}"
+        f"{cmp['files_compared']} results files compared, {len(cmp['differing_files'])} differ, "
+        f"{len(cmp['not_rewritten'])} not rewritten; other tracked files changed: "
+        f"{cmp['other_tracked_files_changed']}"
     )
     log(f"wrote {target.relative_to(ROOT)} and copied the run's results/runtime.json")
 

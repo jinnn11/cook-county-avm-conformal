@@ -980,3 +980,11 @@ changed.
      byte-identical to the committed ones, `results/headline.json` included, but the run was
      stopped during `make robust`, so nothing of it is recorded. Still to do: repeat the full run
      on the current commit (PLAN.md).
+136. **The fresh-clone comparison skips its own record.** `results/reproduce.json` is tracked
+     since c132a22, so a fresh clone has it, but `make all` never writes it: `scripts/reproduce.py
+     compare` would have listed it as a results file the run did not write, and the README's
+     sentence for that case would have named no file. `compare` now skips it (key `skipped`), the
+     comparison itself is a function that writes nothing, and the README lists differing files and
+     files the run did not write under separate labels. `tests/test_reproduce.py` checks both on a
+     small synthetic clone, including the first `git status` line that decision 126 fixed. Found
+     before the repeat run of decision 135, which uses this version.
