@@ -24,6 +24,7 @@ from functools import partial
 from itertools import combinations
 from typing import Any
 
+from avmcp import readouts as R
 from avmcp.config import RESULTS_DIR, ROOT
 
 OUT = ROOT / "RESULTS.md"
@@ -61,6 +62,11 @@ def load_optional() -> tuple[dict[str, Any] | None, dict[str, dict[str, Any]]]:
 def and_list(xs: list[str]) -> str:
     xs = list(xs)
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def or_list(xs: list[str]) -> str:
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " or " + xs[-1]
 
 
 # ------------------------------------------------------------------------------ formatting
@@ -129,6 +135,31 @@ def width(rec: dict[str, Any]) -> str:
     )
 
 
+def cov_r(rec: dict[str, Any]) -> str:
+    """A share with its reported CI only (README): 60.7% [58.7, 62.7]†; RESULTS.md shows both."""
+    return f"{pct(rec['estimate'])} {ci_pct(rec['ci'])}{dagger(rec)}"
+
+
+def diff_r(rec: dict[str, Any]) -> str:
+    lo, hi = rec["ci"]
+    return f"{pts(rec['estimate'])} [{pts(lo)}, {pts(hi)}]{dagger(rec)}"
+
+
+def ratio_r(rec: dict[str, Any]) -> str:
+    lo, hi = rec["ci"]
+    return f"{rec['estimate']:.3f} [{lo:.3f}, {hi:.3f}]{dagger(rec)}"
+
+
+def width_r(rec: dict[str, Any]) -> str:
+    lo, hi = rec["ci"]
+    return f"{100 * rec['estimate']:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]{dagger(rec)}"
+
+
+def framing(ci: list[float]) -> str:
+    """H3's registered framing rule, for the yearly changes."""
+    return R.h3_framing(ci)
+
+
 def rng(summary: dict[str, Any]) -> str:
     """'0.4 to 3.6 times (median 1.3)' from a ratio summary."""
     return (
@@ -183,6 +214,27 @@ def on_target_pairs(h: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     btw = h3["between_method_bottom_decile_differences_validated"]
     lab = labels_of(h)
     return [(f"{lab[a]} - {lab[b]}", btw[f"{a}_minus_{b}"]) for a, b in combinations(ot, 2)]
+
+
+def h3_yearly_comparison(h: dict[str, Any]) -> tuple[list[str], list[str], list[str]]:
+    """Test years in which the smallest cheapest-decile change (SCP-A, CQR-B, MCP-dec) is larger
+    than every difference between the on-target methods, the years in which it is not, and the
+    years in which it is larger by less than a tenth of a point (fix4)."""
+    h3 = h["H3"]
+    ot = h3["methods_on_target_in_bottom_decile"]["methods"]
+    btw_y = h3["between_method_bottom_decile_differences_validated_by_year"]
+    larger, not_larger, barely = [], [], []
+    for p in [str(t) for t in h["test_years"]]:
+        ch = [
+            abs(r["bottom_decile"]["by_year"][p]["change"]["estimate"])
+            for r in h3["methods"].values()
+        ]
+        dif = [abs(btw_y[f"{a}_minus_{b}"][p]["estimate"]) for a, b in combinations(ot, 2)]
+        margin = min(ch) - max(dif)
+        (larger if margin > 0 else not_larger).append(p)
+        if 0 < margin < 0.001:
+            barely.append(p)
+    return larger, not_larger, barely
 
 
 def h3_scale_phrase(h: dict[str, Any]) -> str:
@@ -305,8 +357,12 @@ def header(
         "",
         "**How to read this file.** Test years "
         f"{h['test_years'][0]}-{h['test_years'][-1]}, one rolling origin each; *pooled* counts "
-        "every test sale of the five years once, and the yearly values are shown where they "
-        "matter. The sample is the validated test sales (the CCAO's algorithmic flag says the "
+        "every test sale of the five years once. Every H1-H4 readout is shown for each test year "
+        "as well, as registered (a pooled interval does not show how much the years differ), "
+        "except where the readout is defined over the five years together: H2's worst "
+        "decile-year, its pooled median widths and its fallback comparison (H2's by-year view is "
+        "each method's worst decile in each year and the leave-one-year-out check). Post-hoc "
+        "readouts are pooled only. The sample is the validated test sales (the CCAO's algorithmic flag says the "
         "sale is not an outlier) unless a table says *all*. Nominal coverage is "
         f"{pct(1 - h['alpha'])}. Coverage and miss shares are in %, differences in percentage "
         "points, widths are medians of (exp(upper) - exp(lower)) / exp(prediction) in % of the "
@@ -415,6 +471,23 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
             f"{ratio(fb['median_rel_width_ratio'])} times as large."
         )
     short_anchor, _ = anchoring_phrase(mem)
+    yrs = [str(t) for t in h["test_years"]]
+    b1y = [a["bottom_decile"]["yearly"][p]["estimate"] for p in yrs]
+    gapy = [a["gap_top_minus_bottom"]["yearly"][p]["estimate"] for p in yrs]
+    c3y = [s3["by_year"][p]["change"]["estimate"] for p in yrs]
+    lg, nl, br = h3_yearly_comparison(h)
+    c4y = [
+        h["H4"]["scp_a"]["by_definition"]["validated_sale_in_window"][p][
+            "above_contrast_repeat_minus_other"
+        ]["estimate"]
+        for p in yrs
+    ]
+    fy = [
+        mem["bottom_decile"]["by_year"][p]["above_difference_fitting_minus_calibration"]
+        for p in yrs
+    ]
+    f4y = [r["estimate"] for r in fy]
+    f4lo = [r["ci"][0] for r in fy]
     return [
         "## The four hypotheses in one paragraph each",
         "",
@@ -426,7 +499,9 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
         f"{cov(a['overall'])}. CQR-B, which adapts its width to each home, "
         f"{gap_phrase(c['gap_top_minus_bottom'], a['gap_top_minus_bottom'])}: "
         f"{cov(c['bottom_decile'])} in the cheapest decile and {cov(c['top_decile'])} in the most "
-        f"expensive ({diff(c['gap_top_minus_bottom'])} points).",
+        f"expensive ({diff(c['gap_top_minus_bottom'])} points). By test year SCP-A covers "
+        f"{pct(min(b1y))} to {pct(max(b1y))} of the cheapest decile and its gap is "
+        f"{pts(min(gapy))} to {pts(max(gapy))} points.",
         f"- **H2, the cost of honesty: {h2['decision']}.** {h2_text} Leave-one-year-out, the "
         f"chosen method's held-out worst decile ranged from {pct(min(held))} to {pct(max(held))}.",
         f"- **H3, the evaluation sample: {s3['framing']}.** Adding the sales the algorithmic flag "
@@ -434,7 +509,18 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
         f"{cov(s3['all'])} ({diff(s3['change'])} points) and MCP-dec's from "
         f"{cov(m3['validated'])} to {cov(m3['all'])} ({diff(m3['change'])}). "
         f"{h3_scale_phrase(h)}; for scale, SCP-A minus MCP-dec in that decile is "
-        f"{diff(btw['scp_a_minus_mcp_dec'])} points. {flag_parts_phrase(s3, 'SCP-A')}.",
+        f"{diff(btw['scp_a_minus_mcp_dec'])} points. {flag_parts_phrase(s3, 'SCP-A')}. By test "
+        f"year SCP-A's change is {pts(min(c3y))} to {pts(max(c3y))} points"
+        + (
+            "; the smallest of the three methods' changes is larger than every difference "
+            "between the methods that cover at least 88% of the cheapest decile in "
+            f"{NUMBER_WORDS[len(lg)]} of the {NUMBER_WORDS[len(h['test_years'])]} years"
+            + (f" ({and_list(br)} by less than a tenth of a point)" if br else "")
+            + (f" but not in {or_list(nl)}" if nl else "")
+            if h3_scale_phrase(h).find("larger than every") >= 0
+            else ""
+        )
+        + ".",
         f"- **H4, the repeat-sale effect: {'replicates' if p4['replicates'] else 'does not replicate'}.** "
         "In the cheapest decile, repeat sales (a validated sale of the same home in the training "
         "window) fall above SCP-A's interval "
@@ -442,7 +528,11 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
         f"check reads **{mem['decision']}**: homes whose earlier sale was in arm A's fitting data "
         "land above the interval "
         f"{diff(mem['bottom_decile']['above_difference_fitting_minus_calibration'])} points more "
-        f"often than homes whose earlier sale was held out for calibration. {short_anchor}",
+        f"often than homes whose earlier sale was held out for calibration. {short_anchor} By "
+        f"test year the primary contrast is {pts(min(c4y))} to {pts(max(c4y))} points, and the "
+        f"memorization difference {pts(min(f4y))} to {pts(max(f4y))} points, with an interval "
+        f"above zero in {NUMBER_WORDS[sum(r > 0 for r in f4lo)]} of the "
+        f"{NUMBER_WORDS[len(h['test_years'])]} years.",
         "- **Robustness:** "
         + (
             "every conclusion above holds under every must-have check that re-reads it "
@@ -472,7 +562,7 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
     ]
 
 
-def h1_section(h: dict[str, Any]) -> list[str]:
+def h1_section(h: dict[str, Any], b: dict[str, Any]) -> list[str]:
     h1 = h["H1"]
     n = h["n_validated"]
     rows = []
@@ -489,31 +579,53 @@ def h1_section(h: dict[str, Any]) -> list[str]:
         )
     yearly = []
     for p in [str(t) for t in h["test_years"]]:
-        a = h1["scp_a"]
-        yearly.append(
-            [
-                p,
-                num(n[p]),
-                cov(a["bottom_decile"]["yearly"][p]),
-                cov(a["top_decile"]["yearly"][p]),
-                diff(a["gap_top_minus_bottom"]["yearly"][p]),
-                cov(h1["cqr_b"]["bottom_decile"]["yearly"][p]),
-            ]
-        )
-    d = h1["decomposition"]["bottom_decile_pooled"]
+        dec = b["methods"]["scp_a"]["validated"][p]["by_decile"]
+        for m, label in (("scp_a", "SCP-A"), ("cqr_b", "CQR-B")):
+            r = h1[m]
+            yearly.append(
+                [
+                    p,
+                    label,
+                    f"{num(n[p])}; {num(dec[0]['n'])} / {num(dec[-1]['n'])}",
+                    cov(r["overall"]["yearly"][p]),
+                    cov(r["bottom_decile"]["yearly"][p]),
+                    cov(r["top_decile"]["yearly"][p]),
+                    diff(r["gap_top_minus_bottom"]["yearly"][p]),
+                ]
+            )
+    dd = h1["decomposition"]
+    d = dd["bottom_decile_pooled"]
+    nominal = pct(dd["nominal"])
     dec_rows = [
         [
             "In-window coverage (calibrate on half the window's homes, score the other half)",
-            cov(d["in_window"]),
+            f"{cov(d['in_window'])} (N = {num(d['n_in_window'])})",
         ],
-        ["Next-year coverage (the test years)", cov(d["next_year"])],
-        ["Shortfall: 90% - next-year", diff(d["shortfall"]) + " points"],
+        [
+            "Next-year coverage (the test years)",
+            f"{cov(d['next_year'])} (N = {num(d['n_next_year'])})",
+        ],
+        [f"Shortfall: {nominal} - next-year", diff(d["shortfall"]) + " points"],
         ["Market movement: in-window - next-year", diff(d["market_movement"]) + " points"],
         [
-            "Tier heteroscedasticity: 90% - in-window",
+            f"Tier heteroscedasticity: {nominal} - in-window",
             diff(d["tier_heteroscedasticity"]) + " points",
         ],
     ]
+    dec_year = [
+        [
+            p,
+            f"{num(r['n_in_window'])} / {num(r['n_next_year'])}",
+            cov(r["in_window"]),
+            cov(r["next_year"]),
+            diff(r["shortfall"]),
+            diff(r["market_movement"]),
+            diff(r["tier_heteroscedasticity"]),
+        ]
+        for p, r in dd["bottom_decile_by_year"].items()
+    ]
+    mm = [r["market_movement"]["estimate"] for r in dd["bottom_decile_by_year"].values()]
+    th = [r["tier_heteroscedasticity"]["estimate"] for r in dd["bottom_decile_by_year"].values()]
     return [
         "## H1: the coverage gap",
         "",
@@ -537,16 +649,18 @@ def h1_section(h: dict[str, Any]) -> list[str]:
         f"{yn(h1['decision']['gap_ci_excludes_zero'])}; **H1 "
         f"{'supported' if h1['decision']['supported'] else 'not supported'}**.",
         "",
-        "By test year (validated sales; N is all validated test sales of the year):",
+        "By test year (validated sales; N: all validated test sales of the year; decile 1 / "
+        "decile 10):",
         "",
         *table(
             [
                 "Test year",
-                "N",
-                "SCP-A decile 1",
-                "SCP-A decile 10",
-                "SCP-A gap (points)",
-                "CQR-B decile 1",
+                "Method",
+                "N; decile 1 / 10",
+                "Overall",
+                "Decile 1 (cheapest)",
+                "Decile 10",
+                "Gap, decile 10 - 1 (points)",
             ],
             yearly,
         ),
@@ -555,15 +669,39 @@ def h1_section(h: dict[str, Any]) -> list[str]:
             "headline.json: H1.<method>.<statistic>.{estimate, ci, yearly}",
             "H1.decision",
             "n_validated",
+            "bootstrap_ci.json: methods.scp_a.validated.<year>.by_decile.n",
         ),
         "",
         "**Decomposition (registered, SCP-A only).** Here the deciles are of arm A's own "
         "prediction, with cut points from arm A's calibration predictions, in both evaluations, "
-        "so the next-year number differs from the reference-decile number above.",
+        "so the next-year number differs from the reference-decile number above. N: the sales in "
+        "that decile, calibration sales of the window (each scored once, by the other half's "
+        "quantile) and validated test sales.",
         "",
         *table(["Cheapest decile of arm A's prediction, pooled", "Estimate [95% CI]"], dec_rows),
         "",
-        source("headline.json: H1.decomposition.bottom_decile_pooled"),
+        "By test year (points for the last three columns; N: in-window / next-year):",
+        "",
+        *table(
+            [
+                "Test year",
+                "N",
+                "In-window",
+                "Next-year",
+                "Shortfall",
+                "Market movement",
+                "Tier heteroscedasticity",
+            ],
+            dec_year,
+        ),
+        "",
+        f"Market movement ranges from {pts(min(mm))} to {pts(max(mm))} points by test year, "
+        f"while the tier part stays between {100 * min(th):.1f} and {100 * max(th):.1f} points.",
+        "",
+        source(
+            "headline.json: H1.decomposition.bottom_decile_pooled",
+            "H1.decomposition.bottom_decile_by_year",
+        ),
         "",
     ]
 
@@ -571,6 +709,22 @@ def h1_section(h: dict[str, Any]) -> list[str]:
 def h2_section(h: dict[str, Any], b: dict[str, Any]) -> list[str]:
     h2 = h["H2"]
     n = b["settings"]["n_validated"]
+    years = [str(t) for t in h["test_years"]]
+    by_year = []
+    for c in h2["candidates"]:
+        bt = c["decile_years_below_threshold"]
+        by_year.append(
+            [
+                c["label"],
+                *(
+                    f"{cov(c['worst_decile_by_year'][p])} (decile "
+                    f"{c['worst_decile_by_year'][p]['group']})"
+                    for p in years
+                ),
+                f"{bt['estimate_below']} of {bt['cells']} ({bt['reported_ci_wholly_below']}; "
+                f"month blocks {bt['month_block_ci_wholly_below']})",
+            ]
+        )
     rows = []
     for c in h2["candidates"]:
         w = c["worst_decile_year"]
@@ -651,9 +805,19 @@ def h2_section(h: dict[str, Any], b: dict[str, Any]) -> list[str]:
             rows,
         ),
         "",
-        f"Decision: **{h2['decision']}**; winner: {h2['winner'] or 'none'}. {best_text} SCP-A, "
-        "SCP-B and TCP have one width per test year, so their median width takes one of five "
-        "values and its interval can collapse to a point.",
+        f"Decision: **{h2['decision']}**; winner: {h2['winner'] or 'none'}. {best_text} "
+        f"{FEW_WIDTHS}",
+        "",
+        "By test year: each method's worst decile in that year (the interval of the per-replicate "
+        "minimum over the year's 10 deciles) and, descriptive and not registered, in how many of "
+        "the decile-years coverage is below "
+        f"{pct(h2['threshold'])} (in brackets: how many of those have the reported interval, and "
+        "the month-block one, wholly below it). Validated test sales; N of each year as in H1.",
+        "",
+        *table(
+            ["Method", *years, f"Decile-years below {pct(h2['threshold'])}"],
+            by_year,
+        ),
         "",
         "Mean interval score (Gneiting and Raftery, log scale, alpha = 0.10: the width plus "
         "20 times each miss's distance; lower is better), validated sales, pooled "
@@ -697,11 +861,19 @@ def h2_section(h: dict[str, Any], b: dict[str, Any]) -> list[str]:
         "",
         source(
             "headline.json: H2.candidates",
+            "H2.candidates.<i>.{worst_decile_by_year, decile_years, decile_years_below_threshold}",
             "H2.leave_one_year_out",
             "H2.fallback_framing",
         ),
         "",
     ]
+
+
+FEW_WIDTHS = (
+    "SCP-A, SCP-B and TCP have one width per test year and MCP-dec one per decile and year, so "
+    "their median widths take few values, and an interval of such a median, or of any method's "
+    "ratio to SCP-A's, can collapse to a point or end at the estimate."
+)
 
 
 def h3_section(h: dict[str, Any]) -> list[str]:
@@ -741,6 +913,68 @@ def h3_section(h: dict[str, Any]) -> list[str]:
             cov(r["share_c_price_supplementary"]),
         ]
         for r in shares
+    ]
+    # by test year (fix4): the same readouts from the same per-year scores
+    years = [str(t) for t in h["test_years"]]
+    lab = labels_of(h)
+    year_rows = []
+    for p in years:
+        for m, rec in h3["methods"].items():
+            for scope, name in (("bottom_decile", "decile 1"), ("overall", "overall")):
+                r = rec[scope]["by_year"][p]
+                year_rows.append(
+                    [
+                        p,
+                        f"{labels.get(m, m)}, {name}",
+                        f"{cov(r['validated'])} (N = {num(r['n_validated'])})",
+                        f"{cov(r['all'])} (N = {num(r['n_all'])})",
+                        diff(r["change"]),
+                        diff(r["change_adding_a_price_only"]),
+                        diff(r["change_adding_b_price_nonmarket"]),
+                        diff(r["change_adding_c_price_supplementary"]),
+                        framing(r["change"]["ci"]) if scope == "bottom_decile" else "—",
+                    ]
+                )
+    btw_y = h3["between_method_bottom_decile_differences_validated_by_year"]
+    ot = h3["methods_on_target_in_bottom_decile"]["methods"]
+    pairs = [("scp_a", "mcp_dec"), ("scp_a", "scp_b"), *combinations(ot, 2)]
+    btw_rows = [
+        [f"{lab[a]} - {lab[b]}", *(diff(btw_y[f"{a}_minus_{b}"][p]) for p in years)]
+        for a, b in pairs
+    ]
+    larger = []
+    for p in years:
+        ch = [
+            abs(r["bottom_decile"]["by_year"][p]["change"]["estimate"])
+            for r in h3["methods"].values()
+        ]
+        d = [abs(btw_y[f"{a}_minus_{b}"][p]["estimate"]) for a, b in combinations(ot, 2)]
+        larger.append((p, min(ch), max(ch), max(d), min(ch) > max(d)))
+    n_larger = sum(x[-1] for x in larger)
+
+    def two(lo: float, dm: float) -> tuple[str, str]:
+        # one more decimal where one decimal would show a tie
+        f = ".2f" if f"{100 * lo:.1f}" == f"{100 * dm:.1f}" else ".1f"
+        return format(100 * lo, f), format(100 * dm, f)
+
+    larger_text = (
+        "By test year, the smallest of these three changes is larger than every difference "
+        "between the methods that cover at least 88% of the cheapest decile in "
+        f"{n_larger} of the {len(years)} years ("
+        + "; ".join(
+            f"{p}: changes {two(lo, dm)[0]} to {100 * hi:.1f}, differences up to "
+            f"{two(lo, dm)[1]} points"
+            for p, lo, hi, dm, _ in larger
+        )
+        + ")."
+    )
+    fs_y = h3["flagged_share_by_predicted_decile"]
+    fs_rows = [
+        [
+            str(d + 1),
+            *(f"{cov(fs_y[p][d]['flagged'])} (N = {num(fs_y[p][d]['n'])})" for p in years),
+        ]
+        for d in range(len(fs_y["pooled"]))
     ]
     return [
         "## H3: what the evaluation sample does",
@@ -791,11 +1025,225 @@ def h3_section(h: dict[str, Any]) -> list[str]:
             share_rows,
         ),
         "",
+        "By test year: the same readouts for each year (the registered framing is read on the "
+        "cheapest decile's change).",
+        "",
+        *table(
+            [
+                "Test year",
+                "Method, cells",
+                "Validated",
+                "All",
+                "Change",
+                "(a) alone",
+                "(b) alone",
+                "(c) alone",
+                "Framing",
+            ],
+            year_rows,
+        ),
+        "",
+        "Differences between methods in the cheapest decile by test year (validated sales, "
+        "points; N as in the table above):",
+        "",
+        *table(["Difference", *years], btw_rows),
+        "",
+        larger_text,
+        "",
+        "Flagged share by predicted-price decile and test year (all test sales; the split by flag "
+        "type for each year is in `headline.json`):",
+        "",
+        *table(["Decile", *years], fs_rows),
+        "",
         source(
             "headline.json: H3.methods.<method>.{bottom_decile, overall}",
+            "H3.methods.<method>.<cells>.by_year",
             "H3.methods.scp_a.2025_final_flag",
             "H3.between_method_bottom_decile_differences_validated",
-            "H3.flagged_share_by_predicted_decile.pooled",
+            "H3.between_method_bottom_decile_differences_validated_by_year",
+            "H3.flagged_share_by_predicted_decile.{pooled, <year>}",
+        ),
+        "",
+    ]
+
+
+H4_DEFINITIONS = (
+    ("validated_sale_in_window", "validated sale in the window"),
+    ("any_earlier_filtered_sale", "any earlier filtered sale"),
+)
+
+
+def h4_by_year(h: dict[str, Any]) -> list[str]:
+    """H4's cells, contrasts, memorization check and months since the previous sale for each test
+    year (fix4; PREREGISTRATION.md section 5 and Amendment 1, item 2)."""
+    h4 = h["H4"]
+    years = [str(t) for t in h["test_years"]]
+    methods = (("scp_a", "SCP-A"), ("cqr_b", "CQR-B"))
+    cell_tables = []
+    for key, name in H4_DEFINITIONS:
+        rows = []
+        for p in years:
+            for m, label in methods:
+                rec = h4[m]["by_definition"][key][p]
+                for g, gname in (("repeat", "repeat sales"), ("other", "other sales")):
+                    r = rec[g]
+                    rows.append(
+                        [
+                            p,
+                            label,
+                            gname,
+                            num(r["n"]),
+                            cov(r["coverage"]),
+                            cov(r["below"]),
+                            cov(r["above"]),
+                        ]
+                    )
+        cell_tables += [
+            f"By test year, cheapest decile, repeat sale = {name}:",
+            "",
+            *table(
+                ["Test year", "Method", "Group", "N", "Coverage", "Below", "Above"],
+                rows,
+            ),
+            "",
+        ]
+    con_rows = []
+    for p in years:
+        for m, label in methods:
+            bd = h4[m]["by_definition"]
+            con_rows.append(
+                [
+                    p,
+                    label,
+                    *(
+                        diff(bd[key][p]["above_contrast_repeat_minus_other"])
+                        for key, _ in H4_DEFINITIONS
+                    ),
+                    *(diff(bd[key][p]["other_below_minus_above"]) for key, _ in H4_DEFINITIONS),
+                ]
+            )
+    prim = {
+        p: h4["scp_a"]["by_definition"]["validated_sale_in_window"][p][
+            "above_contrast_repeat_minus_other"
+        ]
+        for p in years
+    }
+    opp = {
+        p: h4["scp_a"]["by_definition"]["validated_sale_in_window"][p]["other_below_minus_above"]
+        for p in years
+    }
+    all_above = all(r["ci"][0] > 0 for r in prim.values())
+    neg = [p for p, r in opp.items() if r["ci"][1] < 0]
+    pos = [p for p, r in opp.items() if r["ci"][0] > 0]
+    zero = [p for p in years if p not in neg and p not in pos]
+    opp_text = (
+        "the other sales have more misses below the interval than above it in "
+        + (and_list(pos) if pos else "no year")
+        + (f", more above it in {and_list(neg)}" if neg else "")
+        + (
+            f", and neither clearly (an interval that includes zero) in {and_list(zero)}"
+            if zero
+            else ""
+        )
+    )
+    mem = h4["memorization_check"]
+    margin = mem["margin"]
+    mem_rows = []
+    for scope, sname in (("bottom_decile", "cheapest decile"), ("all_deciles", "all deciles")):
+        for p in years:
+            r = mem[scope]["by_year"][p]
+            d = r["above_difference_fitting_minus_calibration"]
+            mem_rows.append(
+                [
+                    p,
+                    sname,
+                    f"{cov(r['fitting_portion']['above'])} (N = {num(r['fitting_portion']['n'])})",
+                    f"{cov(r['calibration_portion']['above'])} (N = "
+                    f"{num(r['calibration_portion']['n'])})",
+                    diff(d),
+                    R.memorization_decision(d["ci"], margin),
+                ]
+            )
+    md = [
+        mem["bottom_decile"]["by_year"][p]["above_difference_fitting_minus_calibration"]
+        for p in years
+    ]
+    mo = h4["months_since_previous_sale_scp_a"]
+
+    def months(rec: dict[str, Any]) -> str:
+        if "estimate" not in rec:
+            return f"n < 30 ({rec['n']})"
+        lo, hi = rec["ci"]
+        return (
+            f"{rec['estimate']:.1f} [{lo:.1f}, {hi:.1f}]{dagger(rec)}"
+            f"{month_blocks(rec, lambda x: f'{x:.1f}')} (N = {num(rec['n'])})"
+        )
+
+    def months_diff(rec: dict[str, Any]) -> str:
+        lo, hi = rec["ci"]
+        return (
+            f"{rec['estimate']:+.1f} [{lo:+.1f}, {hi:+.1f}]{dagger(rec)}"
+            f"{month_blocks(rec, lambda x: f'{x:+.1f}')}"
+        )
+
+    mo_rows = [
+        [
+            p,
+            sname,
+            months(mo[scope]["by_year"][p]["above"]),
+            months(mo[scope]["by_year"][p]["inside"]),
+            months_diff(mo[scope]["by_year"][p]["median_above_minus_inside"]),
+        ]
+        for scope, sname in (("bottom_decile", "cheapest decile"), ("all_deciles", "all deciles"))
+        for p in years
+    ]
+    return [
+        *cell_tables,
+        "Contrasts by test year (cheapest decile, points):",
+        "",
+        *table(
+            [
+                "Test year",
+                "Method",
+                "Above share, repeat - other",
+                "Same, any earlier filtered sale",
+                "Other sales: below - above",
+                "Other sales: below - above, any earlier filtered sale",
+            ],
+            con_rows,
+        ),
+        "",
+        f"For SCP-A the primary contrast ranges from {pts(min(r['estimate'] for r in prim.values()))} "
+        f"to {pts(max(r['estimate'] for r in prim.values()))} points by test year"
+        + (", and its interval lies above zero in every year" if all_above else "")
+        + f"; for the registered secondary contrast, {opp_text}.",
+        "",
+        "Memorization check by test year (SCP-A, repeat sales, above-interval share; the registered "
+        f"rule, margin ±{100 * margin:.0f} points, applied to each year for description):",
+        "",
+        *table(
+            [
+                "Test year",
+                "Deciles",
+                "Home in arm A's fitting data",
+                "Held out for calibration",
+                "Fitting - calibration (points)",
+                "Reading",
+            ],
+            mem_rows,
+        ),
+        "",
+        "In the cheapest decile, fitting minus calibration ranges from "
+        f"{pts(min(r['estimate'] for r in md))} to {pts(max(r['estimate'] for r in md))} points "
+        f"by year, and its interval lies above zero in {sum(r['ci'][0] > 0 for r in md)} of the "
+        f"{len(years)} years; the pooled reading rests on all five together.",
+        "",
+        "Months since the home's previous validated sale by test year (SCP-A, median with a "
+        f"{num(mo['replicates'])}-replicate block-bootstrap interval):",
+        "",
+        *table(
+            ["Test year", "Deciles", "Above the interval", "Inside", "Above - inside (months)"],
+            mo_rows,
         ),
         "",
     ]
@@ -919,12 +1367,13 @@ def h4_section(h: dict[str, Any]) -> list[str]:
         f"difference {md['estimate']:+.1f} [{md['ci'][0]:+.1f}, {md['ci'][1]:+.1f}]{dagger(md)}"
         f"{month_blocks(md, lambda x: f'{x:+.1f}')} months.",
         "",
+        *h4_by_year(h),
         source(
-            "headline.json: H4.<method>.by_definition",
+            "headline.json: H4.<method>.by_definition.<definition>.{pooled, <year>}",
             "H4.<method>.primary_contrast",
-            "H4.memorization_check",
+            "H4.memorization_check.<deciles>.{..., by_year}",
             "H4.post_hoc_memorization_by_recency_scp_a",
-            "H4.months_since_previous_sale_scp_a",
+            "H4.months_since_previous_sale_scp_a.<deciles>.{..., by_year}",
         ),
         "",
     ]
@@ -1016,10 +1465,29 @@ def secondary_section(
         "other_below_minus_above"
     ]
     if "SCP-A" in above_first and opp["ci"][0] > 0:
+        oy = {
+            str(p): h["H4"]["scp_a"]["by_definition"]["validated_sale_in_window"][str(p)][
+                "other_below_minus_above"
+            ]
+            for p in h["test_years"]
+        }
+        against = [p for p, r in oy.items() if r["ci"][1] < 0]
+        unclear = [p for p, r in oy.items() if r["ci"][0] <= 0 <= r["ci"][1]]
+        caveat = ""
+        if against or unclear:
+            caveat = (
+                " Not in every test year: "
+                + "; ".join(
+                    [f"in {p} they lean above it ({diff(oy[p])})" for p in against]
+                    + [f"in {p} neither way clearly ({diff(oy[p])})" for p in unclear]
+                )
+                + " (H4 by test year)."
+            )
         miss_text += (
             f" In the cheapest decile more sales land above the interval than below it for "
-            f"{' and '.join(above_first)}; for SCP-A, H4 traces this to repeat sales: its other "
-            f"sales in that decile lean below the interval (below - above {diff(opp)} points)."
+            f"{' and '.join(above_first)}; for SCP-A, H4 traces this to repeat sales: pooled, its "
+            f"other sales in that decile lean below the interval (below - above {diff(opp)} "
+            f"points).{caveat}"
         )
     rv = s["review_2025"]["methods"]["scp_a"]
     fl = s["review_2025"]["final_label_counts"]
@@ -1509,7 +1977,7 @@ def optional_section(
         nt = r9["new_tract_ids"]["by_sale_year"]
         rev = r9["index_revisions"]["by_sale_year"]
         ry = sorted(rev)
-        early = [abs(rev[y]["median_difference_2026_minus_2025_file"]) for y in ry[:-1]]
+        early = [rev[y]["median_abs_difference"] for y in ry[:-1]]
         lines.append(
             "- **R9, a one-year-lagged price index as a feature.** Both arms' point models refit "
             "with one more input: the DePaul Institute for Housing Studies index of the sale's "
@@ -1525,9 +1993,11 @@ def optional_section(
             f"{changes(r9)}." + fixed(r9) + " The lagged values carry later revisions (post-hoc "
             "comparison of the two files): for the "
             "same tract and sale year the 2026 file's index differs from the 2025 file's in "
-            f"every tract-year, by a median of at most {max(early):.2f} index points for "
-            f"{ry[0]}-{ry[-2]} but {rev[ry[-1]]['median_difference_2026_minus_2025_file']:+.2f} "
-            f"for {ry[-1]} (median index {rev[ry[-1]]['median_index_2026_file']:.1f}), so the "
+            f"every tract-year, by a median absolute difference of {min(early):.2f} to "
+            f"{max(early):.2f} index points for {ry[0]}-{ry[-2]} but "
+            f"{rev[ry[-1]]['median_abs_difference']:.2f} for {ry[-1]} (median difference "
+            f"{rev[ry[-1]]['median_difference_2026_minus_2025_file']:+.2f}, median index "
+            f"{rev[ry[-1]]['median_index_2026_file']:.1f}), so the "
             f"{ry[-1]} value that the {int(ry[-1]) + 1} test sales use was revised after that "
             "year: mild look-ahead."
         )
@@ -1614,6 +2084,10 @@ FORMATS: dict[str, Callable[[Any], str]] = {
     "pts": pts,
     "ratio": ratio,
     "width": width,
+    "cov_r": cov_r,
+    "diff_r": diff_r,
+    "ratio_r": ratio_r,
+    "width_r": width_r,
     "f1": lambda x: f"{x:.1f}",
     "f2": lambda x: f"{x:.2f}",
     "f3": lambda x: f"{x:.3f}",
@@ -1715,7 +2189,8 @@ def readme_headline(
         f"({B('settings/replicates', 'num')} replicates; a block is one neighbourhood in one sale "
         "month; every method uses the same draws). A † marks readouts where the registered check "
         "with neighbourhood x test-year blocks gives a much wider interval (the rule: "
-        f"{H('bootstrap/coarse_rule')}); that interval is shown, followed by the month-block one.",
+        f"{H('bootstrap/coarse_rule')}); that interval is shown here, and RESULTS.md gives "
+        "both.",
         "",
     ]
     # H1
@@ -1724,14 +2199,31 @@ def readme_headline(
         rows.append(
             [
                 lab[m],
-                H(f"H1/{m}/overall", "cov"),
-                H(f"H1/{m}/bottom_decile", "cov"),
-                H(f"H1/{m}/top_decile", "cov"),
-                H(f"H1/{m}/gap_top_minus_bottom", "diff"),
+                H(f"H1/{m}/overall", "cov_r"),
+                H(f"H1/{m}/bottom_decile", "cov_r"),
+                H(f"H1/{m}/top_decile", "cov_r"),
+                H(f"H1/{m}/gap_top_minus_bottom", "diff_r"),
             ]
         )
     d = h1["decomposition"]["bottom_decile_pooled"]
     dk = "H1/decomposition/bottom_decile_pooled"
+    yk = "H1/decomposition/bottom_decile_by_year"
+    years = [str(y) for y in h["test_years"]]
+
+    def lo_hi(vals: dict[str, float]) -> tuple[str, str]:
+        """The test years with the lowest and the highest value."""
+        return min(vals, key=vals.__getitem__), max(vals, key=vals.__getitem__)
+
+    by1 = {p: h1["scp_a"]["bottom_decile"]["yearly"][p]["estimate"] for p in years}
+    mmv = {
+        p: h1["decomposition"]["bottom_decile_by_year"][p]["market_movement"]["estimate"]
+        for p in years
+    }
+    thv = {
+        p: h1["decomposition"]["bottom_decile_by_year"][p]["tier_heteroscedasticity"]["estimate"]
+        for p in years
+    }
+    (b_lo, b_hi), (m_lo, m_hi), (t_lo, t_hi) = lo_hi(by1), lo_hi(mmv), lo_hi(thv)
     most = (
         "Most"
         if d["tier_heteroscedasticity"]["estimate"] > d["shortfall"]["estimate"] / 2
@@ -1758,12 +2250,24 @@ def readme_headline(
         f"cheapest-decile coverage below {H('H1/threshold', 'pct')} and a gap interval that "
         "excludes zero. CQR-B, which sizes each interval with quantile models, "
         f"{gap_phrase(h1['cqr_b']['gap_top_minus_bottom'], h1['scp_a']['gap_top_minus_bottom'])}. "
-        f"{most} of SCP-A's shortfall is there before the market moves: calibrated on half of "
-        "arm A's held-out homes and scored on the other half (deciles of arm A's own prediction), "
-        f"the cheapest decile is covered {H(f'{dk}/in_window', 'cov')} inside the training "
-        "window, so the spread of prices in that tier accounts for "
-        f"{H(f'{dk}/tier_heteroscedasticity', 'diff')} points of the shortfall and market "
-        f"movement for {H(f'{dk}/market_movement', 'diff')} points{mm_zero}.",
+        "By test year, SCP-A covers "
+        f"{H(f'H1/scp_a/bottom_decile/yearly/{b_lo}/estimate', 'pct')} to "
+        f"{H(f'H1/scp_a/bottom_decile/yearly/{b_hi}/estimate', 'pct')} of the cheapest decile.",
+        "",
+        f"{most} of SCP-A's shortfall is there before the market moves. The registered "
+        "decomposition groups sales by deciles of arm A's own prediction, so its cheapest decile "
+        "is not the table's: there, next-year coverage is "
+        f"{H(f'{dk}/next_year', 'cov_r')}, a shortfall of {H(f'{dk}/shortfall', 'diff_r')} points "
+        f"from {H('H1/decomposition/nominal', 'pct')}. Calibrated on half of arm A's held-out "
+        "homes and scored on the other half, the same decile is covered "
+        f"{H(f'{dk}/in_window', 'cov_r')} inside the training window, so the spread of prices in "
+        f"that tier accounts for {H(f'{dk}/tier_heteroscedasticity', 'diff_r')} points of the "
+        f"shortfall and market movement for {H(f'{dk}/market_movement', 'diff_r')} "
+        f"points{mm_zero}. By test year, market movement ranges from "
+        f"{H(f'{yk}/{m_lo}/market_movement/estimate', 'pts')} to "
+        f"{H(f'{yk}/{m_hi}/market_movement/estimate', 'pts')} points, while the tier part stays "
+        f"between {H(f'{yk}/{t_lo}/tier_heteroscedasticity/estimate', 'pts')} and "
+        f"{H(f'{yk}/{t_hi}/tier_heteroscedasticity/estimate', 'pts')}.",
         "",
     ]
     # H2
@@ -1773,13 +2277,68 @@ def readme_headline(
         rows.append(
             [
                 c["label"],
-                H(f"{k}/worst_decile_year", "cov"),
+                H(f"{k}/worst_decile_year", "cov_r"),
                 f"decile {H(f'{k}/worst_decile_year/group')}, {H(f'{k}/worst_decile_year/period')}",
-                H(f"{k}/median_rel_width_interval", "width"),
-                "reference" if c["method"] == "scp_a" else H(f"{k}/width_ratio_to_scp_a", "ratio"),
-                H(f"{k}/pooled_bottom_decile_coverage", "cov"),
+                H(f"{k}/median_rel_width_interval", "width_r"),
+                "reference"
+                if c["method"] == "scp_a"
+                else H(f"{k}/width_ratio_to_scp_a", "ratio_r"),
+                "reference"
+                if c["method"] == "scp_a"
+                else H(f"{k}/bottom_decile_width_ratio_to_scp_a", "ratio_r"),
+                H(f"{k}/pooled_bottom_decile_coverage", "cov_r"),
             ]
         )
+    # the methods that cover the cheapest decile pooled: what that costs there (fix4)
+    on = h["H3"]["methods_on_target_in_bottom_decile"]["methods"]
+    idx = {c["method"]: i for i, c in enumerate(h2["candidates"])}
+    cand = {c["method"]: c for c in h2["candidates"]}
+
+    def ends(value) -> tuple[tuple[str, list[str]], tuple[str, list[str]]]:
+        """For the lowest and the highest value over the on-target methods: the path prefix of
+        one method with it, and the labels of every method with it."""
+        vals = {m: value(cand[m]) for m in on}
+        out_ = []
+        for v in (min(vals.values()), max(vals.values())):
+            ms = [m for m in on if vals[m] == v]
+            out_.append((f"H2/candidates/{idx[ms[0]]}", [lab[m] for m in ms]))
+        return out_[0], out_[1]
+
+    (bw_lo, bw_lo_m), (bw_hi, bw_hi_m) = ends(
+        lambda c: c["bottom_decile_width_ratio_to_scp_a"]["estimate"]
+    )
+    (bm_lo, _), (bm_hi, _) = ends(lambda c: c["bottom_decile_median_rel_width"])
+    (ow_lo, _), (ow_hi, _) = ends(lambda c: c["width_ratio_to_scp_a"]["estimate"])
+    (dy_lo, dy_lo_m), (dy_hi, dy_hi_m) = ends(
+        lambda c: c["decile_years_below_threshold"]["estimate_below"]
+    )
+    (dr_lo, dr_lo_m), (dr_hi, dr_hi_m) = ends(
+        lambda c: c["decile_years_below_threshold"]["reported_ci_wholly_below"]
+    )
+    sa = f"H2/candidates/{idx['scp_a']}"
+    cost_text = (
+        f"The methods that cover at least {H('H2/threshold', 'pct')} of the cheapest decile "
+        f"pooled ({', '.join(lab[m] for m in on)}) pay for it there: their median width in that "
+        f"decile is {H(f'{bw_lo}/bottom_decile_width_ratio_to_scp_a/estimate', 'f3')} "
+        f"({and_list(bw_lo_m)}) to {H(f'{bw_hi}/bottom_decile_width_ratio_to_scp_a/estimate', 'f3')} "
+        f"({and_list(bw_hi_m)}) times SCP-A's ({H(f'{bm_lo}/bottom_decile_median_rel_width', 'pct')} "
+        f"to {H(f'{bm_hi}/bottom_decile_median_rel_width', 'pct')} of the predicted price, against "
+        f"{H(f'{sa}/bottom_decile_median_rel_width', 'pct')}), while overall it is "
+        f"{H(f'{ow_lo}/width_ratio_to_scp_a/estimate', 'f3')} to "
+        f"{H(f'{ow_hi}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's. {FEW_WIDTHS}"
+    )
+    below_text = (
+        "Descriptive, not registered: the failure is not one bad decile-year. The same "
+        f"{NUMBER_WORDS[len(on)]} methods are below {H('H2/threshold', 'pct')} in "
+        f"{H(f'{dy_lo}/decile_years_below_threshold/estimate_below', 'num')} "
+        f"({and_list(dy_lo_m)}) to {H(f'{dy_hi}/decile_years_below_threshold/estimate_below', 'num')} "
+        f"({and_list(dy_hi_m)}) of their {H(f'{dy_lo}/decile_years_below_threshold/cells', 'num')} "
+        "decile-years, and the reported interval lies wholly below it in "
+        f"{H(f'{dr_lo}/decile_years_below_threshold/reported_ci_wholly_below', 'num')} "
+        f"({and_list(dr_lo_m)}) to "
+        f"{H(f'{dr_hi}/decile_years_below_threshold/reported_ci_wholly_below', 'num')} "
+        f"({and_list(dr_hi_m)}) of them (RESULTS.md has each method and year)."
+    )
     loyo = []
     for i, r in enumerate(h2["leave_one_year_out"]):
         k = f"H2/leave_one_year_out/{i}"
@@ -1787,7 +2346,7 @@ def readme_headline(
             [
                 H(f"{k}/held_out"),
                 lab[r["chosen"]],
-                f"{H(f'{k}/held_out_worst_decile', 'cov')} (decile "
+                f"{H(f'{k}/held_out_worst_decile', 'cov_r')} (decile "
                 f"{H(f'{k}/held_out_worst_decile/group')})",
                 H(f"{k}/held_out_rel_width_vs_scp_a/overall", "f3"),
             ]
@@ -1808,18 +2367,23 @@ def readme_headline(
                 "Where",
                 "Median width",
                 "Width vs SCP-A",
+                "Cheapest-decile width vs SCP-A",
                 "Cheapest-decile coverage, pooled",
             ],
             rows,
         ),
+        "",
+        cost_text,
+        "",
+        below_text,
         "",
     ]
     if h2["winner"] is None:
         out += [
             "No method qualifies. Registered fallback framing: group-calibrated intervals still "
             "under-cover after market shifts; adaptive calibration (ACI-dec over MCP-dec) changes "
-            f"the worst decile-year coverage by {H(f'{fb}/worst_decile_year_points', 'diff')} "
-            f"points for a median width {H(f'{fb}/median_rel_width_ratio', 'ratio')} times as "
+            f"the worst decile-year coverage by {H(f'{fb}/worst_decile_year_points', 'diff_r')} "
+            f"points for a median width {H(f'{fb}/median_rel_width_ratio', 'ratio_r')} times as "
             "large.",
             "",
         ]
@@ -1850,7 +2414,12 @@ def readme_headline(
     for m in h3["methods"]:
         k = f"H3/methods/{m}/bottom_decile"
         rows.append(
-            [lab[m], H(f"{k}/validated", "cov"), H(f"{k}/all", "cov"), H(f"{k}/change", "diff")]
+            [
+                lab[m],
+                H(f"{k}/validated", "cov_r"),
+                H(f"{k}/all", "cov_r"),
+                H(f"{k}/change", "diff_r"),
+            ]
         )
     k = "H3/methods/scp_a/bottom_decile"
     parts = [
@@ -1859,7 +2428,7 @@ def readme_headline(
         ("(c) price plus only a supplementary reason", "c_price_supplementary"),
     ]
     prow = [
-        [name, H(f"{k}/n_{p}", "num"), H(f"{k}/change_adding_{p}", "diff")] for name, p in parts
+        [name, H(f"{k}/n_{p}", "num"), H(f"{k}/change_adding_{p}", "diff_r")] for name, p in parts
     ]
     ot = h3["methods_on_target_in_bottom_decile"]["methods"]
     gaps = [abs(r["estimate"]) for _, r in on_target_pairs(h)]
@@ -1869,6 +2438,32 @@ def readme_headline(
         if min(ch) > max(gaps)
         else ("smaller than every" if max(ch) < min(gaps) else "comparable to the")
     )
+    # by test year (fix4)
+    yc = {p: s3["yearly_change"][p] for p in years}
+    c_lo, c_hi = lo_hi({p: r["estimate"] for p, r in yc.items()})
+    n_det = sum(framing(r["ci"]) == "detectable" for r in yc.values())
+    det_text = (
+        "in every year"
+        if n_det == len(years)
+        else f"in {NUMBER_WORDS[n_det]} of the {NUMBER_WORDS[len(years)]} years"
+    )
+    larger_y, not_y, barely_y = h3_yearly_comparison(h)
+
+    def Y(p: str) -> str:
+        return H(f"test_years/{years.index(p)}")
+
+    by_year_cmp = ""
+    if rel == "larger than every" and not_y:
+        by_year_cmp = (
+            f" That holds pooled; by test year the smallest of the three changes is larger in "
+            f"{NUMBER_WORDS[len(larger_y)]} of the {NUMBER_WORDS[len(years)]} years"
+            + (
+                f" (in {and_list([Y(p) for p in barely_y])} by less than a tenth of a point)"
+                if barely_y
+                else ""
+            )
+            + f" and not in {or_list([Y(p) for p in not_y])}."
+        )
     out += [
         f"### H3, the evaluation sample: {H('H3/methods/scp_a/bottom_decile/framing')}",
         "",
@@ -1881,7 +2476,10 @@ def readme_headline(
         *table(["SCP-A: flag group added alone", "N", "Change (points)"], prow),
         "",
         f"For SCP-A the change is {s3['framing']} (registered: an interval that "
-        f"{'excludes' if s3['framing'] == 'detectable' else 'includes'} zero). The change is "
+        f"{'excludes' if s3['framing'] == 'detectable' else 'includes'} zero); by test year it "
+        f"ranges from {H(f'H3/methods/scp_a/bottom_decile/yearly_change/{c_lo}/estimate', 'pts')} "
+        f"to {H(f'H3/methods/scp_a/bottom_decile/yearly_change/{c_hi}/estimate', 'pts')} points "
+        f"and is detectable {det_text}. The change is "
         f"{rel} difference between the methods that cover at least {H('H2/threshold', 'pct')} of "
         f"the cheapest decile on validated sales ({', '.join(lab[m] for m in ot)})"
         + (
@@ -1889,13 +2487,41 @@ def readme_headline(
             "sample they are judged on."
             if rel == "larger than every"
             else "."
-        ),
+        )
+        + by_year_cmp,
         "",
     ]
     # H4
     pk = "H4/scp_a/by_definition/validated_sale_in_window/pooled"
     mk = "H4/memorization_check/bottom_decile"
     mem = h4["memorization_check"]
+    yk4 = "H4/scp_a/by_definition/validated_sale_in_window"
+    con = {
+        p: h4["scp_a"]["by_definition"]["validated_sale_in_window"][p][
+            "above_contrast_repeat_minus_other"
+        ]
+        for p in years
+    }
+    h_lo, h_hi = lo_hi({p: r["estimate"] for p, r in con.items()})
+    h_all = all(r["ci"][0] > 0 for r in con.values())
+    fy = {
+        p: mem["bottom_decile"]["by_year"][p]["above_difference_fitting_minus_calibration"]
+        for p in years
+    }
+    f_lo, f_hi = lo_hi({p: r["estimate"] for p, r in fy.items()})
+    f_pos = [p for p, r in fy.items() if r["ci"][0] > 0]
+    f_text = (
+        "every year"
+        if len(f_pos) == len(years)
+        else (
+            f"{NUMBER_WORDS[len(f_pos)]} of the {NUMBER_WORDS[len(years)]} years"
+            + (
+                f" ({and_list([H(f'test_years/{years.index(p)}') for p in f_pos])})"
+                if f_pos
+                else ""
+            )
+        )
+    )
     share = mem["bottom_decile"]["post_hoc"]["unseen_share_of_fitting_excess"]
     size = "a small part" if 1 - share["estimate"] < 0.25 else "part"
     if mem["decision"] == "anchoring supported" and share["ci"][0] > 0.5:
@@ -1914,14 +2540,14 @@ def readme_headline(
         [
             name,
             H(f"{pk}/{g}/n", "num"),
-            H(f"{pk}/{g}/coverage", "cov"),
-            H(f"{pk}/{g}/below", "cov"),
-            H(f"{pk}/{g}/above", "cov"),
+            H(f"{pk}/{g}/coverage", "cov_r"),
+            H(f"{pk}/{g}/below", "cov_r"),
+            H(f"{pk}/{g}/above", "cov_r"),
         ]
         for name, g in (("Repeat sales", "repeat"), ("Other sales", "other"))
     ]
     mrows = [
-        [name, H(f"{mk}/{g}/n", "num"), H(f"{mk}/{g}/above", "cov")]
+        [name, H(f"{mk}/{g}/n", "num"), H(f"{mk}/{g}/above", "cov_r")]
         for name, g in (
             ("In arm A's fitting data (the model saw it)", "fitting_portion"),
             ("Held out for calibration (the model never saw it)", "calibration_portion"),
@@ -1938,16 +2564,24 @@ def readme_headline(
         *table(["Sales", "N", "Covered", "Below the interval", "Above the interval"], rows),
         "",
         "Repeat sales land above the interval (the model valued the home below its price) "
-        f"{H('H4/scp_a/primary_contrast', 'diff')} points more often than the other sales "
-        "(registered: H4 replicates if this interval lies above zero). The registered "
-        "memorization check splits the repeat sales by where the earlier sale went:",
+        f"{H('H4/scp_a/primary_contrast', 'diff_r')} points more often than the other sales "
+        "(registered: H4 replicates if this interval lies above zero); by test year the "
+        f"difference ranges from {H(f'{yk4}/{h_lo}/above_contrast_repeat_minus_other/estimate', 'pts')} "
+        f"to {H(f'{yk4}/{h_hi}/above_contrast_repeat_minus_other/estimate', 'pts')} points"
+        + (", and its interval lies above zero in every year" if h_all else "")
+        + ". The registered memorization check splits the repeat sales by where the earlier "
+        "sale went:",
         "",
         *table(["Earlier sale of the home", "N", "Above SCP-A's interval"], mrows),
         "",
         "Fitting minus calibration: "
-        f"{H(f'{mk}/above_difference_fitting_minus_calibration', 'diff')} points, so the "
-        f"registered reading is **{H('H4/memorization_check/decision')}**. Post-hoc (not "
-        f"registered), {H(f'{mk}/post_hoc/unseen_share_of_fitting_excess', 'cov')} of the "
+        f"{H(f'{mk}/above_difference_fitting_minus_calibration', 'diff_r')} points, so the "
+        f"registered reading is **{H('H4/memorization_check/decision')}**. By test year it "
+        f"ranges from {H(f'{mk}/by_year/{f_lo}/above_difference_fitting_minus_calibration/estimate', 'pts')} "
+        f"to {H(f'{mk}/by_year/{f_hi}/above_difference_fitting_minus_calibration/estimate', 'pts')} "
+        f"points, with an interval above zero in {f_text}: the pooled reading rests on the five "
+        "years together. Post-hoc (not "
+        f"registered), {H(f'{mk}/post_hoc/unseen_share_of_fitting_excess', 'cov_r')} of the "
         "fitting-portion excess over the other sales remains when the model never saw the "
         f"earlier sale: {reading}. RESULTS.md splits it further by how recent the earlier sale "
         "was.",
@@ -1980,7 +2614,7 @@ def readme_headline(
             f"calibration ranges from {R6(f'{sp}/above_difference_fitting_minus_calibration/min', 'pts')} "
             f"to {R6(f'{sp}/above_difference_fitting_minus_calibration/max', 'pts')} points, and "
             f"the registered reading is '{opt['primary_memorization_decision']}' under "
-            f"{COUNT_WORDS[len(same)]} of them"
+            f"{NUMBER_WORDS[len(same)]} of them"
             + (
                 ""
                 if not other
@@ -2011,7 +2645,9 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
             f"(c) no method keeps every decile at {H('H2/threshold', 'pct')} or more in every "
             f"test year: the closest, {best['label']}, reaches "
             f"{H(f'{k}/worst_decile_year/estimate', 'pct')} in its worst decile-year with a "
-            f"median width {H(f'{k}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's."
+            f"median width {H(f'{k}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's "
+            f"overall and {H(f'{k}/bottom_decile_width_ratio_to_scp_a/estimate', 'f3')} times "
+            "SCP-A's in the cheapest decile."
         )
     else:
         w = candidate(h, h2["winner"])
@@ -2032,7 +2668,10 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
         f"B). (b) Pooled over {H('test_years', 'first')}-{H('test_years', 'last')}, SCP-A covers "
         f"{H('H1/scp_a/top_decile/estimate', 'pct')} of sales in the most expensive "
         f"predicted-price decile but {H('H1/scp_a/bottom_decile/estimate', 'pct')} in the "
-        f"cheapest, and {c}",
+        f"cheapest, and {c} Bars and whiskers in (b) and (c) are "
+        f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} intervals of the neighbourhood x "
+        "month block bootstrap; where a † marks a readout above, the reported neighbourhood x "
+        "year interval is wider (RESULTS.md has both).",
         "",
     ]
 
@@ -2260,6 +2899,7 @@ def readme_evaluation(t: Trace) -> list[str]:
 
 
 COUNT_WORDS = {0: "none", 1: "one", 2: "two", 3: "all three"}
+NUMBER_WORDS = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
 
 
 def optional_reread(opt: dict[str, Any], cid: str) -> str:
@@ -2336,7 +2976,7 @@ def point_row(
                 else ""
             )
             + f" (SCP-A's cheapest decile "
-            f"{T('methods/scp_a/change_vs_primary/bottom_decile', 'diff')} points)"
+            f"{T('methods/scp_a/change_vs_primary/bottom_decile', 'diff_r')} points)"
         ),
     ]
 
@@ -2397,7 +3037,7 @@ def readme_robustness(
         r5 = "splitting by sale made SCP-A's intervals narrower: overall coverage "
     else:
         r5 = "no clear direction: SCP-A's overall coverage "
-    r5 += t("robustness/R5.json", "methods/scp_a/change_vs_primary/overall", "diff") + " points"
+    r5 += t("robustness/R5.json", "methods/scp_a/change_vs_primary/overall", "diff_r") + " points"
     rows = [
         [
             "R1",
@@ -2414,8 +3054,8 @@ def readme_robustness(
             f"{reread('R3')}; the registered rule (the full model's gap below half the basic "
             f"model's) is {'met' if r3['full_gap_below_half_of_basic'] else 'not met'}: basic "
             "gap "
-            f"{t('robustness/R3.json', 'methods/scp_a/pooled/gap_top_minus_bottom', 'diff')} vs "
-            f"full {t('robustness/R3.json', 'primary_conclusions/H1/gap', 'diff')} points",
+            f"{t('robustness/R3.json', 'methods/scp_a/pooled/gap_top_minus_bottom', 'diff_r')} vs "
+            f"full {t('robustness/R3.json', 'primary_conclusions/H1/gap', 'diff_r')} points",
         ],
         [
             "R4",
@@ -2490,6 +3130,8 @@ def readme_robustness(
 
 def readme_limitations(t: Trace, opt: dict[str, Any] | None = None) -> list[str]:
     D = partial(t, "data_2026.json")
+    P = partial(t, "point_metrics.json")
+    pm = load("point_metrics.json")
     year = D("raw/validation/review/sale_years/0")
     return [
         "## Limitations",
@@ -2499,7 +3141,24 @@ def readme_limitations(t: Trace, opt: dict[str, Any] | None = None) -> list[str]
         "- **Characteristics can be stale.** The assessor's records can miss renovations and "
         f"other changes: the CCAO's human review of {year} sales labelled "
         f"{D('sample/review/final_label_counts/Major Characteristic Change', 'num')} of the "
-        "filtered sales as having a major characteristic change ([DATA.md](DATA.md), section 6).",
+        "filtered sales `Major Characteristic Change` (in the analyst's answers, a major change "
+        "to the home's characteristics or a change of its property class; [DATA.md](DATA.md), "
+        "section 6).",
+        "- **The full feature set barely beats the basic one.** A year ahead, the "
+        f"{P('feature_counts/full', 'num')}-feature model's RMSE of log price is "
+        f"{P('pooled_2021_2025/full_a/validated/rmse_log', 'f3')} against "
+        f"{P('pooled_2021_2025/basic_a/validated/rmse_log', 'f3')} for the "
+        f"{P('feature_counts/basic', 'num')}-feature one (arm A, validated sales pooled), and its "
+        "median absolute percentage error is "
+        + (
+            "slightly higher"
+            if pm["pooled_2021_2025"]["full_a"]["validated"]["mdape_pct"]
+            > pm["pooled_2021_2025"]["basic_a"]["validated"]["mdape_pct"]
+            else "slightly lower"
+        )
+        + f" ({P('pooled_2021_2025/full_a/validated/mdape_pct', 'pct_value')} vs "
+        f"{P('pooled_2021_2025/basic_a/validated/mdape_pct', 'pct_value')}). R3 repeats the "
+        "interval readouts with the basic model.",
         "- **Mild look-ahead in yearly joined features.** The ACS tract columns are excluded "
         "because they are joined by sale year, but school ratings, the distance to new "
         "construction and the CCAO's size flags are also yearly joins whose timing relative to a "
@@ -2766,7 +3425,7 @@ def build() -> str:
     lines = [
         *header(h, b, s, rob, opt),
         *answers(h, rob, opt),
-        *h1_section(h),
+        *h1_section(h, b),
         *h2_section(h, b),
         *h3_section(h),
         *h4_section(h),

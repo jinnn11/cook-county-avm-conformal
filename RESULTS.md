@@ -6,7 +6,7 @@
 
 **Figures** (from `scripts/06_figures.py`): [Figure 1](figures/overview.pdf) (design, coverage by decile, width against the worst decile-year), [coverage by year](figures/coverage_by_year.png), [validated vs all sales](figures/validated_vs_all.png), [townships](figures/township_coverage.png), [miss direction by decile](figures/miss_direction.png) and [income quintiles](figures/income_quintile.png).
 
-**How to read this file.** Test years 2021-2025, one rolling origin each; *pooled* counts every test sale of the five years once, and the yearly values are shown where they matter. The sample is the validated test sales (the CCAO's algorithmic flag says the sale is not an outlier) unless a table says *all*. Nominal coverage is 90.0%. Coverage and miss shares are in %, differences in percentage points, widths are medians of (exp(upper) - exp(lower)) / exp(prediction) in % of the predicted price. Brackets hold 95% percentile intervals of a paired block bootstrap: a block is one neighbourhood in one sale month of a test year (7,648-8,155 blocks per year), resampled within each year, 2,000 replicates; every method uses the same draws, so differences between methods are paired. For every H1-H4 readout, pooled and by year, the registered sensitivity check repeats the bootstrap with neighbourhood x test year blocks (839-842 per year); where that interval is more than 25% wider, the wider interval is reported and marked †, and the neighbourhood x month interval follows it in parentheses ('month blocks'), so both are shown. The check is registered for H1-H4 only, so the secondary and robustness readouts show neighbourhood x month intervals, and the same estimate can carry a narrower interval there. With neighbourhood x year blocks their intervals would be 0.4 to 3.6 times as wide (median 1.3) for the secondary coverage and miss shares and 0.9 to 2.2 times as wide (median 1.2) for the paired differences of the time-shift table; for the robustness readouts, 1.2 to 3.1 times as wide (median 1.9) for pooled levels and 0.8 to 1.5 times as wide (median 1.2) for changes against the primary run. The bootstrap holds the fitted models and calibration quantiles fixed. Each table ends with the results keys it reads (`<method>` stands for each method's key); the sensitivity ratios are in `secondary.json` and `robustness/summary.json` (`coarse_block_sensitivity`).
+**How to read this file.** Test years 2021-2025, one rolling origin each; *pooled* counts every test sale of the five years once. Every H1-H4 readout is shown for each test year as well, as registered (a pooled interval does not show how much the years differ), except where the readout is defined over the five years together: H2's worst decile-year, its pooled median widths and its fallback comparison (H2's by-year view is each method's worst decile in each year and the leave-one-year-out check). Post-hoc readouts are pooled only. The sample is the validated test sales (the CCAO's algorithmic flag says the sale is not an outlier) unless a table says *all*. Nominal coverage is 90.0%. Coverage and miss shares are in %, differences in percentage points, widths are medians of (exp(upper) - exp(lower)) / exp(prediction) in % of the predicted price. Brackets hold 95% percentile intervals of a paired block bootstrap: a block is one neighbourhood in one sale month of a test year (7,648-8,155 blocks per year), resampled within each year, 2,000 replicates; every method uses the same draws, so differences between methods are paired. For every H1-H4 readout, pooled and by year, the registered sensitivity check repeats the bootstrap with neighbourhood x test year blocks (839-842 per year); where that interval is more than 25% wider, the wider interval is reported and marked †, and the neighbourhood x month interval follows it in parentheses ('month blocks'), so both are shown. The check is registered for H1-H4 only, so the secondary and robustness readouts show neighbourhood x month intervals, and the same estimate can carry a narrower interval there. With neighbourhood x year blocks their intervals would be 0.4 to 3.6 times as wide (median 1.3) for the secondary coverage and miss shares and 0.9 to 2.2 times as wide (median 1.2) for the paired differences of the time-shift table; for the robustness readouts, 1.2 to 3.1 times as wide (median 1.9) for pooled levels and 0.8 to 1.5 times as wide (median 1.2) for changes against the primary run. The bootstrap holds the fitted models and calibration quantiles fixed. Each table ends with the results keys it reads (`<method>` stands for each method's key); the sensitivity ratios are in `secondary.json` and `robustness/summary.json` (`coarse_block_sensitivity`).
 
 Pre-registration: [PREREGISTRATION.md](PREREGISTRATION.md), commit `e186ad0` (settings commit `fe0e66a`); Amendment 1 (commit `3bffe11`, before any model) and Amendment 2 (commit `1df7281`, corrections `71cef2f` and `3d99da1`, after the point models and the first coverage table, before any R3 interval or coverage). Details at the end of this file.
 
@@ -14,10 +14,10 @@ Methods: SCP-A (split conformal, random PIN-grouped calibration), SCP-B (split c
 
 ## The four hypotheses in one paragraph each
 
-- **H1, the coverage gap: supported.** SCP-A covers 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) of validated sales in the cheapest predicted-price decile and 96.6% [96.3, 96.9]† (month blocks [96.3, 96.8]) in the most expensive, a gap of +35.9 [+33.9, +37.9]† (month blocks [+35.0, +36.8]) points (registered rule: bottom decile below 88.0% and a gap interval that excludes zero). Overall it covers 90.1% [89.3, 90.8]† (month blocks [89.8, 90.3]). CQR-B, which adapts its width to each home, reverses the gap: 88.5% [87.6, 89.3]† (month blocks [88.0, 89.0]) in the cheapest decile and 84.4% [83.8, 85.1]† (month blocks [83.9, 84.9]) in the most expensive (-4.0 [-5.1, -3.0]† (month blocks [-4.7, -3.4]) points).
+- **H1, the coverage gap: supported.** SCP-A covers 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) of validated sales in the cheapest predicted-price decile and 96.6% [96.3, 96.9]† (month blocks [96.3, 96.8]) in the most expensive, a gap of +35.9 [+33.9, +37.9]† (month blocks [+35.0, +36.8]) points (registered rule: bottom decile below 88.0% and a gap interval that excludes zero). Overall it covers 90.1% [89.3, 90.8]† (month blocks [89.8, 90.3]). CQR-B, which adapts its width to each home, reverses the gap: 88.5% [87.6, 89.3]† (month blocks [88.0, 89.0]) in the cheapest decile and 84.4% [83.8, 85.1]† (month blocks [83.9, 84.9]) in the most expensive (-4.0 [-5.1, -3.0]† (month blocks [-4.7, -3.4]) points). By test year SCP-A covers 55.6% to 64.4% of the cheapest decile and its gap is +32.6 to +40.4 points.
 - **H2, the cost of honesty: no method qualifies.** No method keeps every predicted-price decile at 88.0% or more in all five test years. The best worst decile-year is ACI-dec's 84.3% [81.9, 85.4]† (month blocks [83.0, 85.1]) (decile 5, 2023). Registered fallback framing: group-calibrated intervals still under-cover after market shifts; adaptive calibration (ACI-dec over MCP-dec) changes the worst decile-year coverage by +1.6 [+1.0, +2.0] points for a median width 1.031 [1.020, 1.036]† (month blocks [1.029, 1.035]) times as large. Leave-one-year-out, the chosen method's held-out worst decile ranged from 81.8% to 88.4%.
-- **H3, the evaluation sample: detectable.** Adding the sales the algorithmic flag marks changes SCP-A's cheapest-decile coverage from 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) to 56.5% [54.6, 58.4]† (month blocks [55.6, 57.3]) (-4.2 [-4.6, -3.9]† (month blocks [-4.5, -4.0]) points) and MCP-dec's from 88.6% [87.3, 89.9]† (month blocks [88.0, 89.1]) to 83.8% [82.5, 85.1]† (month blocks [83.1, 84.4]) (-4.8 [-5.3, -4.4]† (month blocks [-5.2, -4.5])). The change from the evaluation sample (4.2 to 5.5 points for SCP-A, CQR-B, MCP-dec) is larger than every difference between the methods that cover at least 88% of the cheapest decile on validated sales (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec: 0.1 to 2.3 points apart); for scale, SCP-A minus MCP-dec in that decile is -27.9 [-29.1, -26.7]† (month blocks [-28.7, -27.2]) points. Adding each flag group alone changes SCP-A by (a) price reasons only, the purely circular part -0.6 [-0.7, -0.5]; (b) price plus a non-market reason -1.3 [-1.4, -1.1]; (c) price plus only a supplementary reason -2.5 [-2.8, -2.3]† (month blocks [-2.7, -2.3]) points: the circular part is the smallest of the three.
-- **H4, the repeat-sale effect: replicates.** In the cheapest decile, repeat sales (a validated sale of the same home in the training window) fall above SCP-A's interval +33.3 [+30.9, +35.7]† (month blocks [+31.6, +35.1]) points more often than the other sales. The memorization check reads **anchoring supported**: homes whose earlier sale was in arm A's fitting data land above the interval +4.5 [+0.7, +8.2] points more often than homes whose earlier sale was held out for calibration. Post-hoc, for size: repeat sales whose earlier sale the model never saw still land above SCP-A's interval 45.5% [42.0, 49.0] of the time against 15.7% [14.6, 16.8]† (month blocks [15.0, 16.4]) for the other sales, so anchoring to the earlier price explains a small part of the repeat-sale effect; most of it does not depend on the model having seen the earlier sale.
+- **H3, the evaluation sample: detectable.** Adding the sales the algorithmic flag marks changes SCP-A's cheapest-decile coverage from 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) to 56.5% [54.6, 58.4]† (month blocks [55.6, 57.3]) (-4.2 [-4.6, -3.9]† (month blocks [-4.5, -4.0]) points) and MCP-dec's from 88.6% [87.3, 89.9]† (month blocks [88.0, 89.1]) to 83.8% [82.5, 85.1]† (month blocks [83.1, 84.4]) (-4.8 [-5.3, -4.4]† (month blocks [-5.2, -4.5])). The change from the evaluation sample (4.2 to 5.5 points for SCP-A, CQR-B, MCP-dec) is larger than every difference between the methods that cover at least 88% of the cheapest decile on validated sales (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec: 0.1 to 2.3 points apart); for scale, SCP-A minus MCP-dec in that decile is -27.9 [-29.1, -26.7]† (month blocks [-28.7, -27.2]) points. Adding each flag group alone changes SCP-A by (a) price reasons only, the purely circular part -0.6 [-0.7, -0.5]; (b) price plus a non-market reason -1.3 [-1.4, -1.1]; (c) price plus only a supplementary reason -2.5 [-2.8, -2.3]† (month blocks [-2.7, -2.3]) points: the circular part is the smallest of the three. By test year SCP-A's change is -5.1 to -3.5 points; the smallest of the three methods' changes is larger than every difference between the methods that cover at least 88% of the cheapest decile in three of the five years (2025 by less than a tenth of a point) but not in 2023 or 2024.
+- **H4, the repeat-sale effect: replicates.** In the cheapest decile, repeat sales (a validated sale of the same home in the training window) fall above SCP-A's interval +33.3 [+30.9, +35.7]† (month blocks [+31.6, +35.1]) points more often than the other sales. The memorization check reads **anchoring supported**: homes whose earlier sale was in arm A's fitting data land above the interval +4.5 [+0.7, +8.2] points more often than homes whose earlier sale was held out for calibration. Post-hoc, for size: repeat sales whose earlier sale the model never saw still land above SCP-A's interval 45.5% [42.0, 49.0] of the time against 15.7% [14.6, 16.8]† (month blocks [15.0, 16.4]) for the other sales, so anchoring to the earlier price explains a small part of the repeat-sale effect; most of it does not depend on the model having seen the earlier sale. By test year the primary contrast is +29.5 to +38.6 points, and the memorization difference -1.8 to +9.8 points, with an interval above zero in two of the five years.
 - **Robustness:** every conclusion above holds under every must-have check that re-reads it (R1-R5, R8, R11, R12; table below). So does each one under the optional checks R6, R10 and R9. H4's memorization check reads 'anchoring supported' on the primary calibration split and the same under 2 of the 3 other splits of R6 (calibration seed 1: inconclusive).
 
 Source: `headline.json: H1.<method>.{overall, bottom_decile, top_decile, gap_top_minus_bottom}`; `H2.candidates`; `H2.fallback_framing`; `H2.leave_one_year_out`; `H3.methods`; `H3.between_method_bottom_decile_differences_validated`; `H4.scp_a.primary_contrast`; `H4.memorization_check`; `robustness/summary.json: conclusions`; `robustness/summary_optional.json: conclusions, other_readings`.
@@ -33,29 +33,46 @@ Validated test sales, pooled 2021-2025 (N = 194,238; 18,615 in the cheapest deci
 
 Decision: bottom decile below 88.0%: yes; gap interval excludes zero: yes; **H1 supported**.
 
-By test year (validated sales; N is all validated test sales of the year):
+By test year (validated sales; N: all validated test sales of the year; decile 1 / decile 10):
 
-| Test year | N | SCP-A decile 1 | SCP-A decile 10 | SCP-A gap (points) | CQR-B decile 1 |
-|---|---|---|---|---|---|
-| 2021 | 46,579 | 64.4% [61.2, 68.2]† (month blocks [62.8, 66.1]) | 97.7% [97.3, 98.2] | +33.3 [+29.5, +36.6]† (month blocks [+31.6, +34.9]) | 85.9% [84.1, 87.7]† (month blocks [84.8, 87.0]) |
-| 2022 | 43,460 | 64.4% [60.2, 68.6]† (month blocks [62.6, 66.3]) | 97.1% [96.4, 97.7]† (month blocks [96.6, 97.5]) | +32.6 [+28.5, +37.0]† (month blocks [+30.7, +34.5]) | 91.6% [90.2, 93.0]† (month blocks [90.6, 92.5]) |
-| 2023 | 35,444 | 57.3% [52.8, 61.7]† (month blocks [55.0, 59.4]) | 95.8% [95.2, 96.4] | +38.6 [+34.1, +43.2]† (month blocks [+36.4, +41.0]) | 84.5% [83.0, 85.7] |
-| 2024 | 33,957 | 55.6% [52.0, 59.4]† (month blocks [53.5, 57.6]) | 96.0% [95.1, 96.7]† (month blocks [95.3, 96.6]) | +40.4 [+36.6, +44.1]† (month blocks [+38.3, +42.5]) | 90.7% [89.7, 91.7] |
-| 2025 | 34,798 | 57.8% [53.2, 63.3]† (month blocks [55.7, 60.1]) | 96.0% [95.0, 96.8]† (month blocks [95.3, 96.6]) | +38.1 [+32.6, +42.8]† (month blocks [+35.8, +40.4]) | 90.3% [88.8, 91.9]† (month blocks [89.2, 91.3]) |
+| Test year | Method | N; decile 1 / 10 | Overall | Decile 1 (cheapest) | Decile 10 | Gap, decile 10 - 1 (points) |
+|---|---|---|---|---|---|---|
+| 2021 | SCP-A | 46,579; 5,127 / 5,013 | 92.1% [90.5, 93.7]† (month blocks [91.6, 92.6]) | 64.4% [61.2, 68.2]† (month blocks [62.8, 66.1]) | 97.7% [97.3, 98.2] | +33.3 [+29.5, +36.6]† (month blocks [+31.6, +34.9]) |
+| 2021 | CQR-B | 46,579; 5,127 / 5,013 | 82.9% [82.3, 83.5]† (month blocks [82.5, 83.3]) | 85.9% [84.1, 87.7]† (month blocks [84.8, 87.0]) | 83.0% [81.4, 84.4]† (month blocks [81.9, 84.0]) | -2.9 [-5.3, -0.5]† (month blocks [-4.4, -1.4]) |
+| 2022 | SCP-A | 43,460; 4,239 / 5,034 | 90.9% [89.2, 92.4]† (month blocks [90.4, 91.4]) | 64.4% [60.2, 68.6]† (month blocks [62.6, 66.3]) | 97.1% [96.4, 97.7]† (month blocks [96.6, 97.5]) | +32.6 [+28.5, +37.0]† (month blocks [+30.7, +34.5]) |
+| 2022 | CQR-B | 43,460; 4,239 / 5,034 | 88.8% [88.4, 89.2]† (month blocks [88.5, 89.1]) | 91.6% [90.2, 93.0]† (month blocks [90.6, 92.5]) | 83.7% [82.2, 85.0]† (month blocks [82.5, 84.7]) | -8.0 [-9.9, -5.9]† (month blocks [-9.5, -6.6]) |
+| 2023 | SCP-A | 35,444; 3,042 / 4,212 | 88.6% [86.6, 90.4]† (month blocks [87.9, 89.2]) | 57.3% [52.8, 61.7]† (month blocks [55.0, 59.4]) | 95.8% [95.2, 96.4] | +38.6 [+34.1, +43.2]† (month blocks [+36.4, +41.0]) |
+| 2023 | CQR-B | 35,444; 3,042 / 4,212 | 87.4% [87.0, 87.8] | 84.5% [83.0, 85.7] | 88.7% [87.8, 89.7] | +4.3 [+2.6, +6.1] |
+| 2024 | SCP-A | 33,957; 3,035 / 3,957 | 88.8% [87.0, 90.7]† (month blocks [88.2, 89.5]) | 55.6% [52.0, 59.4]† (month blocks [53.5, 57.6]) | 96.0% [95.1, 96.7]† (month blocks [95.3, 96.6]) | +40.4 [+36.6, +44.1]† (month blocks [+38.3, +42.5]) |
+| 2024 | CQR-B | 33,957; 3,035 / 3,957 | 89.0% [88.5, 89.4]† (month blocks [88.6, 89.3]) | 90.7% [89.7, 91.7] | 83.2% [81.4, 84.8]† (month blocks [82.0, 84.4]) | -7.5 [-9.7, -5.5]† (month blocks [-9.1, -5.9]) |
+| 2025 | SCP-A | 34,798; 3,172 / 3,901 | 89.1% [87.2, 90.9]† (month blocks [88.4, 89.7]) | 57.8% [53.2, 63.3]† (month blocks [55.7, 60.1]) | 96.0% [95.0, 96.8]† (month blocks [95.3, 96.6]) | +38.1 [+32.6, +42.8]† (month blocks [+35.8, +40.4]) |
+| 2025 | CQR-B | 34,798; 3,172 / 3,901 | 89.5% [89.0, 90.0]† (month blocks [89.1, 89.8]) | 90.3% [88.8, 91.9]† (month blocks [89.2, 91.3]) | 83.9% [82.2, 85.4]† (month blocks [82.7, 85.1]) | -6.4 [-8.6, -4.3]† (month blocks [-7.9, -4.7]) |
 
-Source: `headline.json: H1.<method>.<statistic>.{estimate, ci, yearly}`; `H1.decision`; `n_validated`.
+Source: `headline.json: H1.<method>.<statistic>.{estimate, ci, yearly}`; `H1.decision`; `n_validated`; `bootstrap_ci.json: methods.scp_a.validated.<year>.by_decile.n`.
 
-**Decomposition (registered, SCP-A only).** Here the deciles are of arm A's own prediction, with cut points from arm A's calibration predictions, in both evaluations, so the next-year number differs from the reference-decile number above.
+**Decomposition (registered, SCP-A only).** Here the deciles are of arm A's own prediction, with cut points from arm A's calibration predictions, in both evaluations, so the next-year number differs from the reference-decile number above. N: the sales in that decile, calibration sales of the window (each scored once, by the other half's quantile) and validated test sales.
 
 | Cheapest decile of arm A's prediction, pooled | Estimate [95% CI] |
 |---|---|
-| In-window coverage (calibrate on half the window's homes, score the other half) | 59.5% [58.3, 60.7]† (month blocks [58.7, 60.3]) |
-| Next-year coverage (the test years) | 57.3% [55.2, 59.4]† (month blocks [56.3, 58.4]) |
-| Shortfall: 90% - next-year | +32.7 [+30.6, +34.8]† (month blocks [+31.6, +33.7]) points |
+| In-window coverage (calibrate on half the window's homes, score the other half) | 59.5% [58.3, 60.7]† (month blocks [58.7, 60.3]) (N = 17,331) |
+| Next-year coverage (the test years) | 57.3% [55.2, 59.4]† (month blocks [56.3, 58.4]) (N = 11,897) |
+| Shortfall: 90.0% - next-year | +32.7 [+30.6, +34.8]† (month blocks [+31.6, +33.7]) points |
 | Market movement: in-window - next-year | +2.2 [-0.2, +4.6]† (month blocks [+0.9, +3.5]) points |
-| Tier heteroscedasticity: 90% - in-window | +30.5 [+29.3, +31.7]† (month blocks [+29.7, +31.3]) points |
+| Tier heteroscedasticity: 90.0% - in-window | +30.5 [+29.3, +31.7]† (month blocks [+29.7, +31.3]) points |
 
-Source: `headline.json: H1.decomposition.bottom_decile_pooled`.
+By test year (points for the last three columns; N: in-window / next-year):
+
+| Test year | N | In-window | Next-year | Shortfall | Market movement | Tier heteroscedasticity |
+|---|---|---|---|---|---|---|
+| 2021 | 3,578 / 2,236 | 59.6% [57.6, 61.9]† (month blocks [57.9, 61.2]) | 60.7% [57.0, 64.9]† (month blocks [58.5, 63.2]) | +29.3 [+25.1, +33.0]† (month blocks [+26.8, +31.5]) | -1.1 [-5.7, +3.6]† (month blocks [-4.2, +1.8]) | +30.4 [+28.1, +32.4]† (month blocks [+28.8, +32.1]) |
+| 2022 | 3,571 / 1,976 | 57.4% [55.2, 59.8]† (month blocks [55.8, 59.1]) | 59.3% [54.8, 64.2]† (month blocks [56.8, 62.0]) | +30.7 [+25.8, +35.2]† (month blocks [+28.0, +33.2]) | -1.8 [-7.3, +3.2]† (month blocks [-5.1, +1.2]) | +32.6 [+30.2, +34.8]† (month blocks [+30.9, +34.2]) |
+| 2023 | 3,572 / 2,255 | 58.6% [56.1, 61.1]† (month blocks [56.8, 60.4]) | 54.9% [50.7, 59.4]† (month blocks [52.5, 57.2]) | +35.1 [+30.6, +39.3]† (month blocks [+32.8, +37.5]) | +3.7 [-1.3, +8.5]† (month blocks [+0.8, +6.6]) | +31.4 [+28.9, +33.9]† (month blocks [+29.6, +33.2]) |
+| 2024 | 3,352 / 2,881 | 60.9% [57.8, 63.9]† (month blocks [59.1, 62.7]) | 55.3% [51.7, 58.9]† (month blocks [53.4, 57.2]) | +34.7 [+31.1, +38.3]† (month blocks [+32.8, +36.6]) | +5.6 [+0.7, +10.0]† (month blocks [+2.9, +8.2]) | +29.1 [+26.1, +32.2]† (month blocks [+27.3, +30.9]) |
+| 2025 | 3,258 / 2,549 | 61.3% [58.5, 64.3]† (month blocks [59.6, 63.1]) | 57.3% [52.2, 63.3]† (month blocks [54.9, 59.7]) | +32.7 [+26.7, +37.8]† (month blocks [+30.3, +35.1]) | +4.0 [-2.5, +10.0]† (month blocks [+1.2, +7.0]) | +28.7 [+25.7, +31.5]† (month blocks [+26.9, +30.4]) |
+
+Market movement ranges from -1.8 to +5.6 points by test year, while the tier part stays between 28.7 and 32.6 points.
+
+Source: `headline.json: H1.decomposition.bottom_decile_pooled`; `H1.decomposition.bottom_decile_by_year`.
 
 ## H2: the cost of honesty
 
@@ -72,7 +89,20 @@ Validated test sales. The worst decile-year is the lowest coverage over the 10 d
 | NCP-B | 81.8% [79.8, 82.4]† (month blocks [80.5, 82.2]) | 2021, decile 7 (N = 4,709) | no | 90.7% [89.9, 91.5]† (month blocks [90.2, 91.2]) | 69.7% [68.1, 71.4]† (month blocks [69.3, 70.2]) | 0.693 [0.677, 0.709]† (month blocks [0.689, 0.698]) | 1.901 [1.813, 2.046]† (month blocks [1.874, 1.979]) |
 | MCQR-dec | 80.5% [78.6, 81.5]† (month blocks [79.1, 81.3]) | 2021, decile 4 (N = 4,288) | no | 88.7% [87.8, 89.5]† (month blocks [88.2, 89.3]) | 72.7% [71.4, 74.2]† (month blocks [72.3, 73.1]) | 0.723 [0.710, 0.738]† (month blocks [0.719, 0.727]) | 1.881 [1.831, 1.981]† (month blocks [1.866, 1.947]) |
 
-Decision: **no method qualifies**; winner: none. With no winner, the best tier-aware method for the secondary readouts is MCP-dec (Amendment 1). SCP-A, SCP-B and TCP have one width per test year, so their median width takes one of five values and its interval can collapse to a point.
+Decision: **no method qualifies**; winner: none. With no winner, the best tier-aware method for the secondary readouts is MCP-dec (Amendment 1). SCP-A, SCP-B and TCP have one width per test year and MCP-dec one per decile and year, so their median widths take few values, and an interval of such a median, or of any method's ratio to SCP-A's, can collapse to a point or end at the estimate.
+
+By test year: each method's worst decile in that year (the interval of the per-replicate minimum over the year's 10 deciles) and, descriptive and not registered, in how many of the decile-years coverage is below 88.0% (in brackets: how many of those have the reported interval, and the month-block one, wholly below it). Validated test sales; N of each year as in H1.
+
+| Method | 2021 | 2022 | 2023 | 2024 | 2025 | Decile-years below 88.0% |
+|---|---|---|---|---|---|---|
+| SCP-A | 64.4% [61.2, 68.2]† (month blocks [62.8, 66.1]) (decile 1) | 64.4% [60.2, 68.6]† (month blocks [62.6, 66.3]) (decile 1) | 57.3% [52.8, 61.7]† (month blocks [55.0, 59.4]) (decile 1) | 55.6% [52.0, 59.4]† (month blocks [53.5, 57.6]) (decile 1) | 57.8% [53.2, 63.3]† (month blocks [55.7, 60.1]) (decile 1) | 13 of 50 (13; month blocks 13) |
+| SCP-B | 53.0% [51.2, 55.3]† (month blocks [51.5, 54.7]) (decile 1) | 60.5% [57.0, 64.2]† (month blocks [58.7, 62.3]) (decile 1) | 56.9% [52.6, 61.3]† (month blocks [54.6, 59.1]) (decile 1) | 61.8% [57.7, 66.2]† (month blocks [59.7, 63.8]) (decile 1) | 59.2% [54.4, 65.0]† (month blocks [57.0, 61.4]) (decile 1) | 16 of 50 (12; month blocks 14) |
+| CQR-B | 78.4% [76.5, 80.4]† (month blocks [77.1, 79.8]) (decile 2) | 83.7% [82.2, 85.0]† (month blocks [82.5, 84.7]) (decile 10) | 84.5% [83.0, 85.4] (decile 1) | 83.2% [81.4, 84.8]† (month blocks [82.0, 84.4]) (decile 10) | 83.9% [82.2, 85.4]† (month blocks [82.7, 85.1]) (decile 10) | 21 of 50 (15; month blocks 15) |
+| MCP-dec | 84.9% [81.8, 85.8]† (month blocks [83.4, 85.2]) (decile 8) | 86.8% [84.3, 88.3]† (month blocks [85.5, 87.6]) (decile 4) | 82.7% [80.3, 84.3]† (month blocks [81.2, 83.7]) (decile 5) | 88.0% [86.2, 88.6]† (month blocks [86.8, 88.6]) (decile 8) | 87.0% [84.5, 88.2]† (month blocks [85.7, 87.7]) (decile 5) | 24 of 50 (10; month blocks 13) |
+| ACI-dec | 86.2% [83.4, 87.0]† (month blocks [84.9, 86.7]) (decile 5) | 87.2% [84.7, 88.6]† (month blocks [85.9, 88.0]) (decile 4) | 84.3% [81.9, 85.8]† (month blocks [83.0, 85.1]) (decile 5) | 88.4% [86.5, 89.0]† (month blocks [87.2, 89.0]) (decile 8) | 87.5% [85.0, 88.6]† (month blocks [86.2, 88.2]) (decile 5) | 19 of 50 (4; month blocks 9) |
+| TCP | 63.3% [60.2, 67.0]† (month blocks [61.8, 65.0]) (decile 1) | 63.3% [59.2, 67.2]† (month blocks [61.4, 65.1]) (decile 1) | 56.7% [52.2, 61.2]† (month blocks [54.4, 58.8]) (decile 1) | 56.0% [52.4, 59.9]† (month blocks [54.0, 58.0]) (decile 1) | 58.1% [53.4, 63.5]† (month blocks [56.0, 60.3]) (decile 1) | 14 of 50 (13; month blocks 13) |
+| NCP-B | 81.8% [79.8, 82.4]† (month blocks [80.5, 82.2]) (decile 7) | 86.7% [85.7, 87.4] (decile 10) | 85.3% [83.9, 85.6] (decile 9) | 85.7% [84.1, 86.8]† (month blocks [84.5, 86.6]) (decile 9) | 87.4% [86.3, 88.3] (decile 10) | 24 of 50 (17; month blocks 18) |
+| MCQR-dec | 80.5% [78.6, 81.5]† (month blocks [79.1, 81.3]) (decile 4) | 88.3% [87.1, 88.4] (decile 4) | 85.2% [83.9, 86.0] (decile 2) | 86.6% [84.9, 87.3]† (month blocks [85.3, 87.2]) (decile 9) | 87.7% [86.5, 88.4] (decile 10) | 21 of 50 (14; month blocks 15) |
 
 Mean interval score (Gneiting and Raftery, log scale, alpha = 0.10: the width plus 20 times each miss's distance; lower is better), validated sales, pooled 2021-2025 (N = 194,238; decile 1 N = 18,615, decile 10 N = 22,117):
 
@@ -101,7 +131,7 @@ Leave-one-year-out (registered): the rule applied to the other four years, then 
 
 Registered fallback framing, filled in: *group-calibrated intervals still under-cover after market shifts; adaptive calibration recovers X points for Y% more width.* ACI-dec over MCP-dec: worst decile-year +1.6 [+1.0, +2.0] points, cheapest decile pooled +0.3 [+0.2, +0.4], overall +0.4 [+0.4, +0.5]† (month blocks [+0.4, +0.5]); median width ratio 1.031 [1.020, 1.036]† (month blocks [1.029, 1.035]) (cheapest decile 0.990 [0.990, 1.007]). TCP over SCP-A: worst decile-year +0.4 [-0.7, +0.6] points, cheapest decile -0.5 [-0.7, -0.4], overall -0.2 [-0.2, -0.1]† (month blocks [-0.2, -0.2]); median width ratio 0.987 [0.987, 0.987].
 
-Source: `headline.json: H2.candidates`; `H2.leave_one_year_out`; `H2.fallback_framing`.
+Source: `headline.json: H2.candidates`; `H2.candidates.<i>.{worst_decile_by_year, decile_years, decile_years_below_threshold}`; `H2.leave_one_year_out`; `H2.fallback_framing`.
 
 ## H3: what the evaluation sample does
 
@@ -135,7 +165,76 @@ Flagged share by predicted-price decile (all test sales, pooled). The version by
 | 9 | 22,245 | 6.4% [5.9, 6.8]† (month blocks [6.0, 6.7]) | 1.3% [1.1, 1.5] | 1.1% [0.9, 1.2] | 4.0% [3.7, 4.4]† (month blocks [3.8, 4.3]) |
 | 10 | 23,872 | 7.4% [6.8, 7.9]† (month blocks [7.0, 7.7]) | 1.0% [0.9, 1.1] | 0.8% [0.7, 1.0] | 5.5% [5.1, 6.0]† (month blocks [5.2, 5.8]) |
 
-Source: `headline.json: H3.methods.<method>.{bottom_decile, overall}`; `H3.methods.scp_a.2025_final_flag`; `H3.between_method_bottom_decile_differences_validated`; `H3.flagged_share_by_predicted_decile.pooled`.
+By test year: the same readouts for each year (the registered framing is read on the cheapest decile's change).
+
+| Test year | Method, cells | Validated | All | Change | (a) alone | (b) alone | (c) alone | Framing |
+|---|---|---|---|---|---|---|---|---|
+| 2021 | SCP-A, decile 1 | 64.4% [61.2, 68.2]† (month blocks [62.8, 66.1]) (N = 5,127) | 60.8% [57.8, 64.5]† (month blocks [59.3, 62.5]) (N = 5,477) | -3.5 [-4.3, -2.9]† (month blocks [-4.1, -3.1]) | -0.6 [-0.8, -0.4] | -1.1 [-1.4, -0.9] | -2.0 [-2.4, -1.6] | detectable |
+| 2021 | SCP-A, overall | 92.1% [90.5, 93.7]† (month blocks [91.6, 92.6]) (N = 46,579) | 89.6% [88.0, 91.2]† (month blocks [89.1, 90.1]) (N = 49,497) | -2.5 [-2.7, -2.3]† (month blocks [-2.7, -2.4]) | -0.4 [-0.5, -0.3] | -0.7 [-0.8, -0.6]† (month blocks [-0.7, -0.6]) | -1.5 [-1.7, -1.4]† (month blocks [-1.6, -1.4]) | — |
+| 2021 | CQR-B, decile 1 | 85.9% [84.1, 87.7]† (month blocks [84.8, 87.0]) (N = 5,127) | 82.7% [80.9, 84.5]† (month blocks [81.6, 83.9]) (N = 5,477) | -3.1 [-3.8, -2.6] | -0.7 [-0.9, -0.4] | -0.5 [-0.8, -0.3] | -2.1 [-2.6, -1.6] | detectable |
+| 2021 | CQR-B, overall | 82.9% [82.3, 83.5]† (month blocks [82.5, 83.3]) (N = 46,579) | 79.6% [79.0, 80.2]† (month blocks [79.2, 80.0]) (N = 49,497) | -3.3 [-3.5, -3.1]† (month blocks [-3.5, -3.1]) | -0.8 [-0.9, -0.7] | -0.6 [-0.6, -0.5] | -2.1 [-2.2, -1.9]† (month blocks [-2.2, -1.9]) | — |
+| 2021 | MCP-dec, decile 1 | 86.3% [83.9, 89.1]† (month blocks [85.1, 87.6]) (N = 5,127) | 83.7% [81.2, 86.7]† (month blocks [82.5, 85.0]) (N = 5,477) | -2.6 [-3.2, -2.1] | -0.6 [-0.8, -0.4] | -0.5 [-0.7, -0.3] | -1.7 [-2.2, -1.3] | detectable |
+| 2021 | MCP-dec, overall | 86.5% [85.3, 87.7]† (month blocks [86.0, 86.9]) (N = 46,579) | 83.3% [82.2, 84.5]† (month blocks [82.9, 83.8]) (N = 49,497) | -3.2 [-3.4, -3.0]† (month blocks [-3.4, -3.0]) | -0.7 [-0.8, -0.6] | -0.6 [-0.7, -0.6]† (month blocks [-0.7, -0.6]) | -1.9 [-2.1, -1.8]† (month blocks [-2.1, -1.8]) | — |
+| 2022 | SCP-A, decile 1 | 64.4% [60.2, 68.6]† (month blocks [62.6, 66.3]) (N = 4,239) | 59.3% [55.3, 63.1]† (month blocks [57.5, 61.1]) (N = 4,626) | -5.1 [-6.1, -4.3]† (month blocks [-5.7, -4.6]) | -0.9 [-1.1, -0.7] | -1.5 [-2.0, -1.1]† (month blocks [-1.8, -1.2]) | -3.0 [-3.6, -2.5]† (month blocks [-3.4, -2.6]) | detectable |
+| 2022 | SCP-A, overall | 90.9% [89.2, 92.4]† (month blocks [90.4, 91.4]) (N = 43,460) | 87.4% [85.8, 88.9]† (month blocks [86.8, 88.0]) (N = 46,519) | -3.5 [-3.8, -3.2]† (month blocks [-3.7, -3.3]) | -0.5 [-0.6, -0.4]† (month blocks [-0.5, -0.4]) | -1.0 [-1.1, -0.9]† (month blocks [-1.1, -0.9]) | -2.1 [-2.3, -2.0]† (month blocks [-2.3, -2.0]) | — |
+| 2022 | CQR-B, decile 1 | 91.6% [90.2, 93.0]† (month blocks [90.6, 92.5]) (N = 4,239) | 84.8% [82.9, 86.5]† (month blocks [83.7, 85.9]) (N = 4,626) | -6.8 [-8.1, -5.7]† (month blocks [-7.6, -6.1]) | -1.2 [-1.5, -0.9] | -1.9 [-2.3, -1.5] | -4.1 [-4.8, -3.5] | detectable |
+| 2022 | CQR-B, overall | 88.8% [88.4, 89.2]† (month blocks [88.5, 89.1]) (N = 43,460) | 84.1% [83.6, 84.5]† (month blocks [83.7, 84.4]) (N = 46,519) | -4.7 [-5.0, -4.5]† (month blocks [-4.9, -4.5]) | -0.8 [-0.9, -0.7] | -1.2 [-1.4, -1.1]† (month blocks [-1.3, -1.1]) | -2.9 [-3.1, -2.7]† (month blocks [-3.0, -2.7]) | — |
+| 2022 | MCP-dec, decile 1 | 91.8% [89.7, 93.9]† (month blocks [90.8, 92.9]) (N = 4,239) | 86.0% [83.6, 88.3]† (month blocks [84.8, 87.2]) (N = 4,626) | -5.8 [-6.9, -4.8]† (month blocks [-6.5, -5.1]) | -1.1 [-1.4, -0.8] | -1.4 [-1.7, -1.1] | -3.7 [-4.3, -3.1] | detectable |
+| 2022 | MCP-dec, overall | 89.1% [88.3, 90.0]† (month blocks [88.7, 89.5]) (N = 43,460) | 85.0% [84.0, 85.9]† (month blocks [84.5, 85.4]) (N = 46,519) | -4.2 [-4.4, -3.9]† (month blocks [-4.3, -4.0]) | -0.7 [-0.7, -0.6] | -1.1 [-1.3, -1.0]† (month blocks [-1.2, -1.0]) | -2.5 [-2.7, -2.3]† (month blocks [-2.7, -2.4]) | — |
+| 2023 | SCP-A, decile 1 | 57.3% [52.8, 61.7]† (month blocks [55.0, 59.4]) (N = 3,042) | 52.7% [48.6, 56.8]† (month blocks [50.5, 54.7]) (N = 3,323) | -4.6 [-5.5, -3.8]† (month blocks [-5.2, -4.0]) | -0.5 [-0.7, -0.3] | -1.3 [-1.6, -1.0] | -3.0 [-3.7, -2.4]† (month blocks [-3.5, -2.5]) | detectable |
+| 2023 | SCP-A, overall | 88.6% [86.6, 90.4]† (month blocks [87.9, 89.2]) (N = 35,444) | 85.0% [83.0, 86.9]† (month blocks [84.3, 85.7]) (N = 37,834) | -3.6 [-3.9, -3.3]† (month blocks [-3.8, -3.4]) | -0.4 [-0.5, -0.4] | -1.1 [-1.2, -0.9] | -2.2 [-2.5, -2.0] | — |
+| 2023 | CQR-B, decile 1 | 84.5% [83.0, 85.7] (N = 3,042) | 77.8% [76.1, 79.3] (N = 3,323) | -6.7 [-7.8, -5.6]† (month blocks [-7.5, -5.8]) | -0.7 [-1.0, -0.5] | -1.8 [-2.3, -1.4] | -4.4 [-5.3, -3.5]† (month blocks [-5.1, -3.7]) | detectable |
+| 2023 | CQR-B, overall | 87.4% [87.0, 87.8] (N = 35,444) | 82.9% [82.3, 83.5]† (month blocks [82.4, 83.3]) (N = 37,834) | -4.5 [-4.9, -4.2]† (month blocks [-4.8, -4.3]) | -0.6 [-0.7, -0.5] | -1.4 [-1.5, -1.2]† (month blocks [-1.5, -1.2]) | -2.7 [-3.0, -2.5] | — |
+| 2023 | MCP-dec, decile 1 | 86.3% [83.5, 89.0]† (month blocks [84.8, 87.7]) (N = 3,042) | 80.0% [77.3, 82.7]† (month blocks [78.4, 81.5]) (N = 3,323) | -6.3 [-7.2, -5.5] | -0.7 [-1.0, -0.4] | -1.7 [-2.1, -1.2] | -4.2 [-5.2, -3.4]† (month blocks [-5.0, -3.6]) | detectable |
+| 2023 | MCP-dec, overall | 85.9% [84.9, 86.9]† (month blocks [85.4, 86.3]) (N = 35,444) | 81.8% [80.7, 82.9]† (month blocks [81.3, 82.3]) (N = 37,834) | -4.1 [-4.4, -3.8]† (month blocks [-4.3, -3.9]) | -0.5 [-0.6, -0.4] | -1.3 [-1.4, -1.1] | -2.5 [-2.7, -2.3] | — |
+| 2024 | SCP-A, decile 1 | 55.6% [52.0, 59.4]† (month blocks [53.5, 57.6]) (N = 3,035) | 52.0% [48.5, 55.8]† (month blocks [50.1, 54.0]) (N = 3,245) | -3.5 [-4.2, -2.9]† (month blocks [-4.0, -3.1]) | -0.4 [-0.6, -0.2] | -1.0 [-1.3, -0.7] | -2.3 [-2.8, -1.8]† (month blocks [-2.7, -1.9]) | detectable |
+| 2024 | SCP-A, overall | 88.8% [87.0, 90.7]† (month blocks [88.2, 89.5]) (N = 33,957) | 85.8% [83.9, 87.7]† (month blocks [85.2, 86.5]) (N = 36,019) | -3.0 [-3.3, -2.8]† (month blocks [-3.2, -2.8]) | -0.4 [-0.5, -0.3] | -0.8 [-0.9, -0.7] | -2.0 [-2.1, -1.8]† (month blocks [-2.1, -1.8]) | — |
+| 2024 | CQR-B, decile 1 | 90.7% [89.7, 91.7] (N = 3,035) | 85.4% [83.8, 87.0]† (month blocks [84.1, 86.6]) (N = 3,245) | -5.3 [-6.3, -4.3]† (month blocks [-6.1, -4.6]) | -0.6 [-0.9, -0.3] | -1.2 [-1.7, -0.9] | -3.7 [-4.5, -2.9]† (month blocks [-4.3, -3.1]) | detectable |
+| 2024 | CQR-B, overall | 89.0% [88.5, 89.4]† (month blocks [88.6, 89.3]) (N = 33,957) | 84.8% [84.3, 85.4]† (month blocks [84.5, 85.2]) (N = 36,019) | -4.1 [-4.4, -3.9]† (month blocks [-4.4, -4.0]) | -0.6 [-0.7, -0.5] | -0.8 [-0.9, -0.8] | -2.8 [-3.0, -2.7] | — |
+| 2024 | MCP-dec, decile 1 | 89.7% [87.0, 92.3]† (month blocks [88.4, 90.9]) (N = 3,035) | 84.8% [81.9, 87.8]† (month blocks [83.4, 86.2]) (N = 3,245) | -4.8 [-5.6, -4.1] | -0.5 [-0.7, -0.3] | -1.1 [-1.5, -0.7] | -3.4 [-4.2, -2.7]† (month blocks [-4.1, -2.9]) | detectable |
+| 2024 | MCP-dec, overall | 89.8% [88.9, 90.7]† (month blocks [89.3, 90.2]) (N = 33,957) | 86.0% [85.1, 87.0]† (month blocks [85.5, 86.5]) (N = 36,019) | -3.8 [-4.0, -3.5]† (month blocks [-4.0, -3.6]) | -0.5 [-0.6, -0.4] | -0.8 [-0.9, -0.7] | -2.5 [-2.7, -2.4] | — |
+| 2025 | SCP-A, decile 1 | 57.8% [53.2, 63.3]† (month blocks [55.7, 60.1]) (N = 3,172) | 53.5% [49.0, 58.7]† (month blocks [51.4, 55.6]) (N = 3,436) | -4.4 [-5.3, -3.5]† (month blocks [-4.9, -3.8]) | -0.5 [-0.8, -0.3] | -1.5 [-2.0, -1.0]† (month blocks [-1.9, -1.2]) | -2.5 [-3.1, -2.0]† (month blocks [-2.9, -2.1]) | detectable |
+| 2025 | SCP-A, overall | 89.1% [87.2, 90.9]† (month blocks [88.4, 89.7]) (N = 34,798) | 85.7% [83.9, 87.5]† (month blocks [85.1, 86.4]) (N = 36,953) | -3.3 [-3.6, -3.1]† (month blocks [-3.5, -3.2]) | -0.3 [-0.4, -0.3] | -0.9 [-1.1, -0.8]† (month blocks [-1.1, -0.8]) | -2.2 [-2.4, -2.0]† (month blocks [-2.3, -2.0]) | — |
+| 2025 | CQR-B, decile 1 | 90.3% [88.8, 91.9]† (month blocks [89.2, 91.3]) (N = 3,172) | 83.9% [82.2, 85.6]† (month blocks [82.5, 85.2]) (N = 3,436) | -6.4 [-7.5, -5.3]† (month blocks [-7.2, -5.6]) | -0.8 [-1.2, -0.5] | -2.0 [-2.5, -1.5] | -3.9 [-4.6, -3.1]† (month blocks [-4.5, -3.2]) | detectable |
+| 2025 | CQR-B, overall | 89.5% [89.0, 90.0]† (month blocks [89.1, 89.8]) (N = 34,798) | 85.2% [84.6, 85.7]† (month blocks [84.8, 85.5]) (N = 36,953) | -4.3 [-4.6, -4.0]† (month blocks [-4.5, -4.1]) | -0.5 [-0.5, -0.4] | -1.1 [-1.2, -1.0] | -2.9 [-3.1, -2.6]† (month blocks [-3.0, -2.7]) | — |
+| 2025 | MCP-dec, decile 1 | 89.2% [86.4, 92.2]† (month blocks [87.8, 90.5]) (N = 3,172) | 83.6% [80.6, 86.8]† (month blocks [82.0, 85.1]) (N = 3,436) | -5.6 [-6.6, -4.6]† (month blocks [-6.4, -4.9]) | -0.7 [-1.0, -0.4] | -1.7 [-2.2, -1.3] | -3.5 [-4.1, -2.9] | detectable |
+| 2025 | MCP-dec, overall | 89.0% [88.0, 90.0]† (month blocks [88.5, 89.4]) (N = 34,798) | 85.1% [84.1, 86.1]† (month blocks [84.6, 85.6]) (N = 36,953) | -3.9 [-4.2, -3.6]† (month blocks [-4.1, -3.7]) | -0.4 [-0.5, -0.3] | -1.0 [-1.1, -0.9] | -2.6 [-2.7, -2.4] | — |
+
+Differences between methods in the cheapest decile by test year (validated sales, points; N as in the table above):
+
+| Difference | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|
+| SCP-A - MCP-dec | -22.0 [-23.6, -20.2]† (month blocks [-23.1, -20.8]) | -27.4 [-30.1, -24.7]† (month blocks [-29.0, -25.9]) | -29.0 [-31.3, -26.3]† (month blocks [-30.8, -27.4]) | -34.1 [-35.8, -32.3] | -31.3 [-34.4, -27.9]† (month blocks [-33.0, -29.5]) |
+| SCP-A - SCP-B | +11.4 [+9.2, +13.6]† (month blocks [+10.0, +12.8]) | +3.9 [+2.3, +5.6]† (month blocks [+2.7, +5.1]) | +0.4 [-0.8, +1.6] | -6.2 [-7.5, -5.0] | -1.4 [-2.4, -0.3] |
+| CQR-B - MCP-dec | -0.5 [-3.1, +1.6]† (month blocks [-1.7, +0.7]) | -0.2 [-1.7, +1.3]† (month blocks [-1.1, +0.7]) | -1.8 [-4.8, +1.2]† (month blocks [-3.3, -0.5]) | +1.1 [-1.5, +3.5]† (month blocks [-0.2, +2.3]) | +1.1 [-1.2, +3.3]† (month blocks [-0.0, +2.3]) |
+| CQR-B - ACI-dec | -1.1 [-3.6, +0.9]† (month blocks [-2.3, +0.0]) | -0.0 [-1.5, +1.4]† (month blocks [-0.9, +0.9]) | -3.0 [-5.9, +0.0]† (month blocks [-4.5, -1.7]) | +0.9 [-1.6, +3.4]† (month blocks [-0.3, +2.2]) | +1.3 [-1.2, +3.6]† (month blocks [+0.1, +2.5]) |
+| CQR-B - NCP-B | -1.0 [-3.9, +2.2]† (month blocks [-2.2, +0.4]) | +0.9 [-0.6, +2.6]† (month blocks [+0.0, +1.8]) | -6.3 [-7.7, -4.9]† (month blocks [-7.4, -5.3]) | -3.8 [-5.1, -2.5]† (month blocks [-4.7, -3.0]) | -3.1 [-4.3, -1.8]† (month blocks [-4.0, -2.2]) |
+| CQR-B - MCQR-dec | +0.4 [+0.3, +0.6] | +0.0 [+0.0, +0.0] | -1.2 [-1.6, -0.8] | -0.8 [-1.1, -0.5] | -0.3 [-0.5, -0.1] |
+| MCP-dec - ACI-dec | -0.6 [-0.9, -0.4] | +0.2 [+0.0, +0.3] | -1.2 [-1.6, -0.8] | -0.1 [-0.3, -0.0] | +0.2 [-0.0, +0.4]† (month blocks [+0.0, +0.4]) |
+| MCP-dec - NCP-B | -0.5 [-3.6, +3.0]† (month blocks [-1.9, +0.9]) | +1.1 [-1.1, +3.4]† (month blocks [+0.1, +2.1]) | -4.5 [-8.2, -0.9]† (month blocks [-6.0, -3.0]) | -4.9 [-7.9, -1.6]† (month blocks [-6.2, -3.5]) | -4.2 [-6.9, -1.4]† (month blocks [-5.5, -3.0]) |
+| MCP-dec - MCQR-dec | +0.9 [-1.2, +3.6]† (month blocks [-0.3, +2.1]) | +0.2 [-1.3, +1.7]† (month blocks [-0.7, +1.1]) | +0.6 [-2.5, +3.6]† (month blocks [-0.7, +2.1]) | -1.8 [-4.4, +0.7]† (month blocks [-3.1, -0.6]) | -1.4 [-3.6, +1.0]† (month blocks [-2.6, -0.3]) |
+| ACI-dec - NCP-B | +0.1 [-2.9, +3.5]† (month blocks [-1.2, +1.5]) | +0.9 [-1.3, +3.2]† (month blocks [-0.1, +2.0]) | -3.3 [-6.9, +0.3]† (month blocks [-4.8, -1.8]) | -4.7 [-7.8, -1.5]† (month blocks [-6.1, -3.4]) | -4.4 [-7.2, -1.4]† (month blocks [-5.6, -3.1]) |
+| ACI-dec - MCQR-dec | +1.6 [-0.5, +4.1]† (month blocks [+0.4, +2.7]) | +0.0 [-1.4, +1.5]† (month blocks [-0.9, +0.9]) | +1.8 [-1.3, +4.8]† (month blocks [+0.5, +3.3]) | -1.7 [-4.2, +0.9]† (month blocks [-3.0, -0.5]) | -1.5 [-3.9, +0.9]† (month blocks [-2.8, -0.4]) |
+| NCP-B - MCQR-dec | +1.4 [-1.7, +4.4]† (month blocks [+0.0, +2.7]) | -0.9 [-2.6, +0.6]† (month blocks [-1.8, +0.0]) | +5.1 [+3.8, +6.4]† (month blocks [+4.2, +6.2]) | +3.0 [+1.9, +4.2]† (month blocks [+2.2, +3.9]) | +2.8 [+1.6, +4.0]† (month blocks [+1.9, +3.7]) |
+
+By test year, the smallest of these three changes is larger than every difference between the methods that cover at least 88% of the cheapest decile in 3 of the 5 years (2021: changes 2.6 to 3.5, differences up to 1.6 points; 2022: changes 5.1 to 6.8, differences up to 1.1 points; 2023: changes 4.6 to 6.7, differences up to 6.3 points; 2024: changes 3.5 to 5.3, differences up to 4.9 points; 2025: changes 4.39 to 6.4, differences up to 4.38 points).
+
+Flagged share by predicted-price decile and test year (all test sales; the split by flag type for each year is in `headline.json`):
+
+| Decile | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|
+| 1 | 6.4% [5.4, 7.4]† (month blocks [5.6, 7.2]) (N = 5,477) | 8.4% [7.1, 9.8]† (month blocks [7.5, 9.2]) (N = 4,626) | 8.5% [7.1, 9.9]† (month blocks [7.5, 9.5]) (N = 3,323) | 6.5% [5.3, 7.7]† (month blocks [5.6, 7.4]) (N = 3,245) | 7.7% [6.3, 9.0]† (month blocks [6.8, 8.6]) (N = 3,436) |
+| 2 | 5.0% [4.1, 6.0]† (month blocks [4.3, 5.7]) (N = 4,842) | 6.3% [5.0, 7.7]† (month blocks [5.5, 7.1]) (N = 4,301) | 6.5% [5.2, 8.0]† (month blocks [5.7, 7.5]) (N = 3,434) | 4.8% [3.7, 6.0]† (month blocks [4.0, 5.6]) (N = 3,242) | 5.3% [4.3, 6.5]† (month blocks [4.6, 6.1]) (N = 3,822) |
+| 3 | 5.7% [4.8, 6.6]† (month blocks [4.9, 6.4]) (N = 4,651) | 5.9% [5.1, 6.7] (N = 4,056) | 6.0% [4.8, 7.3]† (month blocks [5.1, 6.7]) (N = 3,136) | 5.8% [4.7, 7.1]† (month blocks [5.0, 6.7]) (N = 3,247) | 6.2% [5.1, 7.5]† (month blocks [5.4, 7.1]) (N = 3,307) |
+| 4 | 5.0% [4.4, 5.7] (N = 4,514) | 6.1% [5.3, 6.8] (N = 4,027) | 6.2% [5.1, 7.4]† (month blocks [5.4, 7.0]) (N = 3,589) | 6.1% [5.1, 7.2]† (month blocks [5.3, 7.0]) (N = 3,353) | 5.9% [5.1, 6.8] (N = 3,296) |
+| 5 | 4.8% [4.3, 5.5] (N = 4,880) | 6.2% [5.5, 6.9] (N = 4,206) | 5.3% [4.6, 6.1] (N = 3,503) | 5.2% [4.5, 6.0] (N = 3,658) | 5.5% [4.6, 6.5]† (month blocks [4.8, 6.3]) (N = 3,613) |
+| 6 | 5.2% [4.5, 5.9] (N = 4,568) | 5.2% [4.6, 5.9] (N = 4,459) | 5.5% [4.7, 6.2] (N = 3,631) | 5.0% [4.3, 5.7] (N = 3,597) | 5.0% [4.3, 5.8] (N = 3,509) |
+| 7 | 5.1% [4.5, 5.7] (N = 4,963) | 5.2% [4.6, 5.9] (N = 4,644) | 5.9% [5.0, 7.1] (N = 3,978) | 4.6% [3.9, 5.3] (N = 3,661) | 5.4% [4.6, 6.4]† (month blocks [4.7, 6.2]) (N = 3,835) |
+| 8 | 6.7% [5.8, 7.6]† (month blocks [6.0, 7.4]) (N = 5,132) | 6.5% [5.8, 7.1] (N = 5,398) | 6.4% [5.5, 7.4] (N = 4,619) | 5.6% [4.9, 6.4] (N = 3,884) | 5.8% [4.8, 6.8]† (month blocks [5.0, 6.5]) (N = 4,043) |
+| 9 | 6.7% [5.7, 7.8]† (month blocks [5.9, 7.4]) (N = 5,024) | 7.1% [6.1, 8.1]† (month blocks [6.3, 7.9]) (N = 5,313) | 6.2% [5.4, 7.0] (N = 4,106) | 6.1% [5.3, 6.9] (N = 3,867) | 5.4% [4.7, 6.1] (N = 3,935) |
+| 10 | 8.0% [6.9, 9.2]† (month blocks [7.2, 8.7]) (N = 5,446) | 8.3% [7.2, 9.4]† (month blocks [7.5, 9.1]) (N = 5,489) | 6.7% [5.7, 7.7]† (month blocks [6.0, 7.5]) (N = 4,515) | 7.2% [6.2, 8.6]† (month blocks [6.4, 8.1]) (N = 4,265) | 6.2% [5.1, 7.4]† (month blocks [5.4, 7.0]) (N = 4,157) |
+
+Source: `headline.json: H3.methods.<method>.{bottom_decile, overall}`; `H3.methods.<method>.<cells>.by_year`; `H3.methods.scp_a.2025_final_flag`; `H3.between_method_bottom_decile_differences_validated`; `H3.between_method_bottom_decile_differences_validated_by_year`; `H3.flagged_share_by_predicted_decile.{pooled, <year>}`.
 
 ## H4: the repeat-sale effect
 
@@ -168,7 +267,106 @@ Recent minus older earlier sale: +18.1 [+14.3, +22.0] points when the model saw 
 
 Months since the home's previous validated sale (SCP-A, cheapest decile, median with a 500-replicate block-bootstrap interval): above the interval 15.1 [14.6, 15.7] (N = 2,034); inside 26.3 [25.1, 28.1] (N = 1,893); difference -11.2 [-13.0, -9.8] months.
 
-Source: `headline.json: H4.<method>.by_definition`; `H4.<method>.primary_contrast`; `H4.memorization_check`; `H4.post_hoc_memorization_by_recency_scp_a`; `H4.months_since_previous_sale_scp_a`.
+By test year, cheapest decile, repeat sale = validated sale in the window:
+
+| Test year | Method | Group | N | Coverage | Below | Above |
+|---|---|---|---|---|---|---|
+| 2021 | SCP-A | repeat sales | 1,132 | 47.9% [43.1, 53.6]† (month blocks [44.6, 51.2]) | 4.3% [3.2, 5.6] | 47.8% [42.5, 52.3]† (month blocks [44.6, 51.1]) |
+| 2021 | SCP-A | other sales | 3,995 | 69.1% [66.3, 72.2]† (month blocks [67.5, 70.8]) | 12.9% [10.7, 14.9]† (month blocks [11.7, 14.0]) | 18.1% [16.2, 19.9]† (month blocks [16.8, 19.3]) |
+| 2021 | CQR-B | repeat sales | 1,132 | 71.0% [66.6, 75.9]† (month blocks [68.2, 74.1]) | 0.5% [0.2, 1.0] | 28.4% [23.6, 32.9]† (month blocks [25.4, 31.3]) |
+| 2021 | CQR-B | other sales | 3,995 | 90.1% [88.7, 91.3]† (month blocks [89.1, 91.1]) | 1.7% [1.3, 2.1] | 8.3% [7.1, 9.6]† (month blocks [7.3, 9.2]) |
+| 2022 | SCP-A | repeat sales | 899 | 52.7% [46.1, 59.8]† (month blocks [49.0, 56.4]) | 5.0% [3.6, 6.5] | 42.3% [35.6, 48.8]† (month blocks [38.8, 45.9]) |
+| 2022 | SCP-A | other sales | 3,340 | 67.6% [63.7, 71.4]† (month blocks [65.7, 69.5]) | 19.6% [17.1, 22.0]† (month blocks [18.1, 21.0]) | 12.8% [10.7, 14.9]† (month blocks [11.5, 14.1]) |
+| 2022 | CQR-B | repeat sales | 899 | 93.3% [91.1, 95.6]† (month blocks [91.5, 94.9]) | 2.0% [1.1, 3.0] | 4.7% [2.9, 6.5]† (month blocks [3.4, 6.2]) |
+| 2022 | CQR-B | other sales | 3,340 | 91.2% [89.7, 92.6]† (month blocks [90.1, 92.2]) | 8.2% [6.8, 9.8]† (month blocks [7.2, 9.3]) | 0.6% [0.3, 0.9] |
+| 2023 | SCP-A | repeat sales | 646 | 44.1% [38.0, 51.5]† (month blocks [39.6, 48.4]) | 7.3% [5.0, 10.0] | 48.6% [41.6, 54.9]† (month blocks [44.5, 53.0]) |
+| 2023 | SCP-A | other sales | 2,396 | 60.8% [56.7, 64.9]† (month blocks [58.4, 63.1]) | 24.2% [22.4, 26.1] | 15.0% [12.1, 17.8]† (month blocks [13.5, 16.6]) |
+| 2023 | CQR-B | repeat sales | 646 | 93.8% [91.3, 95.9] | 4.5% [2.6, 6.8] | 1.7% [0.8, 2.8] |
+| 2023 | CQR-B | other sales | 2,396 | 81.9% [80.3, 83.4] | 17.4% [15.9, 19.0] | 0.7% [0.4, 1.0] |
+| 2024 | SCP-A | repeat sales | 707 | 37.6% [32.9, 43.6]† (month blocks [34.0, 41.4]) | 4.8% [3.2, 6.6] | 57.6% [51.4, 62.5]† (month blocks [53.6, 61.3]) |
+| 2024 | SCP-A | other sales | 2,328 | 61.0% [57.4, 64.7]† (month blocks [58.9, 63.1]) | 20.0% [17.8, 22.2]† (month blocks [18.3, 21.7]) | 19.0% [17.2, 20.9] |
+| 2024 | CQR-B | repeat sales | 707 | 92.6% [90.6, 94.7] | 1.4% [0.6, 2.4] | 5.9% [4.1, 7.7] |
+| 2024 | CQR-B | other sales | 2,328 | 90.1% [88.5, 91.7]† (month blocks [88.9, 91.3]) | 8.2% [6.5, 9.9]† (month blocks [7.0, 9.4]) | 1.7% [1.2, 2.3] |
+| 2025 | SCP-A | repeat sales | 762 | 42.8% [36.2, 51.0]† (month blocks [38.6, 46.9]) | 5.8% [3.2, 8.1]† (month blocks [4.0, 7.6]) | 51.4% [43.8, 58.0]† (month blocks [47.4, 55.6]) |
+| 2025 | SCP-A | other sales | 2,410 | 62.6% [58.3, 67.4]† (month blocks [60.3, 64.9]) | 23.9% [20.9, 26.6]† (month blocks [22.2, 25.7]) | 13.4% [11.0, 15.9]† (month blocks [12.0, 14.9]) |
+| 2025 | CQR-B | repeat sales | 762 | 92.0% [89.4, 95.0]† (month blocks [90.1, 93.8]) | 2.4% [1.3, 3.6] | 5.6% [4.0, 7.4] |
+| 2025 | CQR-B | other sales | 2,410 | 89.8% [88.0, 91.5]† (month blocks [88.4, 91.0]) | 8.9% [7.3, 10.4]† (month blocks [7.8, 10.2]) | 1.4% [0.9, 1.8] |
+
+By test year, cheapest decile, repeat sale = any earlier filtered sale:
+
+| Test year | Method | Group | N | Coverage | Below | Above |
+|---|---|---|---|---|---|---|
+| 2021 | SCP-A | repeat sales | 1,544 | 48.1% [43.9, 53.4]† (month blocks [45.3, 51.0]) | 5.3% [4.3, 6.5] | 46.6% [42.1, 50.4]† (month blocks [43.7, 49.3]) |
+| 2021 | SCP-A | other sales | 3,583 | 71.4% [68.5, 74.6]† (month blocks [69.8, 73.2]) | 13.4% [11.2, 15.5]† (month blocks [12.1, 14.6]) | 15.2% [13.4, 16.9]† (month blocks [14.0, 16.4]) |
+| 2021 | CQR-B | repeat sales | 1,544 | 71.2% [67.2, 75.6]† (month blocks [68.7, 73.9]) | 0.6% [0.3, 1.1] | 28.1% [23.8, 32.1]† (month blocks [25.5, 30.5]) |
+| 2021 | CQR-B | other sales | 3,583 | 92.2% [90.8, 93.3]† (month blocks [91.2, 93.1]) | 1.7% [1.3, 2.2] | 6.1% [5.0, 7.3]† (month blocks [5.3, 7.0]) |
+| 2022 | SCP-A | repeat sales | 1,356 | 55.7% [49.4, 62.0]† (month blocks [52.5, 58.7]) | 8.2% [6.8, 9.6] | 36.1% [30.3, 41.8]† (month blocks [33.0, 39.1]) |
+| 2022 | SCP-A | other sales | 2,883 | 68.6% [64.8, 72.1]† (month blocks [66.6, 70.6]) | 20.4% [18.0, 22.8]† (month blocks [18.8, 22.0]) | 11.0% [9.1, 13.0]† (month blocks [9.7, 12.3]) |
+| 2022 | CQR-B | repeat sales | 1,356 | 93.5% [91.7, 95.3]† (month blocks [92.1, 94.8]) | 2.9% [2.0, 3.9] | 3.5% [2.3, 4.8]† (month blocks [2.6, 4.6]) |
+| 2022 | CQR-B | other sales | 2,883 | 90.8% [89.1, 92.3]† (month blocks [89.5, 91.9]) | 8.7% [7.3, 10.4]† (month blocks [7.7, 10.0]) | 0.5% [0.2, 0.8]† (month blocks [0.3, 0.7]) |
+| 2023 | SCP-A | repeat sales | 1,080 | 49.6% [44.2, 55.7]† (month blocks [46.2, 53.0]) | 9.4% [7.6, 11.4] | 40.9% [35.0, 46.5]† (month blocks [37.7, 44.3]) |
+| 2023 | SCP-A | other sales | 1,962 | 61.5% [57.3, 65.6]† (month blocks [58.9, 63.9]) | 26.8% [24.7, 28.9] | 11.8% [9.0, 14.4]† (month blocks [10.3, 13.4]) |
+| 2023 | CQR-B | repeat sales | 1,080 | 92.5% [90.6, 94.3] | 6.1% [4.4, 7.9] | 1.4% [0.7, 2.1] |
+| 2023 | CQR-B | other sales | 1,962 | 80.0% [78.1, 81.8] | 19.4% [17.5, 21.2] | 0.6% [0.3, 1.0] |
+| 2024 | SCP-A | repeat sales | 1,236 | 45.8% [41.3, 51.4]† (month blocks [42.8, 48.8]) | 7.8% [6.3, 9.4] | 46.4% [41.3, 50.8]† (month blocks [43.4, 49.4]) |
+| 2024 | SCP-A | other sales | 1,799 | 62.3% [58.8, 65.7]† (month blocks [60.0, 64.5]) | 22.5% [20.4, 24.4] | 15.3% [13.5, 17.1] |
+| 2024 | CQR-B | repeat sales | 1,236 | 92.5% [91.0, 93.9] | 2.3% [1.6, 3.2] | 5.2% [3.9, 6.5] |
+| 2024 | CQR-B | other sales | 1,799 | 89.5% [87.4, 91.5]† (month blocks [88.0, 91.0]) | 9.5% [7.6, 11.7]† (month blocks [8.1, 10.9]) | 1.0% [0.5, 1.5] |
+| 2025 | SCP-A | repeat sales | 1,396 | 52.7% [46.3, 60.3]† (month blocks [49.3, 56.0]) | 8.7% [6.1, 11.1]† (month blocks [7.2, 10.4]) | 38.5% [32.2, 44.3]† (month blocks [35.4, 41.8]) |
+| 2025 | SCP-A | other sales | 1,776 | 61.9% [58.0, 66.5]† (month blocks [59.4, 64.4]) | 28.1% [24.7, 31.0]† (month blocks [25.9, 30.4]) | 10.0% [7.8, 12.2]† (month blocks [8.5, 11.6]) |
+| 2025 | CQR-B | repeat sales | 1,396 | 92.8% [90.7, 94.9]† (month blocks [91.4, 94.2]) | 3.1% [1.9, 4.4]† (month blocks [2.2, 4.1]) | 4.1% [3.0, 5.2] |
+| 2025 | CQR-B | other sales | 1,776 | 88.3% [86.4, 90.2]† (month blocks [86.7, 89.7]) | 10.6% [8.8, 12.5]† (month blocks [9.3, 12.1]) | 1.1% [0.6, 1.5] |
+
+Contrasts by test year (cheapest decile, points):
+
+| Test year | Method | Above share, repeat - other | Same, any earlier filtered sale | Other sales: below - above | Other sales: below - above, any earlier filtered sale |
+|---|---|---|---|---|---|
+| 2021 | SCP-A | +29.7 [+25.0, +33.9]† (month blocks [+26.5, +32.9]) | +31.4 [+28.4, +34.3] | -5.2 [-7.9, -2.8]† (month blocks [-7.0, -3.4]) | -1.8 [-4.3, +0.6]† (month blocks [-3.6, +0.0]) |
+| 2021 | CQR-B | +20.2 [+15.7, +24.2]† (month blocks [+17.0, +23.1]) | +22.0 [+18.0, +25.8]† (month blocks [+19.3, +24.6]) | -6.6 [-8.0, -5.2]† (month blocks [-7.7, -5.6]) | -4.4 [-5.6, -3.1]† (month blocks [-5.3, -3.4]) |
+| 2022 | SCP-A | +29.5 [+23.9, +34.8]† (month blocks [+25.8, +33.2]) | +25.1 [+20.2, +30.1]† (month blocks [+22.1, +28.1]) | +6.8 [+4.6, +8.9] | +9.4 [+7.2, +11.4] |
+| 2022 | CQR-B | +4.1 [+2.2, +5.9]† (month blocks [+2.7, +5.6]) | +3.1 [+1.7, +4.3]† (month blocks [+2.1, +4.1]) | +7.6 [+6.2, +9.2]† (month blocks [+6.5, +8.7]) | +8.3 [+6.7, +10.0]† (month blocks [+7.1, +9.5]) |
+| 2023 | SCP-A | +33.6 [+28.0, +38.8]† (month blocks [+29.3, +37.8]) | +29.2 [+24.6, +33.7]† (month blocks [+25.9, +32.3]) | +9.2 [+6.8, +11.8] | +15.0 [+12.3, +17.7] |
+| 2023 | CQR-B | +1.0 [+0.1, +2.1] | +0.8 [+0.1, +1.5] | +16.7 [+15.1, +18.4] | +18.8 [+16.9, +20.7] |
+| 2024 | SCP-A | +38.6 [+32.9, +43.6]† (month blocks [+34.6, +42.6]) | +31.2 [+26.7, +35.3]† (month blocks [+27.8, +34.5]) | +1.0 [-1.8, +3.8] | +7.2 [+4.1, +10.1] |
+| 2024 | CQR-B | +4.2 [+2.3, +6.0] | +4.2 [+2.9, +5.6] | +6.4 [+4.6, +8.4]† (month blocks [+5.0, +7.9]) | +8.5 [+6.4, +10.8]† (month blocks [+7.0, +10.0]) |
+| 2025 | SCP-A | +38.0 [+32.0, +43.7]† (month blocks [+33.9, +42.2]) | +28.5 [+23.4, +33.5]† (month blocks [+25.2, +31.9]) | +10.5 [+8.2, +12.9] | +18.1 [+15.3, +21.0] |
+| 2025 | CQR-B | +4.3 [+2.5, +6.1] | +3.0 [+1.8, +4.3] | +7.5 [+6.3, +8.9] | +9.6 [+8.1, +11.2] |
+
+For SCP-A the primary contrast ranges from +29.5 to +38.6 points by test year, and its interval lies above zero in every year; for the registered secondary contrast, the other sales have more misses below the interval than above it in 2022, 2023 and 2025, more above it in 2021, and neither clearly (an interval that includes zero) in 2024.
+
+Memorization check by test year (SCP-A, repeat sales, above-interval share; the registered rule, margin ±5 points, applied to each year for description):
+
+| Test year | Deciles | Home in arm A's fitting data | Held out for calibration | Fitting - calibration (points) | Reading |
+|---|---|---|---|---|---|
+| 2021 | cheapest decile | 48.2% [43.1, 52.6]† (month blocks [44.7, 51.6]) (N = 884) | 46.4% [39.9, 52.6] (N = 248) | +1.8 [-5.2, +8.7] | inconclusive |
+| 2022 | cheapest decile | 44.0% [37.2, 50.5]† (month blocks [40.0, 47.8]) (N = 712) | 35.8% [26.9, 44.7]† (month blocks [29.0, 43.2]) (N = 187) | +8.1 [+0.5, +15.6] | anchoring supported |
+| 2023 | cheapest decile | 50.7% [43.7, 57.2]† (month blocks [46.2, 55.1]) (N = 509) | 40.9% [31.8, 50.0] (N = 137) | +9.8 [+0.7, +19.1] | anchoring supported |
+| 2024 | cheapest decile | 57.2% [51.1, 62.3]† (month blocks [53.1, 61.1]) (N = 568) | 59.0% [50.0, 67.6] (N = 139) | -1.8 [-11.3, +7.4] | inconclusive |
+| 2025 | cheapest decile | 52.2% [44.1, 58.9]† (month blocks [47.6, 56.8]) (N = 627) | 48.1% [39.7, 56.6] (N = 135) | +4.0 [-5.6, +13.3] | inconclusive |
+| 2021 | all deciles | 13.4% [10.4, 16.4]† (month blocks [12.2, 14.6]) (N = 6,593) | 13.3% [10.2, 16.8]† (month blocks [11.5, 15.1]) (N = 1,679) | +0.1 [-1.7, +1.9] | alike |
+| 2022 | all deciles | 12.0% [9.4, 14.7]† (month blocks [10.8, 13.1]) (N = 5,824) | 10.2% [7.7, 12.8]† (month blocks [8.5, 11.9]) (N = 1,434) | +1.8 [-0.0, +3.5] | alike |
+| 2023 | all deciles | 14.0% [11.1, 17.0]† (month blocks [12.7, 15.4]) (N = 4,519) | 12.5% [9.3, 15.8]† (month blocks [10.6, 14.6]) (N = 1,180) | +1.4 [-0.8, +3.5] | alike |
+| 2024 | all deciles | 18.0% [14.3, 21.6]† (month blocks [16.5, 19.5]) (N = 4,633) | 14.0% [10.8, 17.1]† (month blocks [11.9, 16.1]) (N = 1,150) | +4.0 [+1.7, +6.2] | anchoring supported |
+| 2025 | all deciles | 15.9% [12.7, 19.0]† (month blocks [14.6, 17.3]) (N = 4,939) | 12.4% [9.5, 15.4]† (month blocks [10.5, 14.4]) (N = 1,216) | +3.5 [+1.3, +5.6] | anchoring supported |
+
+In the cheapest decile, fitting minus calibration ranges from -1.8 to +9.8 points by year, and its interval lies above zero in 2 of the 5 years; the pooled reading rests on all five together.
+
+Months since the home's previous validated sale by test year (SCP-A, median with a 500-replicate block-bootstrap interval):
+
+| Test year | Deciles | Above the interval | Inside | Above - inside (months) |
+|---|---|---|---|---|
+| 2021 | cheapest decile | 16.1 [14.8, 17.8] (N = 541) | 28.8 [26.0, 31.4] (N = 542) | -12.7 [-15.7, -9.7] |
+| 2022 | cheapest decile | 14.0 [12.8, 15.6] (N = 380) | 26.6 [23.2, 30.6] (N = 474) | -12.6 [-16.6, -9.2] |
+| 2023 | cheapest decile | 15.7 [14.4, 17.0] (N = 314) | 21.7 [18.5, 24.6] (N = 285) | -6.0 [-9.0, -2.6] |
+| 2024 | cheapest decile | 14.9 [13.4, 17.4]† (month blocks [13.7, 16.7]) (N = 407) | 28.1 [24.0, 32.4] (N = 266) | -13.1 [-17.4, -8.9] |
+| 2025 | cheapest decile | 14.7 [13.6, 16.2] (N = 392) | 24.8 [20.8, 27.6] (N = 326) | -10.1 [-13.0, -6.1] |
+| 2021 | all deciles | 16.4 [15.5, 18.0] (N = 1,108) | 32.2 [31.8, 32.8] (N = 7,041) | -15.9 [-17.0, -14.3] |
+| 2022 | all deciles | 15.0 [14.2, 15.8] (N = 844) | 30.9 [29.9, 31.9]† (month blocks [30.1, 31.5]) (N = 6,281) | -15.9 [-16.9, -14.6] |
+| 2023 | all deciles | 15.8 [15.0, 17.0] (N = 779) | 27.7 [26.8, 28.5] (N = 4,760) | -11.9 [-13.0, -10.5] |
+| 2024 | all deciles | 15.7 [14.5, 17.2]† (month blocks [14.6, 16.7]) (N = 993) | 28.3 [27.4, 29.2] (N = 4,681) | -12.6 [-13.9, -11.1] |
+| 2025 | all deciles | 14.4 [13.8, 15.0] (N = 937) | 29.6 [28.6, 30.2] (N = 5,111) | -15.2 [-16.1, -14.1] |
+
+Source: `headline.json: H4.<method>.by_definition.<definition>.{pooled, <year>}`; `H4.<method>.primary_contrast`; `H4.memorization_check.<deciles>.{..., by_year}`; `H4.post_hoc_memorization_by_recency_scp_a`; `H4.months_since_previous_sale_scp_a.<deciles>.{..., by_year}`.
 
 ## Secondary readouts (descriptive)
 
@@ -239,7 +437,7 @@ Source: `secondary.json: time_shift.marginal_coverage_by_year`; `time_shift.{scp
 | 9 | 20,829 | 1.5% [1.3, 1.7] | 1.0% [0.9, 1.1] | 4.8% [4.5, 5.1] | 7.8% [7.4, 8.2] | 6.3% [5.9, 6.6] | 5.2% [4.9, 5.5] |
 | 10 | 22,117 | 1.6% [1.4, 1.7] | 1.8% [1.7, 2.0] | 3.1% [2.9, 3.4] | 12.5% [12.0, 12.9] | 5.2% [4.9, 5.5] | 6.3% [6.0, 6.7] |
 
-Below minus above, pooled (where its interval excludes zero): SCP-A: more sales below than above in deciles 2, 3, 4, 5, 6, 7, 8, 9; more above than below in deciles 1, 10; CQR-B: more sales below than above in decile 1; more above than below in deciles 2, 3, 4, 5, 6, 7, 8, 9, 10; MCP-dec: more sales below than above in deciles 2, 3, 4, 5, 6, 7, 8, 9; more above than below in deciles 1, 10. Only CQR-B shows the regressive pattern in both end deciles (more misses below the interval in decile 1, more above it in decile 10). In the cheapest decile more sales land above the interval than below it for SCP-A and MCP-dec; for SCP-A, H4 traces this to repeat sales: its other sales in that decile lean below the interval (below - above +3.6 [+2.1, +5.0]† (month blocks [+2.5, +4.6]) points).
+Below minus above, pooled (where its interval excludes zero): SCP-A: more sales below than above in deciles 2, 3, 4, 5, 6, 7, 8, 9; more above than below in deciles 1, 10; CQR-B: more sales below than above in decile 1; more above than below in deciles 2, 3, 4, 5, 6, 7, 8, 9, 10; MCP-dec: more sales below than above in deciles 2, 3, 4, 5, 6, 7, 8, 9; more above than below in deciles 1, 10. Only CQR-B shows the regressive pattern in both end deciles (more misses below the interval in decile 1, more above it in decile 10). In the cheapest decile more sales land above the interval than below it for SCP-A and MCP-dec; for SCP-A, H4 traces this to repeat sales: pooled, its other sales in that decile lean below the interval (below - above +3.6 [+2.1, +5.0]† (month blocks [+2.5, +4.6]) points). Not in every test year: in 2021 they lean above it (-5.2 [-7.9, -2.8]† (month blocks [-7.0, -3.4])); in 2024 neither way clearly (+1.0 [-1.8, +3.8]) (H4 by test year).
 
 Source: `secondary.json: miss_direction_by_decile_pooled.<method>`.
 
@@ -316,7 +514,7 @@ Changes are variant minus primary, pooled, validated sales, in points.
 
 - **R6, three other calibration splits for arm A.** Seeds 1, 2 and 3 each redraw which homes arm A holds out for calibration (PIN-grouped, as in the primary split), refit arm A's point model on the rest and rebuild SCP-A and TCP; arm B, the deciles and the test sales are unchanged, so every other method is the primary one. Pooled, across the primary split and the three others, SCP-A covers 89.9% to 90.1% overall and 60.4% to 60.8% of the cheapest decile, with a gap of +35.7 to +36.2 points; TCP covers 60.0% to 60.3% of the cheapest decile. SCP-A's cheapest-decile change against the primary split: seed 1 +0.1 [-0.2, +0.5]; seed 2 -0.2 [-0.7, +0.2]; seed 3 +0.1 [-0.3, +0.5]. SCP-A's calibration quantile of the absolute log residual (seeds 1/2/3 vs the primary split): 2021 0.528/0.523/0.525 vs 0.534; 2022 0.500/0.492/0.508 vs 0.496; 2023 0.479/0.486/0.480 vs 0.484; 2024 0.481/0.474/0.466 vs 0.474; 2025 0.475/0.472/0.478 vs 0.473. Post-hoc, H4's memorization check on these draws (above the interval, fitting minus calibration portion, cheapest decile, with the N of each portion): primary split +4.5 [+1.1, +7.8], anchoring supported (N = 3,300 and 846); seed 1 +3.6 [-0.2, +7.4], inconclusive (N = 3,316 and 830); seed 2 +8.4 [+4.2, +11.7], anchoring supported (N = 3,273 and 873); seed 3 +5.6 [+2.2, +9.0], anchoring supported (N = 3,309 and 837). Each split puts different homes in the calibration portion, so the readings are not paired by home; their spread is uncertainty from the split, which the bootstrap (models and quantiles fixed) leaves out. The share of the fitting-portion excess over the other sales that remains when the model never saw the earlier sale (post-hoc, as in H4) is 76.2% to 89.4% across the four splits.
 - **R10, all prior years as the training window.** Every model the methods use (both arms' point models, the CQR quantile models and sigma-hat) refit on every year of the file before the test year instead of the last four; the 2021 window already starts with the file, so its intervals are the primary ones. Arm A's calibration set grows with the window (2025: 68,838 vs 32,575 sales). Post-hoc, next-year RMSE of log price on validated test sales, pooled, all years vs four: arm A 0.300 vs 0.300, arm B 0.310 vs 0.311 (N = 194,238). SCP-A overall +0.9 [+0.8, +0.9], cheapest decile +2.2 [+1.9, +2.5]; SCP-B overall +0.0 [-0.1, +0.1], cheapest decile -0.1 [-0.4, +0.3]; CQR-B overall -0.0 [-0.1, +0.1], cheapest decile +0.2 [+0.0, +0.4]; MCP-dec overall -0.1 [-0.1, -0.0], cheapest decile -0.1 [-0.3, +0.1]; ACI-dec overall -0.0 [-0.1, +0.0], cheapest decile -0.1 [-0.3, +0.1]; TCP overall +0.4 [+0.4, +0.5], cheapest decile +1.1 [+0.8, +1.4]; NCP-B overall -0.1 [-0.1, +0.0], cheapest decile +0.2 [+0.0, +0.4]; MCQR-dec overall +0.0 [-0.1, +0.1], cheapest decile -0.2 [-0.4, +0.0].
-- **R9, a one-year-lagged price index as a feature.** Both arms' point models refit with one more input: the DePaul Institute for Housing Studies index of the sale's census tract in the previous sale year: the median of the index over the 2026 file's rows of that tract and year. Where the tract has no rows that year, the median over the 5 nearest previous-year sales by coordinates stands in (3,282 of 349,651 sales from 2018 on, 2,031 of them in 2020, when 54 tract IDs that no 2019 sale has carry 1,913 sales, consistent with the tracts redrawn for the 2020 census); 2017 sales, the file's first year, have no value (missing for LightGBM). Post-hoc, next-year RMSE of log price on validated test sales, pooled, with the index vs without: arm A 0.300 vs 0.300, arm B 0.311 vs 0.311 (N = 194,238). SCP-A overall +0.0 [-0.0, +0.1], cheapest decile +0.5 [+0.1, +0.8]; SCP-B overall +0.0 [-0.0, +0.1], cheapest decile +0.4 [+0.0, +0.7]; MCP-dec overall +0.1 [+0.0, +0.1], cheapest decile -0.1 [-0.3, +0.1]; ACI-dec overall +0.0 [-0.0, +0.1], cheapest decile -0.2 [-0.4, +0.1]; TCP overall +0.0 [-0.0, +0.1], cheapest decile +0.5 [+0.1, +0.8]; NCP-B overall +0.1 [+0.0, +0.1], cheapest decile -0.1 [-0.3, +0.1]. CQR-B and MCQR-dec are unchanged by construction. The lagged values carry later revisions (post-hoc comparison of the two files): for the same tract and sale year the 2026 file's index differs from the 2025 file's in every tract-year, by a median of at most 0.10 index points for 2017-2023 but +4.99 for 2024 (median index 249.7), so the 2024 value that the 2025 test sales use was revised after that year: mild look-ahead.
+- **R9, a one-year-lagged price index as a feature.** Both arms' point models refit with one more input: the DePaul Institute for Housing Studies index of the sale's census tract in the previous sale year: the median of the index over the 2026 file's rows of that tract and year. Where the tract has no rows that year, the median over the 5 nearest previous-year sales by coordinates stands in (3,282 of 349,651 sales from 2018 on, 2,031 of them in 2020, when 54 tract IDs that no 2019 sale has carry 1,913 sales, consistent with the tracts redrawn for the 2020 census); 2017 sales, the file's first year, have no value (missing for LightGBM). Post-hoc, next-year RMSE of log price on validated test sales, pooled, with the index vs without: arm A 0.300 vs 0.300, arm B 0.311 vs 0.311 (N = 194,238). SCP-A overall +0.0 [-0.0, +0.1], cheapest decile +0.5 [+0.1, +0.8]; SCP-B overall +0.0 [-0.0, +0.1], cheapest decile +0.4 [+0.0, +0.7]; MCP-dec overall +0.1 [+0.0, +0.1], cheapest decile -0.1 [-0.3, +0.1]; ACI-dec overall +0.0 [-0.0, +0.1], cheapest decile -0.2 [-0.4, +0.1]; TCP overall +0.0 [-0.0, +0.1], cheapest decile +0.5 [+0.1, +0.8]; NCP-B overall +0.1 [+0.0, +0.1], cheapest decile -0.1 [-0.3, +0.1]. CQR-B and MCQR-dec are unchanged by construction. The lagged values carry later revisions (post-hoc comparison of the two files): for the same tract and sale year the 2026 file's index differs from the 2025 file's in every tract-year, by a median absolute difference of 0.09 to 0.17 index points for 2017-2023 but 4.99 for 2024 (median difference +4.99, median index 249.7), so the 2024 value that the 2025 test sales use was revised after that year: mild look-ahead.
 - **Not run.** R7 (the whole pipeline re-run on the assessment-year 2025 file): about half a day of compute by the build plan; Day 6 ran only the optional checks that each take under an hour (docs/decisions.md 117). CQR-B in R4 (CQR-B at 80% and 95% nominal): it needs new quantile models; registered as 'if time allows'. MCP-twp, WCP-oracle and CC (Mondrian by township, an optional method, and the stretch methods: weighted conformal with an oracle of which homes sell, and conditional conformal): the build plan takes up stretch methods only once everything else is done, and Day 6 went to the optional checks under an hour each, the fresh-clone reproduction and the final review; MCP-twp was not built on Day 3 (docs/decisions.md 117).
 
 Source: `robustness/R6.json: seeds.<seed>.{methods, quantiles, memorization_check}`; `spread_over_splits`; `memorization_spread_over_splits`; `primary_memorization_check`; `R10.json: methods.<method>.change_vs_primary`; `same_window_as_primary`; `n_cal_a_by_year`; `point_accuracy`; `R9.json: methods.<method>.change_vs_primary`; `ihs_lag`; `new_tract_ids`; `index_revisions`; `point_accuracy`; `summary_optional.json: not_run`.
@@ -370,6 +568,24 @@ review), before anything was published; no conclusion changed:
   missing; it is now in the cross-check table. Decision 99.
 - **N in every table** (section 9): the interval-score, time-shift, paired-difference and
   miss-direction tables now name it. Decision 99.
+
+Two more departures were corrected on 2026-12-10 (fix4, after a second adversarial review), before
+anything was published; no conclusion changed:
+
+- **Yearly values for every H1-H4 readout** (PREREGISTRATION.md sections 5 and 6; Amendment 1,
+  item 2). The draft showed by test year only H1's end deciles and gap. H1's decomposition, H3's
+  changes and flag-type parts, and H4's cells and contrasts under both definitions were computed
+  by year but not shown; the memorization check, the months since the previous sale, H3's
+  between-method differences and each H2 method's worst decile in each year were computed pooled
+  only. All are now computed on the same draws and shown by test year; every earlier number is
+  unchanged. Decision 127.
+- **N for both evaluations of H1's decomposition** (section 9): the in-window and next-year
+  sales of the cheapest decile. Decision 128.
+
+Readouts added in fix4 that the pre-registration does not name are labelled where they appear:
+in H2, how many decile-years fall below 88% (descriptive); applied to single years, the H3
+framing rule and the memorization reading describe each year, while the registered decisions stay
+the pooled ones (decisions 127 and 129).
 
 Not a deviation, but a limit: the coarse-block check is registered for H1-H4 only, so secondary and
 robustness readouts show neighbourhood x month intervals; "How to read this file" gives how much

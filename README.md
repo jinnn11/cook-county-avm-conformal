@@ -8,43 +8,49 @@ Research code on public data from the Cook County Assessor's Office (CCAO), not 
 
 ## Headline results
 
-Validated test sales (the CCAO's algorithmic sale-validation flag does not mark the sale as an outlier), pooled over the test years 2021-2025 (N = 194,238), with one rolling origin per test year. Price tiers are deciles of the predicted price, with cut points from each origin's calibration predictions. Brackets hold 95% intervals of a paired block bootstrap (2,000 replicates; a block is one neighbourhood in one sale month; every method uses the same draws). A † marks readouts where the registered check with neighbourhood x test-year blocks gives a much wider interval (the rule: the coarse CI is reported where it is more than 25% wider); that interval is shown, followed by the month-block one.
+Validated test sales (the CCAO's algorithmic sale-validation flag does not mark the sale as an outlier), pooled over the test years 2021-2025 (N = 194,238), with one rolling origin per test year. Price tiers are deciles of the predicted price, with cut points from each origin's calibration predictions. Brackets hold 95% intervals of a paired block bootstrap (2,000 replicates; a block is one neighbourhood in one sale month; every method uses the same draws). A † marks readouts where the registered check with neighbourhood x test-year blocks gives a much wider interval (the rule: the coarse CI is reported where it is more than 25% wider); that interval is shown here, and RESULTS.md gives both.
 
 ### H1, the coverage gap: supported
 
 | Method | Overall | Cheapest decile | Most expensive decile | Gap, most expensive - cheapest (points) |
 |---|---|---|---|---|
-| SCP-A | 90.1% [89.3, 90.8]† (month blocks [89.8, 90.3]) | 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) | 96.6% [96.3, 96.9]† (month blocks [96.3, 96.8]) | +35.9 [+33.9, +37.9]† (month blocks [+35.0, +36.8]) |
-| CQR-B | 87.3% [87.0, 87.5]† (month blocks [87.1, 87.5]) | 88.5% [87.6, 89.3]† (month blocks [88.0, 89.0]) | 84.4% [83.8, 85.1]† (month blocks [83.9, 84.9]) | -4.0 [-5.1, -3.0]† (month blocks [-4.7, -3.4]) |
+| SCP-A | 90.1% [89.3, 90.8]† | 60.7% [58.7, 62.7]† | 96.6% [96.3, 96.9]† | +35.9 [+33.9, +37.9]† |
+| CQR-B | 87.3% [87.0, 87.5]† | 88.5% [87.6, 89.3]† | 84.4% [83.8, 85.1]† | -4.0 [-5.1, -3.0]† |
 
-N = 18,615 sales in the cheapest decile and 22,117 in the most expensive. Registered rule: SCP-A's cheapest-decile coverage below 88.0% and a gap interval that excludes zero. CQR-B, which sizes each interval with quantile models, reverses the gap. Most of SCP-A's shortfall is there before the market moves: calibrated on half of arm A's held-out homes and scored on the other half (deciles of arm A's own prediction), the cheapest decile is covered 59.5% [58.3, 60.7]† (month blocks [58.7, 60.3]) inside the training window, so the spread of prices in that tier accounts for +30.5 [+29.3, +31.7]† (month blocks [+29.7, +31.3]) points of the shortfall and market movement for +2.2 [-0.2, +4.6]† (month blocks [+0.9, +3.5]) points (its interval includes zero).
+N = 18,615 sales in the cheapest decile and 22,117 in the most expensive. Registered rule: SCP-A's cheapest-decile coverage below 88.0% and a gap interval that excludes zero. CQR-B, which sizes each interval with quantile models, reverses the gap. By test year, SCP-A covers 55.6% to 64.4% of the cheapest decile.
+
+Most of SCP-A's shortfall is there before the market moves. The registered decomposition groups sales by deciles of arm A's own prediction, so its cheapest decile is not the table's: there, next-year coverage is 57.3% [55.2, 59.4]†, a shortfall of +32.7 [+30.6, +34.8]† points from 90.0%. Calibrated on half of arm A's held-out homes and scored on the other half, the same decile is covered 59.5% [58.3, 60.7]† inside the training window, so the spread of prices in that tier accounts for +30.5 [+29.3, +31.7]† points of the shortfall and market movement for +2.2 [-0.2, +4.6]† points (its interval includes zero). By test year, market movement ranges from -1.8 to +5.6 points, while the tier part stays between +28.7 and +32.6.
 
 ### H2, the cost of honesty: no method qualifies
 
 Registered rule: the narrowest method that keeps every predicted-price decile at 88.0% coverage or more in every test year. Widths are medians of (exp(upper) - exp(lower)) / exp(prediction), in % of the predicted price.
 
-| Method | Worst decile-year coverage | Where | Median width | Width vs SCP-A | Cheapest-decile coverage, pooled |
-|---|---|---|---|---|---|
-| SCP-A | 55.6% [51.6, 57.7]† (month blocks [53.5, 57.1]) | decile 1, 2024 | 100.6% [100.6, 100.6] | reference | 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) |
-| SCP-B | 53.0% [51.1, 55.2]† (month blocks [51.5, 54.7]) | decile 1, 2021 | 100.0% [100.0, 100.0] | 0.994 [0.994, 0.994] | 57.8% [56.2, 59.7]† (month blocks [57.0, 58.7]) |
-| CQR-B | 78.4% [76.5, 80.4]† (month blocks [77.1, 79.8]) | decile 2, 2021 | 72.7% [71.3, 74.0]† (month blocks [72.3, 73.1]) | 0.722 [0.709, 0.736]† (month blocks [0.718, 0.727]) | 88.5% [87.6, 89.3]† (month blocks [88.0, 89.0]) |
-| MCP-dec | 82.7% [80.2, 84.0]† (month blocks [81.2, 83.7]) | decile 5, 2023 | 68.9% [68.1, 70.0]† (month blocks [68.9, 68.9]) | 0.685 [0.677, 0.696]† (month blocks [0.685, 0.685]) | 88.6% [87.3, 89.9]† (month blocks [88.0, 89.1]) |
-| ACI-dec | 84.3% [81.9, 85.4]† (month blocks [83.0, 85.1]) | decile 5, 2023 | 71.0% [70.5, 71.6]† (month blocks [70.9, 71.3]) | 0.706 [0.701, 0.712]† (month blocks [0.705, 0.709]) | 88.9% [87.7, 90.2]† (month blocks [88.4, 89.5]) |
-| TCP | 56.0% [51.7, 57.9]† (month blocks [53.9, 57.2]) | decile 1, 2024 | 99.2% [99.2, 99.2] | 0.987 [0.987, 0.987] | 60.1% [58.2, 62.2]† (month blocks [59.3, 61.0]) |
-| NCP-B | 81.8% [79.8, 82.4]† (month blocks [80.5, 82.2]) | decile 7, 2021 | 69.7% [68.1, 71.4]† (month blocks [69.3, 70.2]) | 0.693 [0.677, 0.709]† (month blocks [0.689, 0.698]) | 90.7% [89.9, 91.5]† (month blocks [90.2, 91.2]) |
-| MCQR-dec | 80.5% [78.6, 81.5]† (month blocks [79.1, 81.3]) | decile 4, 2021 | 72.7% [71.4, 74.2]† (month blocks [72.3, 73.1]) | 0.723 [0.710, 0.738]† (month blocks [0.719, 0.727]) | 88.7% [87.8, 89.5]† (month blocks [88.2, 89.3]) |
+| Method | Worst decile-year coverage | Where | Median width | Width vs SCP-A | Cheapest-decile width vs SCP-A | Cheapest-decile coverage, pooled |
+|---|---|---|---|---|---|---|
+| SCP-A | 55.6% [51.6, 57.7]† | decile 1, 2024 | 100.6% [100.6, 100.6] | reference | reference | 60.7% [58.7, 62.7]† |
+| SCP-B | 53.0% [51.1, 55.2]† | decile 1, 2021 | 100.0% [100.0, 100.0] | 0.994 [0.994, 0.994] | 0.952 [0.952, 0.994] | 57.8% [56.2, 59.7]† |
+| CQR-B | 78.4% [76.5, 80.4]† | decile 2, 2021 | 72.7% [71.3, 74.0]† | 0.722 [0.709, 0.736]† | 1.868 [1.819, 1.963]† | 88.5% [87.6, 89.3]† |
+| MCP-dec | 82.7% [80.2, 84.0]† | decile 5, 2023 | 68.9% [68.1, 70.0]† | 0.685 [0.677, 0.696]† | 1.862 [1.862, 1.881] | 88.6% [87.3, 89.9]† |
+| ACI-dec | 84.3% [81.9, 85.4]† | decile 5, 2023 | 71.0% [70.5, 71.6]† | 0.706 [0.701, 0.712]† | 1.842 [1.842, 1.894] | 88.9% [87.7, 90.2]† |
+| TCP | 56.0% [51.7, 57.9]† | decile 1, 2024 | 99.2% [99.2, 99.2] | 0.987 [0.987, 0.987] | 0.975 [0.975, 0.987] | 60.1% [58.2, 62.2]† |
+| NCP-B | 81.8% [79.8, 82.4]† | decile 7, 2021 | 69.7% [68.1, 71.4]† | 0.693 [0.677, 0.709]† | 1.901 [1.813, 2.046]† | 90.7% [89.9, 91.5]† |
+| MCQR-dec | 80.5% [78.6, 81.5]† | decile 4, 2021 | 72.7% [71.4, 74.2]† | 0.723 [0.710, 0.738]† | 1.881 [1.831, 1.981]† | 88.7% [87.8, 89.5]† |
 
-No method qualifies. Registered fallback framing: group-calibrated intervals still under-cover after market shifts; adaptive calibration (ACI-dec over MCP-dec) changes the worst decile-year coverage by +1.6 [+1.0, +2.0] points for a median width 1.031 [1.020, 1.036]† (month blocks [1.029, 1.035]) times as large.
+The methods that cover at least 88.0% of the cheapest decile pooled (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec) pay for it there: their median width in that decile is 1.842 (ACI-dec) to 1.901 (NCP-B) times SCP-A's (190.5% to 196.6% of the predicted price, against 103.4%), while overall it is 0.685 to 0.723 times SCP-A's. SCP-A, SCP-B and TCP have one width per test year and MCP-dec one per decile and year, so their median widths take few values, and an interval of such a median, or of any method's ratio to SCP-A's, can collapse to a point or end at the estimate.
+
+Descriptive, not registered: the failure is not one bad decile-year. The same five methods are below 88.0% in 19 (ACI-dec) to 24 (MCP-dec and NCP-B) of their 50 decile-years, and the reported interval lies wholly below it in 4 (ACI-dec) to 17 (NCP-B) of them (RESULTS.md has each method and year).
+
+No method qualifies. Registered fallback framing: group-calibrated intervals still under-cover after market shifts; adaptive calibration (ACI-dec over MCP-dec) changes the worst decile-year coverage by +1.6 [+1.0, +2.0] points for a median width 1.031 [1.020, 1.036]† times as large.
 
 Leave-one-year-out check: the method is chosen by the same rule on the other four test years and scored on the held-out one; no method qualifies on any four years, so each choice is the method with the highest worst decile-year coverage there.
 
 | Held-out year | Chosen on the other four | Its worst decile in the held-out year | Width vs SCP-A, held-out year |
 |---|---|---|---|
-| 2021 | NCP-B | 81.8% [79.8, 82.4]† (month blocks [80.5, 82.2]) (decile 7) | 0.611 |
-| 2022 | ACI-dec | 87.2% [84.7, 88.6]† (month blocks [85.9, 88.0]) (decile 4) | 0.652 |
-| 2023 | ACI-dec | 84.3% [81.9, 85.8]† (month blocks [83.0, 85.1]) (decile 5) | 0.717 |
-| 2024 | ACI-dec | 88.4% [86.5, 89.0]† (month blocks [87.2, 89.0]) (decile 8) | 0.736 |
-| 2025 | ACI-dec | 87.5% [85.0, 88.6]† (month blocks [86.2, 88.2]) (decile 5) | 0.714 |
+| 2021 | NCP-B | 81.8% [79.8, 82.4]† (decile 7) | 0.611 |
+| 2022 | ACI-dec | 87.2% [84.7, 88.6]† (decile 4) | 0.652 |
+| 2023 | ACI-dec | 84.3% [81.9, 85.8]† (decile 5) | 0.717 |
+| 2024 | ACI-dec | 88.4% [86.5, 89.0]† (decile 8) | 0.736 |
+| 2025 | ACI-dec | 87.5% [85.0, 88.6]† (decile 5) | 0.714 |
 
 ### H3, the evaluation sample: detectable
 
@@ -52,17 +58,17 @@ Cheapest decile, pooled: what happens to coverage when the test set adds the sal
 
 | Method | Validated sales | All sales | Change (points) |
 |---|---|---|---|
-| SCP-A | 60.7% [58.7, 62.7]† (month blocks [59.8, 61.5]) | 56.5% [54.6, 58.4]† (month blocks [55.6, 57.3]) | -4.2 [-4.6, -3.9]† (month blocks [-4.5, -4.0]) |
-| CQR-B | 88.5% [87.6, 89.3]† (month blocks [88.0, 89.0]) | 83.0% [82.2, 83.8]† (month blocks [82.4, 83.6]) | -5.5 [-6.0, -5.0]† (month blocks [-5.8, -5.2]) |
-| MCP-dec | 88.6% [87.3, 89.9]† (month blocks [88.0, 89.1]) | 83.8% [82.5, 85.1]† (month blocks [83.1, 84.4]) | -4.8 [-5.3, -4.4]† (month blocks [-5.2, -4.5]) |
+| SCP-A | 60.7% [58.7, 62.7]† | 56.5% [54.6, 58.4]† | -4.2 [-4.6, -3.9]† |
+| CQR-B | 88.5% [87.6, 89.3]† | 83.0% [82.2, 83.8]† | -5.5 [-6.0, -5.0]† |
+| MCP-dec | 88.6% [87.3, 89.9]† | 83.8% [82.5, 85.1]† | -4.8 [-5.3, -4.4]† |
 
 | SCP-A: flag group added alone | N | Change (points) |
 |---|---|---|
 | (a) price reasons only: the purely circular part | 200 | -0.6 [-0.7, -0.5] |
 | (b) price plus a non-market reason | 456 | -1.3 [-1.4, -1.1] |
-| (c) price plus only a supplementary reason | 836 | -2.5 [-2.8, -2.3]† (month blocks [-2.7, -2.3]) |
+| (c) price plus only a supplementary reason | 836 | -2.5 [-2.8, -2.3]† |
 
-For SCP-A the change is detectable (registered: an interval that excludes zero). The change is larger than every difference between the methods that cover at least 88.0% of the cheapest decile on validated sales (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec): judged on validated sales only, the choice between them matters less than the sample they are judged on.
+For SCP-A the change is detectable (registered: an interval that excludes zero); by test year it ranges from -5.1 to -3.5 points and is detectable in every year. The change is larger than every difference between the methods that cover at least 88.0% of the cheapest decile on validated sales (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec): judged on validated sales only, the choice between them matters less than the sample they are judged on. That holds pooled; by test year the smallest of the three changes is larger in three of the five years (in 2025 by less than a tenth of a point) and not in 2023 or 2024.
 
 ### H4, the repeat-sale effect: replicates
 
@@ -70,18 +76,18 @@ Cheapest decile, SCP-A. A repeat sale is a validated test sale of a home that al
 
 | Sales | N | Covered | Below the interval | Above the interval |
 |---|---|---|---|---|
-| Repeat sales | 4,146 | 45.7% [42.8, 48.9]† (month blocks [43.9, 47.4]) | 5.3% [4.5, 6.0] | 49.1% [46.0, 51.9]† (month blocks [47.4, 50.7]) |
-| Other sales | 14,469 | 65.0% [63.2, 66.8]† (month blocks [64.1, 65.8]) | 19.3% [18.1, 20.5]† (month blocks [18.6, 20.0]) | 15.7% [14.6, 16.8]† (month blocks [15.0, 16.4]) |
+| Repeat sales | 4,146 | 45.7% [42.8, 48.9]† | 5.3% [4.5, 6.0] | 49.1% [46.0, 51.9]† |
+| Other sales | 14,469 | 65.0% [63.2, 66.8]† | 19.3% [18.1, 20.5]† | 15.7% [14.6, 16.8]† |
 
-Repeat sales land above the interval (the model valued the home below its price) +33.3 [+30.9, +35.7]† (month blocks [+31.6, +35.1]) points more often than the other sales (registered: H4 replicates if this interval lies above zero). The registered memorization check splits the repeat sales by where the earlier sale went:
+Repeat sales land above the interval (the model valued the home below its price) +33.3 [+30.9, +35.7]† points more often than the other sales (registered: H4 replicates if this interval lies above zero); by test year the difference ranges from +29.5 to +38.6 points, and its interval lies above zero in every year. The registered memorization check splits the repeat sales by where the earlier sale went:
 
 | Earlier sale of the home | N | Above SCP-A's interval |
 |---|---|---|
-| In arm A's fitting data (the model saw it) | 3,300 | 50.0% [46.9, 52.6]† (month blocks [48.1, 51.8]) |
+| In arm A's fitting data (the model saw it) | 3,300 | 50.0% [46.9, 52.6]† |
 | Held out for calibration (the model never saw it) | 846 | 45.5% [42.0, 49.0] |
-| No earlier sale in the window (other sales) | 14,469 | 15.7% [14.6, 16.8]† (month blocks [15.0, 16.4]) |
+| No earlier sale in the window (other sales) | 14,469 | 15.7% [14.6, 16.8]† |
 
-Fitting minus calibration: +4.5 [+0.7, +8.2] points, so the registered reading is **anchoring supported**. Post-hoc (not registered), 87.0% [76.2, 98.0] of the fitting-portion excess over the other sales remains when the model never saw the earlier sale: the model partly anchors to a home's earlier sale price, and that explains a small part of the repeat-sale effect. RESULTS.md splits it further by how recent the earlier sale was.
+Fitting minus calibration: +4.5 [+0.7, +8.2] points, so the registered reading is **anchoring supported**. By test year it ranges from -1.8 to +9.8 points, with an interval above zero in two of the five years (2022 and 2023): the pooled reading rests on the five years together. Post-hoc (not registered), 87.0% [76.2, 98.0] of the fitting-portion excess over the other sales remains when the model never saw the earlier sale: the model partly anchors to a home's earlier sale price, and that explains a small part of the repeat-sale effect. RESULTS.md splits it further by how recent the earlier sale was.
 
 Every conclusion above holds under every robustness check, must-have or optional, that re-reads it (see [Robustness](#robustness-checks)). The memorization reading depends on the split: under three other random calibration splits (the optional check R6, 500 draws), fitting minus calibration ranges from +3.6 to +8.4 points, and the registered reading is 'anchoring supported' under two of them and 'inconclusive' under the third; the post-hoc share of the fitting-portion excess that remains when the model never saw the earlier sale stays between 76.2% and 89.4% under all four splits.
 
@@ -89,7 +95,7 @@ Every conclusion above holds under every robustness check, must-have or optional
 
 [![Figure 1: the rolling-origin design, coverage by predicted-price decile, and interval width against the worst decile-year](figures/overview.png)](figures/overview.pdf)
 
-**Figure 1.** (a) One LightGBM model per test year, with two calibration arms: a random set of homes held out of the training window (arm A) or the window's last months (arm B). (b) Pooled over 2021-2025, SCP-A covers 96.6% of sales in the most expensive predicted-price decile but 60.7% in the cheapest, and (c) no method keeps every decile at 88.0% or more in every test year: the closest, ACI-dec, reaches 84.3% in its worst decile-year with a median width 0.706 times SCP-A's.
+**Figure 1.** (a) One LightGBM model per test year, with two calibration arms: a random set of homes held out of the training window (arm A) or the window's last months (arm B). (b) Pooled over 2021-2025, SCP-A covers 96.6% of sales in the most expensive predicted-price decile but 60.7% in the cheapest, and (c) no method keeps every decile at 88.0% or more in every test year: the closest, ACI-dec, reaches 84.3% in its worst decile-year with a median width 0.706 times SCP-A's overall and 1.842 times SCP-A's in the cheapest decile. Bars and whiskers in (b) and (c) are 95% intervals of the neighbourhood x month block bootstrap; where a † marks a readout above, the reported neighbourhood x year interval is wider (RESULTS.md has both).
 
 ## Why it matters
 
@@ -171,7 +177,8 @@ Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on
 ## Limitations
 
 - **Sold homes are not a random sample of homes,** so the coverage here is coverage for homes that sell.
-- **Characteristics can be stale.** The assessor's records can miss renovations and other changes: the CCAO's human review of 2025 sales labelled 740 of the filtered sales as having a major characteristic change ([DATA.md](DATA.md), section 6).
+- **Characteristics can be stale.** The assessor's records can miss renovations and other changes: the CCAO's human review of 2025 sales labelled 740 of the filtered sales `Major Characteristic Change` (in the analyst's answers, a major change to the home's characteristics or a change of its property class; [DATA.md](DATA.md), section 6).
+- **The full feature set barely beats the basic one.** A year ahead, the 113-feature model's RMSE of log price is 0.300 against 0.304 for the 25-feature one (arm A, validated sales pooled), and its median absolute percentage error is slightly higher (14.9% vs 14.8%). R3 repeats the interval readouts with the basic model.
 - **Mild look-ahead in yearly joined features.** The ACS tract columns are excluded because they are joined by sale year, but school ratings, the distance to new construction and the CCAO's size flags are also yearly joins whose timing relative to a sale is unknown, so they can carry a little information from after a sale.
 - **Validation flags define the sample,** and the CCAO's validation regime changed for 2025 sales (human review). The primary flag is the algorithmic one in every year; R12 checks the final flag.
 - **ACI-dec learns from a flag set with hindsight.** It updates each tier from the misses of validated sales two months earlier, but the flags come from validation runs made after the sales, so it assumes the same flag would have been known in time. Scoring all sales with the same updates (H3) shows how it covers the sales it did not learn from.

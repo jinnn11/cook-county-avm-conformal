@@ -893,3 +893,79 @@ changed.
      comparison is the one recorded. The commits after `fcc8ba6` change only documentation and the
      scripts that write the README and the comparison, so the run stands for the committed results.
      The clone was deleted afterwards.
+
+## 2026-12-10 (corrections to the results and write-up)
+
+127. **Yearly values for every H1-H4 readout.** PREREGISTRATION.md section 5 reads every primary
+     readout pooled and by year, section 6 shows the yearly values, and Amendment 1 (item 2) has
+     H4 report both groups' coverage and miss directions under both definitions, pooled and by
+     year. RESULTS.md showed by year only H1's end deciles and gap. H1's decomposition, H3's
+     changes and flag-type parts and H4's cells and contrasts were already computed by year;
+     `scripts/04_evaluate.py` now also writes, on the same draws and with both block intervals,
+     the memorization check and the months since the previous sale by year, H3's per-year records
+     and between-method differences (`by_year` keys) and, for each H2 method, its worst decile in
+     each year (the interval of the per-replicate minimum over that year's ten deciles) and the 50
+     decile-year cells the rule reads (`worst_decile_by_year`, `decile_years`). Every earlier value
+     of `results/headline.json` is unchanged (compared key by key) and the other results files are
+     byte-identical. RESULTS.md shows all of them; "How to read this file" names the readouts that
+     are defined over the five years together (H2's worst decile-year, pooled widths and fallback
+     comparison), whose yearly view is the worst decile per year and the leave-one-year-out check.
+     The registered rules applied to a single year (H3's framing, the memorization reading) only
+     describe that year; the registered decisions stay the pooled ones. The README adds a by-year
+     clause to each hypothesis, and two pooled statements now carry their yearly qualification:
+     H3's change is larger than every difference between the on-target methods in three of the
+     five years (2025 by less than a tenth of a point; not 2023 or 2024), and the memorization
+     difference has an interval above zero in two of the five years. RESULTS.md's miss-direction
+     sentence notes that the other sales lean above the interval in 2021 and neither way clearly in
+     2024. A reporting correction, so PREREGISTRATION.md is unchanged; RESULTS.md lists it with the
+     corrected departures.
+128. **The H1 decomposition in the README.** The paragraph quoted the in-window coverage and the
+     30.5/2.2 split right after the table's reference-decile coverage (60.7%), but the
+     decomposition groups sales by arm A's own deciles, so 30.5 + 2.2 did not add up to 90 - 60.7.
+     The README now gives the decomposition's own next-year coverage (57.3%) and shortfall (+32.7
+     points) first and says why they differ from the table. The decomposition tables in RESULTS.md
+     name N for both evaluations (new keys `n_in_window` and `n_next_year`).
+129. **H2: the cost in the cheapest decile, and how systematic the failure is.** The README's H2
+     table gains each method's cheapest-decile median width relative to SCP-A's
+     (`bottom_decile_width_ratio_to_scp_a`, 1.842 to 1.901 for the five methods that cover the
+     cheapest decile pooled), with one sentence, and the Figure 1 caption gives ACI-dec's 1.842
+     next to its overall 0.706: the methods that cover the cheapest tier are narrower overall but
+     nearly twice as wide as SCP-A there. A descriptive count, not registered
+     (`decile_years_below_threshold`), gives how many of each method's 50 decile-years are below
+     88% and in how many the interval lies wholly below it, for the reported and the month-block
+     interval (the README quotes the reported counts, as it shows reported intervals). The five
+     methods are below 88% in 19 to 24 of their 50 decile-years, so the failure is not one bad
+     cell.
+130. **README intervals: the reported one only.** Rows with a † showed two intervals, which made
+     the README's tables hard to read. The README now shows the reported interval with its † and
+     says that RESULTS.md gives both; RESULTS.md keeps both, as registered.
+131. **Figures: neighbourhood x month intervals everywhere.** Decision 106 says the plots draw
+     month-block intervals, but panel (c) drew the reported intervals, the flagged-share bars of
+     `validated_vs_all` used the reported interval from `headline.json`, and panel (b)'s note
+     quoted the reported gap interval next to month-block bands. Every interval drawn or quoted in
+     a figure is now the month-block one (`ci_nbhd_month` for numbers from `headline.json`); the
+     script's docstring and the README's caption say so, and that the reported neighbourhood x
+     year interval is wider where a † marks it.
+132. **Figure 1 layout.** In panel (c) the tier-aware methods overlapped (ACI-dec, MCP-dec and
+     NCP-B within about a marker of each other). A zoomed view inside the panel now shows the five
+     methods with their whiskers and labels; the main axes mark the zoomed region with connector
+     lines and start at 60% width so the zoomed view's tick labels clear it. Panel (a)'s rows are
+     0.50 cm apart instead of 0.57, which trims the figure from 12.6 to 12.3 cm. Reaching 11 cm
+     would need a new layout for panel (a) (its legend fixes the height of the staircase's empty
+     corner) or shorter panels (b) and (c), where the zoomed view would no longer be legible, so
+     the trim stops there.
+133. **Smaller wording fixes.** R9's index revisions were summarised by the largest absolute
+     median signed difference and printed as "at most 0.10" when it was 0.1045; RESULTS.md now
+     gives the median absolute difference by year (0.09 to 0.17 index points for 2017-2023, 4.99
+     for 2024). The note on intervals that collapse to a point now covers MCP-dec (one width per
+     decile and year) and ratio intervals that end at the estimate, in the README and RESULTS.md. A
+     README limitation says the 113-feature model barely beats the 25-feature one a year ahead
+     (RMSE of log price 0.300 vs 0.304 for arm A; median absolute percentage error 14.9% vs
+     14.8%). The 740 reviewed sales are named by their label, `Major Characteristic Change`, with
+     what it covers in the analyst's answers (DATA.md section 6). The demo's chart caption says
+     the tick is the point model's estimate and that CQR-B's and MCQR-dec's intervals, built from
+     quantile models, are not centred on it and can leave it out (one of the 342 profiles does).
+     DATA.md says that the 300-sale minimum is a reliability rule, not a privacy one, and that the
+     results files give shares only for cells with at least 30 sales (checked: no record with
+     fewer carries a share).
+134. **Not changed: the commit author identity,** which stays as recorded.

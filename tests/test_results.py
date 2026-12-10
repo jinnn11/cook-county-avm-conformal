@@ -294,3 +294,17 @@ def test_by_year_readouts_match_their_pooled_definitions() -> None:
     assert dec["bottom_decile_pooled"]["n_next_year"] == sum(
         r["n_next_year"] for r in dec["bottom_decile_by_year"].values()
     )
+
+
+def test_results_md_shows_every_h1_to_h4_readout_by_year() -> None:
+    """PREREGISTRATION.md sections 5 and 6: every primary readout pooled and by year. Each H1-H4
+    section of RESULTS.md names every test year in a by-year table."""
+    h = load("headline.json")
+    text = (ROOT / "RESULTS.md").read_text()
+    heads = ["## H1:", "## H2:", "## H3:", "## H4:", "## Secondary readouts"]
+    for a, b in zip(heads, heads[1:], strict=False):
+        sec = text[text.index(a) : text.index(b)]
+        tables = [line for line in sec.splitlines() if line.startswith("| 20")]
+        for t in h["test_years"]:
+            assert any(line.startswith(f"| {t} ") for line in tables) or f"| {t} |" in sec, (a, t)
+        assert "By test year" in sec, a

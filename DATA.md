@@ -76,8 +76,11 @@ What the tests check:
   split-key column as a JSON key; no row-level file type (Parquet, CSV, TSV, pickle, NumPy, Arrow,
   Feather) exists outside `data/`; no JSON list in `results/` or `docs/` has more than 1,000
   entries; `data/` and `.salt` are git-ignored.
-- Not checkable by a test: that a figure or an aggregate never singles out one sale. The demo
-  hides groups with fewer than 300 test sales.
+- Not checkable by a test: that a figure or an aggregate never singles out one sale. Every
+  value comes from public records, and the minimum group sizes are reliability rules, not privacy
+  ones: the demo and the worst-group readouts skip groups with fewer than 300 test sales, and the
+  results files give coverage and miss shares only for cells with at least 30 sales (smaller cells
+  show only their count).
 
 Column classification (every upstream column is classified exactly once; a new, unclassified
 upstream column stops the fetch):
