@@ -100,16 +100,54 @@ def test_check_and_save_refuses_excluded_inputs(cfg: dict, tmp_path) -> None:
     assert not (tmp_path / "bad.txt").exists()
 
 
-def test_fit_key_changes_with_rows_and_params(cfg: dict) -> None:
+def test_fit_key_changes_with_rows_params_and_input_content(cfg: dict) -> None:
     m1 = np.array([True, False, True])
     m2 = np.array([True, True, True])
     p = P.lgb_params({"num_leaves": 7}, "regression", cfg)
-    assert P.fit_key(p, ["a"], m1) == P.fit_key(p, ["a"], m1.copy())
-    assert P.fit_key(p, ["a"], m1) != P.fit_key(p, ["a"], m2)
-    assert P.fit_key(p, ["a"], m1) != P.fit_key(
-        P.lgb_params({"num_leaves": 9}, "regression", cfg), ["a"], m1
+
+    def key(params=p, cols=("a",), mask=m1, inputs="d1", **extra) -> str:
+        return P.fit_key(params, list(cols), mask, inputs=inputs, **extra)
+
+    assert key() == key(mask=m1.copy())
+    assert key() != key(mask=m2)
+    assert key() != key(params=P.lgb_params({"num_leaves": 9}, "regression", cfg))
+    assert key() != key(cols=("a", "b"))
+    assert key() != key(inputs="d2")  # same rows and settings, different data
+    assert key() != key(stage="tune")
+    with pytest.raises(TypeError):
+        P.fit_key(p, ["a"], m1)  # the input digest is required
+
+
+def _frame() -> tuple[pd.DataFrame, np.ndarray, pd.DatetimeIndex, dict[str, list[str]]]:
+    df = pd.DataFrame(
+        {
+            "meta_class": pd.array(["203", "211", "203", "202"], dtype="string"),
+            "char_bldg_sf": [1200.0, 900.0, 1500.0, 1100.0],
+        }
     )
-    assert P.fit_key(p, ["a"], m1) != P.fit_key(p, ["a", "b"], m1)
+    levels = P.category_levels(df, ["meta_class"])
+    X = P.feature_frame(df, ["meta_class", "char_bldg_sf"], levels)
+    dates = pd.DatetimeIndex(
+        pd.to_datetime(["2019-01-02", "2019-03-04", "2020-05-06", "2020-07-08"])
+    )
+    return X, np.log([2e5, 1.5e5, 3e5, 2.5e5]), dates, levels
+
+
+def test_inputs_digest_follows_the_content_of_every_input() -> None:
+    X, y, dates, levels = _frame()
+    base = P.inputs_digest(X, y, dates, levels)
+    assert base == P.inputs_digest(X.copy(), y.copy(), dates.copy(), dict(levels))
+    X2 = X.copy()
+    X2.loc[1, "char_bldg_sf"] = 901.0
+    assert P.inputs_digest(X2, y, dates, levels) != base  # a feature value
+    y2 = y.copy()
+    y2[0] += 1e-6
+    assert P.inputs_digest(X, y2, dates, levels) != base  # the target
+    assert P.inputs_digest(X, y, dates + pd.Timedelta(days=1), levels) != base  # the dates
+    # the same values with another category order give LightGBM other codes
+    reordered = {"meta_class": levels["meta_class"][::-1]}
+    X3 = X.assign(meta_class=X["meta_class"].cat.reorder_categories(reordered["meta_class"]))
+    assert P.inputs_digest(X3, y, dates, reordered) != base
 
 
 def test_decile_cuts_and_assignment() -> None:

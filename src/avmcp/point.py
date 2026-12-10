@@ -46,6 +46,9 @@ EPOCH = pd.Timestamp("1970-01-01")
 TIME_COL = "time_sale_day"
 TARGET = "meta_sale_price"
 DATE = "meta_sale_date"
+# Version of the feature-matrix construction (category_levels, feature_frame, log_price). Bump it
+# whenever their meaning changes: it enters every fit key, so cached models are then refit.
+FEATURE_FRAME_VERSION = 1
 
 # columns every modelling step reads from the filtered sample, besides the features
 BASE_COLUMNS = ["meta_sale_price", "meta_sale_date", "sale_year", "sv_algo_outlier", "pin_bucket"]
@@ -350,11 +353,40 @@ def array_digest(values: np.ndarray) -> str:
     return hashlib.sha256(np.round(np.asarray(values, dtype=float), 12).tobytes()).hexdigest()[:16]
 
 
-def fit_key(params: dict[str, Any], columns: list[str], *masks: np.ndarray, **extra: Any) -> str:
-    """Identifies a fit by its parameters, inputs and rows, so a cached model is reused only when
-    all three match."""
+def inputs_digest(
+    X: pd.DataFrame,
+    y: np.ndarray,
+    dates: pd.DatetimeIndex | pd.Series,
+    levels: dict[str, list[str]],
+) -> str:
+    """Content digest of what every fit reads: the feature matrix as built (values and dtypes),
+    the category dictionary (whose order sets LightGBM's category codes), the log-price target and
+    the sale dates, plus FEATURE_FRAME_VERSION. Part of every fit key, so a cached model is never
+    reused after the interim data or the feature-matrix construction changes."""
+    from avmcp.data import content_fingerprint
+
+    h = hashlib.sha256(f"feature_frame_v{FEATURE_FRAME_VERSION}\n".encode())
+    h.update(content_fingerprint(X, salted=()).encode())
+    h.update(json.dumps(levels, sort_keys=True).encode())
+    h.update(array_digest(y).encode())
+    h.update(epoch_days(dates).tobytes())
+    return h.hexdigest()[:20]
+
+
+def fit_key(
+    params: dict[str, Any], columns: list[str], *masks: np.ndarray, inputs: str, **extra: Any
+) -> str:
+    """Identifies a fit by its parameters, input columns, input content (`inputs_digest`), rows
+    and any extra settings, so a cached model is reused only when all of them match."""
     blob = json.dumps(
-        {"params": params, "columns": columns, "rows": _mask_digest(*masks), "extra": extra},
+        {
+            "params": params,
+            "columns": columns,
+            "inputs": inputs,
+            "feature_frame": FEATURE_FRAME_VERSION,
+            "rows": _mask_digest(*masks),
+            "extra": extra,
+        },
         sort_keys=True,
         default=str,
     )

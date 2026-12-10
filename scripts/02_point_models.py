@@ -9,15 +9,19 @@ June 2019 (early stopping on April-June 2019); each configuration is scored by t
 price on validated July-December 2019 sales, using forward predictions (time frozen at 30 June
 2019) plus the trend correction. The winner is written to configs/frozen.yaml and the grid to
 results/tuning.json. It then fits the 2020 origin's arm A and arm B models, whose predictions the
-ACI gamma and TCP rho choice uses (2020 is never reported). No 2021-2025 row is read by --tune.
+ACI gamma and TCP rho choice uses (2020 is never reported). Like every run, --tune loads the whole
+filtered file, and the category dictionary spans all years (docs/decisions.md 41: codes, never
+prices); but no 2020-2025 sale enters a fit, early stopping, a trend index or the grid's score. The
+2020 sales only get predictions, which `03_intervals.py --tune` scores.
 
 The default run fits, for each test year 2021-2025 and with the frozen settings: arm A and arm B
 point models; arm B's 5% and 95% quantile models (CQR); sigma-hat (a LightGBM L2 regression of
 out-of-fold absolute residuals from 3 PIN-grouped folds inside arm B's fitting portion, floored at
 its 1st percentile there); and the basic 25-feature model on both arms (R3). Every model is saved as
 LightGBM text under data/models/origin_<t>/ with a JSON sidecar, after its inputs are checked
-against the whitelist; a fit whose parameters, inputs and rows match a saved model is loaded
-instead, so an interrupted run resumes. Predictions for the calibration and test rows go to
+against the whitelist; a fit whose parameters, input columns, input content (feature matrix,
+category dictionary, target and dates) and rows match a saved model is loaded instead, so an
+interrupted run resumes and a changed input is always refit. Predictions for the calibration and test rows go to
 data/predictions/origin_<t>.parquet (git-ignored).
 
 --metrics writes results/point_metrics.json: RMSE, MAE, R-squared and MdAPE, and the IAAO ratio
@@ -84,6 +88,7 @@ class Data:
         self.y = P.log_price(self.df)
         self.offset = P.time_day_offset(self.df)
         self.dates = pd.DatetimeIndex(self.df[P.DATE])
+        self.inputs = P.inputs_digest(self.X, self.y, self.dates, self.levels)
 
     def columns(self, kind: str) -> list[str]:
         return P.model_columns(kind)
@@ -141,6 +146,7 @@ def fit_point_like(
         cols,
         m["fit"],
         m["es"],
+        inputs=data.inputs,
         max_rounds=pm["max_rounds"],
         patience=pm["early_stopping_rounds"],
         es_freeze=str(o.b_es_fit_end.date()) if arm == "b" else None,
@@ -217,7 +223,7 @@ def fit_sigma(
         train = fitb & (folds != k)
         held = fitb & (folds == k)
         path = P.MODEL_DIR / f"origin_{o.test_year}" / f"sigma_fold{k}_b.txt"
-        key = P.fit_key(params, cols, train, rounds=fold_rounds)
+        key = P.fit_key(params, cols, train, inputs=data.inputs, rounds=fold_rounds)
         cached = P.load_cached(path, key)
         if cached is None:
             t0 = time.time()
@@ -369,7 +375,9 @@ def run_tune(data: Data) -> None:
     for c in P.grid_configs(cfg):
         name = P.config_name(c)
         params = P.lgb_params(c, "regression", cfg)
-        key = P.fit_key(params, data.columns("full"), mb["fit"], mb["es"], cal, stage="tune")
+        key = P.fit_key(
+            params, data.columns("full"), mb["fit"], mb["es"], cal, inputs=data.inputs, stage="tune"
+        )
         cache = P.TUNING_DIR / f"{name}.json"
         if cache.exists() and json.loads(cache.read_text()).get("key") == key:
             rec = json.loads(cache.read_text())
