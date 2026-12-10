@@ -1,0 +1,137 @@
+% Preamble: fonts, colours and TikZ styles
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shapes.misc}
+% Palette (one meaning per colour)
+\definecolor{ink}{HTML}{1F2937}     % text, arrows
+\definecolor{cgray}{HTML}{6B7280}   % data sources, datasets, files
+\definecolor{cblue}{HTML}{3B6FB6}   % processing / pipeline steps
+\definecolor{cpurple}{HTML}{7B5EA7} % models, learned components
+\definecolor{cgreen}{HTML}{2E8B57}  % evaluation, metrics
+\definecolor{corange}{HTML}{C9731F} % serving, deployment, infrastructure
+\definecolor{cred}{HTML}{B03A2E}    % findings / failure annotations (sparingly)
+\tikzset{
+  every node/.style={text=ink},
+  box/.style={draw=#1, fill=#1!8, line width=0.7pt, rounded corners=2.5pt,
+              minimum height=9mm, inner xsep=5pt, inner ysep=3.5pt, align=center, font=\small},
+  box/.default=cblue,
+  data/.style={cylinder, shape border rotate=90, aspect=0.18, draw=cgray, fill=cgray!8,
+               line width=0.7pt, minimum height=11mm, minimum width=19mm, align=center, font=\small},
+  group/.style={draw=cgray!65, dashed, line width=0.6pt, rounded corners=4pt, inner sep=7pt},
+  grouplabel/.style={font=\scriptsize\bfseries, text=cgray!90!black, anchor=south west, inner sep=2pt},
+  panel/.style={font=\small\bfseries, anchor=south west, inner sep=0pt},
+  arr/.style={-{Stealth[length=2.3mm,width=1.7mm]}, line width=0.75pt, draw=ink!80},
+  darr/.style={arr, dashed},
+  note/.style={font=\scriptsize, text=ink!72, align=center, inner sep=1.5pt},
+  finding/.style={font=\scriptsize\itshape, text=cred, align=center, inner sep=1.5pt},
+  num/.style={font=\scriptsize, text=ink!70},
+}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% ---------------------------------------------------------------------------
+% Figure 1 for cook-county-avm-conformal.
+% (a) the rolling-origin design (TikZ) and the pipeline; (b) and (c) are matplotlib panels in
+% the same font, drawn by scripts/06_figures.py from results/*.json at their final size.
+% Every number comes from results/ through overview_numbers.tex (written by the same script).
+% Build: pdflatex -interaction=nonstopmode -halt-on-error overview.tex
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usetikzlibrary{patterns.meta}
+\input{overview_numbers.tex}
+% second line of a box: smaller, softer, with word spacing matched to the smaller size
+\newcommand{\sub}[1]{\\[-1.5pt]{\scriptsize\hyphenpenalty=10000\spaceskip=.3333em\xspaceskip=.5em\color{ink!72}#1}}
+
+\newcommand{\Uyr}{1.755}  % cm per calendar year
+\newcommand{\Xorg}{1.0}  % x of 1 January 2017
+\newcommand{\LaneH}{0.18} % lane height
+\newcommand{\LaneG}{0.04} % gap between the two lanes
+\tikzset{
+  fitw/.style={fill=cpurple!20, draw=cpurple, line width=0.5pt},
+  cal/.style={fill=cblue!30, draw=cblue, line width=0.5pt},
+  heldout/.style={pattern={Dots[radius=0.5pt, distance=2.6pt]}, pattern color=cblue},
+  test/.style={fill=cgreen!14, draw=cgreen, line width=0.6pt},
+  lane/.style={font=\scriptsize, text=ink!72, anchor=east, inner sep=1pt},
+  key/.style={minimum width=4.2mm, minimum height=2.4mm, inner sep=0pt, line width=0.5pt},
+  keyt/.style={font=\scriptsize, anchor=west, inner sep=1.5pt},
+  yr/.style={font=\scriptsize, text=ink!80},
+}
+% one origin: #1 = y of the row's top, #2 = test year, #3 = first year of the window,
+% #4 = label inside the test box, #5 = extra style for the whole row
+\newcommand{\originrow}[5]{%
+  \pgfmathsetmacro{\xs}{\Xorg+(#3-2017)*\Uyr}%
+  \pgfmathsetmacro{\xe}{\Xorg+(#2-2017)*\Uyr}%
+  \pgfmathsetmacro{\xm}{\xe-0.5*\Uyr}%
+  \pgfmathsetmacro{\xt}{\xe+\Uyr}%
+  \pgfmathsetmacro{\ya}{#1-\LaneH}%
+  \pgfmathsetmacro{\yb}{#1-\LaneH-\LaneG}%
+  \pgfmathsetmacro{\yc}{#1-2*\LaneH-\LaneG}%
+  \begin{scope}[#5]
+    \draw[fitw] (\xs,#1) rectangle (\xe,\ya);
+    \fill[heldout] (\xs,#1) rectangle (\xe,\ya);
+    \draw[fitw] (\xs,\yb) rectangle (\xm,\yc);
+    \draw[cal] (\xm,\yb) rectangle (\xe,\yc);
+    \draw[test] (\xe,#1) rectangle (\xt,\yc);
+    \node[font=\scriptsize, inner sep=0pt] at ({(\xe+\xt)/2},{(#1+\yc)/2}) {#4};
+    \node[lane] at (\xs,{#1-\LaneH/2}) {A};
+    \node[lane] at (\xs,{\yb-\LaneH/2}) {B};
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+%% ===================== (a) rolling-origin design =====================
+\pgfmathsetmacro{\xend}{\Xorg+9*\Uyr}
+% 2022-2023 rate shock, behind everything
+\fill[cgray!11] ({\Xorg+5*\Uyr},0.42) rectangle ({\Xorg+7*\Uyr},-3.42);
+\node[font=\scriptsize, text=cgray!95!black, align=center] at ({\Xorg+6*\Uyr},-0.47)
+  {2022--23\\mortgage-rate\\shock};
+% year axis
+\draw[ink!55, line width=0.5pt] (\Xorg,0.12) -- (\xend,0.12);
+\foreach \y in {2017,...,2026} {
+  \draw[ink!55, line width=0.5pt] ({\Xorg+(\y-2017)*\Uyr},0.12) -- ++(0,0.08);
+}
+\foreach \y in {2017,...,2025} {
+  \node[yr, anchor=south] at ({\Xorg+(\y-2017+0.5)*\Uyr},0.14) {\y};
+}
+% origins: the 2020 tuning origin (3-year window, never reported), then the five test years
+\originrow{-0.05}{2020}{2017}{\textit{2020: tuning}}{opacity=0.55}
+\originrow{-0.62}{2021}{2017}{\textbf{2021}\enspace\nTestA}{}
+\originrow{-1.19}{2022}{2018}{\textbf{2022}\enspace\nTestB}{}
+\originrow{-1.76}{2023}{2019}{\textbf{2023}\enspace\nTestC}{}
+\originrow{-2.33}{2024}{2020}{\textbf{2024}\enspace\nTestD}{}
+\originrow{-2.90}{2025}{2021}{\textbf{2025}\enspace\nTestE}{}
+\node[panel] at (0,0.62) {(a) Rolling-origin design: one model per test year, two calibration arms};
+
+% legend, in the empty corner below the staircase
+\begin{scope}[shift={(0.3,-2.34)}]
+  \node[key, fitw] (k1) at (0,0) {};
+  \node[keyt] at (k1.east) {model fitting};
+  \node[key, fitw] (k2) at (0,-0.34) {};
+  \fill[heldout] (k2.south west) rectangle (k2.north east);
+  \node[keyt] at (k2.east) {arm A: random \calPct\ of homes held out};
+  \node[key, cal] (k3) at (0,-0.68) {};
+  \node[keyt] at (k3.east) {arm B: last \calMonths\ months held out};
+  \node[key, test] (k4) at (0,-1.02) {};
+  \node[keyt] at (k4.east) {test year: validated sales};
+\end{scope}
+
+% pipeline
+\begin{scope}[shift={(0,-4.45)}]
+  \node[data, anchor=west, minimum width=25mm] (sales) at (0,0) {CCAO sales\sub{2017--2025}};
+  \node[box=cpurple, text width=29mm, right=12mm of sales] (avm) {LightGBM AVM\sub{\nFeatures\ features, log price}};
+  \node[box, text width=31mm, right=12mm of avm] (conf) {Conformal layer\sub{\nMethods\ methods, \targetPct\ target}};
+  \node[box=cgreen, text width=36mm, right=12mm of conf] (audit) {Coverage audit\sub{decile, township, income, year}};
+  \draw[arr] (sales) -- node[num, above, yshift=1pt] {\nFiltered} node[num, below, yshift=-1pt] {filtered} (avm);
+  \draw[arr] (avm) -- node[num, above, yshift=1pt] {next-year} node[num, below, yshift=-1pt] {forecasts} (conf);
+  \draw[arr] (conf) -- node[num, above, yshift=1pt] {\nTestValidated} node[num, below, yshift=-1pt] {test sales} (audit);
+\end{scope}
+
+%% ===================== (b) and (c): matplotlib panels =====================
+\node[anchor=north west, inner sep=0pt] (pb) at (0,-5.85) {\includegraphics{overview_panel_b.pdf}};
+\node[anchor=north east, inner sep=0pt] (pc) at (\xend,-5.85) {\includegraphics{overview_panel_c.pdf}};
+\node[panel] at ($(pb.north west)+(0,0.12)$) {(b) Coverage by price decile, pooled 2021--2025};
+\node[panel] at ($(pc.north west)+(0,0.12)$) {(c) Width against the worst decile-year};
+\end{tikzpicture}
+\end{document}
