@@ -3,6 +3,8 @@ after the window end, and computed from fitting rows of the last 24 months only.
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -87,3 +89,34 @@ def test_forward_view_freezes_only_rows_after_the_end() -> None:
     np.testing.assert_array_equal(F["time_sale_day"][inside], X["time_sale_day"][inside])
     assert (F["time_sale_day"][~inside] == end_value).all()
     assert (X["time_sale_day"][~inside] > end_value).all()  # the input is not modified
+
+
+@pytest.mark.slow
+def test_saved_trend_indices_use_only_fitting_rows_of_the_last_24_months(
+    cfg: dict, sample2026: pd.DataFrame
+) -> None:
+    """Spec 11.3 (fitting rows only), on the saved models: `trend_index` refuses rows after the
+    window end, but arm A's calibration homes sit inside the window, so only the caller keeps them
+    out. For every saved model with a trend, the sidecar's row count must equal the fitting rows of
+    the window's last 24 months, recomputed from the arm's masks; for arm A that is fewer than all
+    window rows of those months."""
+    if not P.MODEL_DIR.exists():
+        pytest.skip("no models yet")
+    d = pd.DatetimeIndex(sample2026["meta_sale_date"])
+    months = int(cfg["point_model"]["trend"]["window_months"])
+    seen = 0
+    for side in sorted(P.MODEL_DIR.glob("origin_*/*.json")):
+        meta = json.loads(side.read_text())
+        if "trend" not in meta:
+            continue
+        o = P.make_origin(int(meta["origin"]), cfg)
+        if meta["arm"] == "a":
+            fit, end = P.arm_a_masks(sample2026, o, cfg)["fit"], o.window_end
+        else:
+            fit, end = P.arm_b_masks(sample2026, o)["fit"], o.b_fit_end
+        recent = (P.month_index(d, end) > -months) & np.asarray(d <= end)
+        assert meta["trend"]["rows"] == int((fit & recent).sum()), side
+        if meta["arm"] == "a":
+            assert meta["trend"]["rows"] < int((P.window_mask(sample2026, o) & recent).sum())
+        seen += 1
+    assert seen >= 2 + 4 * 5  # full_a/full_b for 2020; full and basic, both arms, for 2021-2025
