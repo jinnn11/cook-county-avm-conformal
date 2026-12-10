@@ -505,3 +505,104 @@ its reason.
     value for value, so the refit itself changed no tracked result. Wall-clock times differ between
     runs: `results/runtime.json` now holds the refit's, so the seven minutes of decision 44
     and the 24 minutes of PLAN.md's step-2 line describe the first run.
+
+## 2026-12-09 (step 4: evaluation and robustness)
+
+75. **One set of block draws per purpose, shared by every method.** `avmcp.bootstrap.BlockBootstrap`
+    draws, once, how often each block is picked in each replicate, within each stratum (test year),
+    from `SeedSequence([seed, sha256(purpose), stratum])`; every statistic is a ratio of block sums
+    multiplied by these counts, so all methods (and a robustness variant and the primary run) are
+    paired, and a rerun on any machine gives the same replicates (rerunning `make evaluate` wrote
+    byte-identical results). Purposes: `test/nbhd_month` (primary, 2,000), `test/nbhd_year` (the
+    coarse check, 2,000), `in_window/nbhd_month` and `in_window/nbhd_year` (H1's in-window rows,
+    drawn independently of the test draws, as registered), `test/nbhd_month/medians` (500, for
+    median CIs) and `robustness/nbhd_month` (500). Pooled statistics add the strata. The bootstrap
+    holds models and calibration quantiles fixed, as registered.
+76. **The coarse-block rule is applied to every H1-H4 readout in `results/headline.json`:** H1's
+    levels and gap, the pooled decomposition, H2's worst decile-years and fallback differences, H3's
+    levels, changes, flag-type parts, 2025 final-flag numbers and flagged shares, H4's group cells,
+    contrasts and the memorization check. Each such number carries `ci_nbhd_month`,
+    `ci_nbhd_year`, their width ratio and the reported `ci` (the coarse one where it is more than
+    25% wider). Yearly values and the secondary and robustness readouts use the primary blocks only
+    (they are descriptive; PREREGISTRATION.md section 6 names H1-H4). Most headline intervals widen
+    by more than 25% under neighbourhood x year blocks, so RESULTS.md mostly shows the coarse ones.
+77. **Worst-group intervals include the choice of the worst group.** The point estimate is the
+    minimum of the cells' point estimates; the interval is the percentile interval of the
+    per-replicate minimum over the same eligible cells (for H2: 10 deciles x 5 years, each with at
+    least 300 validated sales, so the 300 filter never binds). H2's rule uses point estimates, as
+    registered; the intervals are context.
+78. **Medians.** Point medians use all sales (`np.median`); their intervals come from 500
+    replicates with row weights from whole blocks and the lower weighted median. Methods with one
+    width per test year (SCP-A, SCP-B, TCP) or per decile-year (MCP-dec) have medians that take few
+    distinct values, so their intervals can collapse to a point; RESULTS.md says so instead of
+    smoothing.
+79. **Small cells.** `results/coverage_grid.json` gives only the count for cells with fewer than 30
+    sales (aggregates only; no coverage from a handful of sales). Worst-group readouts keep the
+    registered 300-sale minimum (`groups.min_test_sales_for_worst_group`).
+80. **Groups.** Reference deciles are those of `data/intervals` (arm B's trend-corrected prediction,
+    cut points from arm B's calibration predictions). Townships are `meta_township_code`. Income
+    quintiles use tract median household income from the ACS 2019 vintage: a tract's value is the
+    median over its rows whose ACS data year is 2019, else over the nearest data year (ties to the
+    earlier year); cut points are weighted by each origin's validated training-window sales per
+    tract; tracts without a value form a "missing" group (one validated test sale). 96.3-96.6% of
+    test sales have a 2019-vintage value (`results/secondary.json`). Class groups: 211 and 212 vs the rest.
+    Repeat sale (H4): the home has a validated sale in the origin's training window; "any earlier
+    filtered sale": the home has a filtered sale on an earlier date anywhere in the sample.
+81. **H1 decomposition.** Arm A's calibration homes of each origin are split into halves with the
+    salt-free key (`h1_in_window_halves/<t>`, 50%); the SCP quantile of one half is scored on the
+    other and both directions are averaged. Decile cut points come from arm A's calibration
+    predictions of the same origin, for both the in-window and the next-year evaluation. Windows of
+    consecutive origins overlap, so pooled in-window coverage adds five windows (stratified by
+    origin), with blocks of neighbourhood x calendar month.
+82. **Memorization check groups.** A repeat sale belongs to the "fitting portion" if its home's
+    salt-free bucket is outside arm A's calibration split for that origin (so its window sale was
+    in the fitting rows) and to the "calibration portion" otherwise; the same split function as the
+    models (decision 31), so the grouping matches the fits exactly.
+83. **H2 leave-one-year-out.** The four-year width is the median relative width pooled over the
+    four kept years; the worst decile-year is the minimum over their 40 cells. No method qualified on
+    any four-year set, so each choice is the registered fallback (highest worst decile-year, ties to
+    the narrower). The held-out worst deciles are reported with the interval of the minimum over
+    that year's ten deciles.
+84. **H3 extras.** The flagged share by sale-price decile uses cut points from each test year's own
+    sale prices (all sales); it is a descriptive contrast. Shares by flag type get intervals like
+    every other H3 number.
+85. **Months since the previous sale (H4).** From the home's latest validated training-window sale
+    to the test sale (days / 30.44), for repeat sales above vs inside SCP-A's interval; medians with
+    the 500-replicate intervals of decision 78.
+86. **How robustness checks are read.** Every variant is scored on the same test sales with the
+    same 500-replicate draws as a primary copy, so each change is paired; R1 uses the primary 2,000
+    draws and equals H3. A check re-reads only the conclusions whose inputs it changes: H1 (SCP-A,
+    the registered rule), H2 ("holds" = again no method qualifies among the variant's methods), H3
+    (the bottom-decile change's interval lies below zero) and H4 (the contrast's interval lies above
+    zero). R4 changes the nominal level, where the 88% threshold has no meaning, so it reads "does
+    the gap persist" as the gap's interval lying above zero; R8 reads H1 within each class group;
+    R12 reads H1 on 2025's final-validated sales. `results/robustness/summary.json` holds the table.
+87. **R5 (row-level arm A).** Same frozen settings and window; 20% calibration and a 10% early-
+    stopping subset of the fitting rows, both drawn per row from the salt-free `doc_bucket`, so a
+    home can sit on both sides; the trend index uses R5's own fitting rows. Only SCP-A and TCP use
+    arm A, so only they are rebuilt; arm B, the deciles and the test sales are unchanged. The share
+    of calibration sales whose home is also in the fitting rows, their residuals and the quantiles
+    are a post-hoc description of the leak, labelled so in RESULTS.md.
+88. **R11 (ACS features as joined).** Arms A and B refit with the 22 `acs5_*` columns added to the
+    113 whitelisted features, same splits and settings. Models live in `data/models/r11/`, the only
+    place the whitelist test admits `acs5_*` inputs; R5's in `data/models/r5/`. Both sit below
+    `data/models/`, outside the top-level `origin_*` folders the slow split tests walk. CQR-B,
+    MCQR-dec and NCP-B keep the primary quantile and spread models, since R11 is registered for the
+    point model. `scripts/05_robustness.py --fit` fitted the 15 models in about 8 minutes.
+89. **R4, R8, R12.** R4 rebuilds SCP-A, SCP-B, MCP-dec, TCP and ACI-dec at 80% and 95% with the
+    frozen gamma; CQR-B is not run (registered: if time allows; it needs new quantile models). R8
+    and R12 use the primary intervals and change only the evaluation groups or sample; R12 keeps
+    ACI's updates learned from algorithm-validated sales.
+90. **R3, read per Amendment 2.** The full model's SCP-A gap is not below half the basic model's,
+    so the first registered fallback does not apply; RESULTS.md shows both gaps, their paired
+    difference and both models' point accuracy, without calling either model stronger.
+91. **Wiring checks.** `04_evaluate.py` stops if any method's pooled coverage differs from step 3's
+    `results/coverage_first.json`; `tests/test_results.py` re-derives every decision in
+    `results/headline.json` and the robustness summary from the numbers next to it, checks the
+    coarse-interval rule on every headline number and checks that RESULTS.md is exactly what
+    `scripts/make_report.py` writes.
+92. **RESULTS.md is generated.** `scripts/make_report.py` writes everything between the generated
+    markers from `results/*.json` (every estimate with its interval and the keys it reads) and keeps
+    the hand-written "Pre-registration" and "Deviations" sections below them. Coverage is shown in %
+    with one decimal and differences in points, as registered (section 9). README numbers follow in
+    step 5 from the same files.
