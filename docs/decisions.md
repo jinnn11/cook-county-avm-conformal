@@ -863,3 +863,23 @@ changed.
      `results/reproduce.json` (commit, date, machine, step times, comparison) and copies the run's
      `runtime.json`, so the README's timings and the comparison describe one run. The clone's
      location is not recorded.
+
+### Reporting and the final review
+
+124. **How R6's memorization readings are reported.** Under calibration seed 1 the memorization
+     check reads "inconclusive" (fitting minus calibration +3.6 [-0.2, +7.4] points on the 500
+     robustness draws); under the primary split and seeds 2 and 3 it reads "anchoring supported".
+     The README keeps the registered reading of the primary split with decision 94's wording
+     ("partly anchors") and says, in the paragraph after H4, that the reading depends on the split,
+     with the range of the difference (+3.6 to +8.4 points) and of the post-hoc share of the excess
+     that remains when the model never saw the earlier sale (76.2% to 89.4%). That share stays high
+     under every split while the anchoring reading does not, so summaries lead with it and do not
+     present anchoring as a finding on its own.
+125. **Final claims review (step 6).** README.md, RESULTS.md, MODEL_CARD.md, DATA.md, the figure
+     captions and the demo text were read against `results/`. Changes: DATA.md's step-1 note
+     expected the tract redraw to affect 2021 sales, but the new tract IDs appear among 2020 sales
+     (54 IDs, 1,913 sales; `R9.json`, `new_tract_ids`), and it now says what R9 did; the README's
+     "the optional R6 would add some" became R6's measured spread; PREREGISTRATION.md section 1
+     reserves the 2025 file for R7, so R9's post-hoc use of it (the index-revision comparison) is
+     listed with the deviation in RESULTS.md. No number was found that does not trace to a results
+     key; the generated texts were already checked by the tests.

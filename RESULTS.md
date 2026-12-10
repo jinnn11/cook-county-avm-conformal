@@ -354,7 +354,9 @@ entry in [docs/decisions.md](docs/decisions.md).
   registered key, (tract, year), with two additions the registration does not name: the index
   comes from the 2026 file only, whose values for earlier years include later revisions, and
   where a tract has no rows in the previous year the nearest previous-year sales stand in.
-  Decisions 117-120.
+  PREREGISTRATION.md (section 1) uses the 2025-vintage file only in R7; with R7 not run, that file
+  was read for one post-hoc comparison in R9 (how the price index differs between the two files),
+  which feeds no model or interval. Decisions 117-120.
 
 Three departures in the Day-4 draft were corrected on 2026-12-09 (fix3, after an adversarial
 review), before anything was published; no conclusion changed:
