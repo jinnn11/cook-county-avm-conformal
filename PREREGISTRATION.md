@@ -381,3 +381,29 @@ method, metric, group or decision rule changes.
    PIN-grouped as registered. This adds a `splits` section to `configs/default.yaml`; no
    registered value changes. `configs/features.yaml` changed only in the wording of three
    exclusion reasons; every column keeps its classification.
+
+### Amendment 2 (2026-12-09, before any R3 interval or coverage)
+
+Made after an adversarial review of the Day-2 and Day-3 work. `results/` then held the point
+metrics of the full and the basic model for 2021-2025 (Day 2) and the first coverage table of the
+primary interval methods, all built on the full model (Day 3). No interval, coverage or other
+robustness result of the basic model existed, and no robustness code existed. The amendment
+changes how R3 is read; R3's comparison, its rule and the rest of the plan are unchanged.
+
+1. **R3 compares two feature sets, not a weak and a strong model.** R3 (section 7) compares the
+   basic 25-feature model with the full 113-feature model under the same LightGBM settings, and
+   the first fallback in section 8 reads a full model that "closes most of the gap" as "interval
+   honesty depends on the point model". The Day-2 point metrics show that the full model is barely
+   more accurate. Pooled over 2021-2025 on validated sales, its next-year RMSE of log price is
+   0.300 against the basic model's 0.304 for arm A, and 0.311 against 0.313 for arm B; the basic
+   model has the lower RMSE in 2021 on both arms and in 2024 on arm B (`results/point_metrics.json`,
+   `pooled_2021_2025` and `by_year`). So R3 cannot show whether a stronger point model closes the
+   gap. It is reported as the sensitivity of the coverage gap to the feature set, next to both
+   models' point accuracy. If R3's rule is met, the first fallback reads "the gap depends on which
+   inputs the model sees", not on its strength. Wording that presents the full model as the
+   stronger one, such as the build spec's "a basic model left an A-point gap, the full model
+   leaves B", is not used.
+2. **No retuning.** Every model keeps the frozen LightGBM settings (`configs/frozen.yaml`). A
+   variant with stronger regularisation of the categorical inputs, if a later step runs one, is a
+   labelled post-hoc check with settings chosen on the 2020 tuning origin only. It is not R3 and
+   not part of the confirmatory set.
