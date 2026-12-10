@@ -25,6 +25,7 @@ import json
 import os
 import shutil
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +42,8 @@ FIG = ROOT / "figures"
 CM = PL.CM
 YEARS = ("2021", "2022", "2023", "2024", "2025")
 # pdflatex and matplotlib's PGF backend stamp these dates; fixed so a rerun rewrites the same files
-os.environ.setdefault("SOURCE_DATE_EPOCH", "1796860800")  # 2026-12-10
+STAMP = datetime(2026, 12, 10, tzinfo=UTC)
+os.environ.setdefault("SOURCE_DATE_EPOCH", str(int(STAMP.timestamp())))
 os.environ.setdefault("FORCE_SOURCE_DATE", "1")
 
 
