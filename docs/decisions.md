@@ -792,3 +792,62 @@ changed.
      a generated ethics answer (both from `results/headline.json`); DATA.md gains the test years'
      ACS vintage shares (`results/secondary.json`) and a section on the demo data. `make report`
      now regenerates RESULTS.md, README.md, MODEL_CARD.md and DATA.md.
+
+## 2026-12-10 (step 6: optional robustness and reproduction)
+
+### Optional robustness checks
+
+117. **Which optional checks ran, and in what order.** Step 6 runs only the
+     optional checks that take under about an hour of compute each, in the order R6, R10, R9, and
+     skips R7 and the stretch methods unless everything else is finished. R7 re-runs the whole
+     pipeline on the 2025-vintage file (about half a day by an earlier estimate), so it was not run;
+     the stretch methods (WCP-oracle, CC) were not built, nor the optional MCP-twp, because the step's
+     remaining work (the fresh-clone run, the claims review) came first. CQR-B in R4 stays unrun
+     (registered: if time allows). The registered order was R6, R7, R9, R10, so this is a deviation,
+     listed in RESULTS.md with its reason. The new models of the three checks took about 32 minutes
+     to fit in all (132-499 s per origin; the checks themselves run in seconds), so each check
+     stayed under an hour.
+118. **R6: three other calibration splits for arm A.** Seeds 1-3 draw arm A's 20% PIN-grouped
+     calibration homes with the registered seed and their own purpose string
+     (`r6_seed<k>/arm_a_calibration/<t>`) from the salt-free PIN buckets, as Amendment 1 (item 6)
+     anticipated. Only the calibration draw changes: the 10% early-stopping subset keeps its
+     primary draw among the (new) fitting homes. Arm A is refit per seed and origin with the frozen
+     settings and its own trend index; SCP-A and TCP are rebuilt; arm B, the deciles and the test
+     sales stay the primary ones. A conclusion holds under R6 when it holds under all three seeds,
+     with H2 re-read on the primary methods with each seed's SCP-A and TCP swapped in (as R5). R6
+     also re-reads H4's memorization check under each seed, since its groups (fitting vs
+     calibration portion) are defined by the split; it is read on the 500 robustness draws next to
+     the primary split on the same draws, and labelled as not registered. `summary_optional.json`
+     counts a seed's memorization reading as holding when its decision equals the primary split's.
+119. **R9: the one-year-lagged IHS index.** The registered key is (tract, year). The lag of a sale
+     in year y is the median `other_ihs_avg_year_index` over the 2026 file's rows in the same census
+     tract and year y-1 (in 2017-2020, 99.98% of tract-years have one value; DATA.md section 8).
+     Where the tract has no rows in y-1 (tract IDs new in that year: 54 in 2020, at most 17 in any
+     other year), the median over the five nearest y-1 sales by state-plane coordinates stands in;
+     sales of 2017, the file's first year, have no value, which LightGBM treats as missing. The
+     index comes from the 2026 file only: the 2025 file's values differ for every shared tract-year
+     (the series was revised between releases), so mixing files would put two vintages into one
+     input. The 2026 values for earlier years include those revisions, small for 2017-2023 and about
+     five index points for 2024, so the 2025 origin's test sales see a revised 2024 value: mild
+     look-ahead, stated in RESULTS.md with the sizes (`R9.json`, `index_revisions`). Both arms'
+     point models are refit with `ihs_index_lag1` added; CQR-B and MCQR-dec keep the primary
+     quantile models and NCP-B the primary sigma-hat (as R11). The whitelist test admits the derived
+     input for models under `data/models/r9/` only.
+120. **R10: all prior years as the window.** Every origin's window starts on 1 January 2017, the
+     file's first sale year, instead of 1 January of t-4; arm A's PIN-grouped split and
+     early-stopping draw and arm B's dates are otherwise the primary ones, so arm A's calibration
+     set grows with the window. Every model the interval methods use is refit (both arms' point
+     models, the CQR quantile models and sigma-hat with its three cross-fitting folds) with the
+     frozen settings, not retuned for the longer window. The 2021 window already starts in 2017,
+     so R10's 2021 models are the primary ones (the script asserts that the masks are equal and
+     reuses them). The deciles stay the primary reference, which no variant may swap.
+121. **Point accuracy for R9 and R10.** Both checks change the point model, so each also reports
+     the next-year RMSE of log price on validated test sales (trend-corrected predictions, pooled
+     and by year) against the primary models. This readout is not registered and is labelled
+     post-hoc.
+122. **Files and make targets.** The optional checks write `R6.json`, `R10.json`, `R9.json` and
+     `summary_optional.json`; `summary.json` keeps the must-have checks only and is written exactly
+     as before (checked: every must-have results file is byte-identical after the change). `make
+     all` sets ROBUST=all (a target-specific variable, so `make all ROBUST=must` still works) and
+     `make robust` passes the tier to the fitting step too. RESULTS.md and the README show the
+     optional rows when `summary_optional.json` exists and "not run" otherwise.

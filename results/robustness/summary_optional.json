@@ -1,0 +1,114 @@
+{
+ "note": "The optional checks run on Day 6, in the order R6, R10, R9 (registered order: R6, R7, R9, R10; R7 was not run; docs/decisions.md 117). For each pre-registered conclusion, whether it holds on the primary run and under each optional check that re-reads it, read as in summary.json; R6 holds when it holds under all three calibration seeds. other_readings: H4's memorization check under each seed, which 'holds' when its decision equals the primary split's on the same 500 draws (primary_memorization_decision).",
+ "written_by": "scripts/05_robustness.py",
+ "alpha": 0.1,
+ "test_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "replicates": 500,
+ "block": "neighbourhood x sale month within test year (paired with the primary run: same draws)",
+ "frozen": {
+  "aci_gamma": 0.05,
+  "tcp_rho": 0.98
+ },
+ "order_run": [
+  "R6",
+  "R10",
+  "R9"
+ ],
+ "conclusions": {
+  "H1": {
+   "primary": true,
+   "by_check": {
+    "R6": true,
+    "R10": true,
+    "R9": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  },
+  "H2": {
+   "primary": true,
+   "by_check": {
+    "R6": true,
+    "R10": true,
+    "R9": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  },
+  "H3": {
+   "primary": true,
+   "by_check": {
+    "R6": true,
+    "R10": true,
+    "R9": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  },
+  "H4": {
+   "primary": true,
+   "by_check": {
+    "R6": true,
+    "R10": true,
+    "R9": true
+   },
+   "holds_under_every_check_that_tests_it": true
+  }
+ },
+ "other_readings": [
+  {
+   "check": "R6",
+   "conclusion": "H4 memorization check, calibration seed 1",
+   "decision": "inconclusive",
+   "holds": false
+  },
+  {
+   "check": "R6",
+   "conclusion": "H4 memorization check, calibration seed 2",
+   "decision": "anchoring supported",
+   "holds": true
+  },
+  {
+   "check": "R6",
+   "conclusion": "H4 memorization check, calibration seed 3",
+   "decision": "anchoring supported",
+   "holds": true
+  }
+ ],
+ "primary_memorization_decision": "anchoring supported",
+ "not_run": [
+  {
+   "item": "R7",
+   "what": "the whole pipeline re-run on the assessment-year 2025 file",
+   "reason": "about half a day of compute by the build plan; Day 6 ran only the optional checks that each take under an hour (docs/decisions.md 117)"
+  },
+  {
+   "item": "CQR-B in R4",
+   "what": "CQR-B at 80% and 95% nominal",
+   "reason": "it needs new quantile models; registered as 'if time allows'"
+  },
+  {
+   "item": "MCP-twp, WCP-oracle and CC",
+   "what": "Mondrian by township, an optional method, and the stretch methods: weighted conformal with an oracle of which homes sell, and conditional conformal",
+   "reason": "the build plan takes up stretch methods only once everything else is done, and Day 6 went to the optional checks under an hour each, the fresh-clone reproduction and the final review; MCP-twp was not built on Day 3 (docs/decisions.md 117)"
+  }
+ ],
+ "coarse_block_sensitivity": {
+  "note": "Ratios of the neighbourhood x test year interval's width (500 replicates) to the reported neighbourhood x month one, over every method and seed: pooled levels and changes vs the primary run of R6, R10 and R9.",
+  "levels": {
+   "n": 88,
+   "min": 1.047012,
+   "median": 2.096384,
+   "max": 3.086837
+  },
+  "changes_vs_primary": {
+   "n": 80,
+   "min": 0.880666,
+   "median": 1.079563,
+   "max": 1.438645
+  }
+ }
+}

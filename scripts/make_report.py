@@ -5,7 +5,9 @@ hand-typed numbers).
 
 RESULTS.md: everything between the generated markers comes from results/headline.json,
 bootstrap_ci.json, secondary.json, robustness/*.json and point_metrics.json; every table ends with
-the keys it reads. The hand-written sections from "## Pre-registration" to the end are kept.
+the keys it reads (robustness/summary_optional.json and R6, R9, R10 when `make robust` ran with
+ROBUST=all, as `make all` does). The hand-written sections from "## Pre-registration" to the end
+are kept.
 README.md: everything from the title to the repo map is generated, with every number handed out by
 a Trace that records its results file, key and formatter (tests/test_readme.py re-reads them); the
 hand-written sections from "## Design decisions" to the end are kept and hold no numbers.
@@ -45,6 +47,20 @@ REVIEW_NAMES = {
 
 def load(name: str) -> dict[str, Any]:
     return json.loads((RESULTS_DIR / name).read_text())
+
+
+def load_optional() -> tuple[dict[str, Any] | None, dict[str, dict[str, Any]]]:
+    """robustness/summary_optional.json and the files of the optional checks it lists, when
+    `make robust` ran with ROBUST=all (as `make all` does); otherwise (None, {})."""
+    if not (RESULTS_DIR / "robustness" / "summary_optional.json").exists():
+        return None, {}
+    opt = load("robustness/summary_optional.json")
+    return opt, {c: load(f"robustness/{c}.json") for c in opt["order_run"]}
+
+
+def and_list(xs: list[str]) -> str:
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
 # ------------------------------------------------------------------------------ formatting
@@ -249,7 +265,11 @@ def anchoring_phrase(mem: dict[str, Any]) -> tuple[str, str]:
 
 
 def header(
-    h: dict[str, Any], b: dict[str, Any], s: dict[str, Any], rob: dict[str, Any]
+    h: dict[str, Any],
+    b: dict[str, Any],
+    s: dict[str, Any],
+    rob: dict[str, Any],
+    opt: dict[str, Any] | None = None,
 ) -> list[str]:
     sens_s = s["coarse_block_sensitivity"]
     sens_r = rob["coarse_block_sensitivity"]
@@ -265,8 +285,15 @@ def header(
         "",
         "**Status:** the pre-registered readouts H1-H4 with paired block-bootstrap intervals and "
         "the must-have robustness checks (Day 4); the README's headline tables, the figures and "
-        "the demo are built from the same files (Day 5). Not run: the optional robustness checks "
-        "R6, R7, R9 and R10, and CQR-B in R4 (registered as optional).",
+        "the demo are built from the same files (Day 5)"
+        + (
+            ". Not run: the optional robustness checks R6, R7, R9 and R10, and CQR-B in R4 "
+            "(registered as optional)."
+            if opt is None
+            else f"; the optional robustness checks {and_list(opt['order_run'])} (Day 6). Not run: "
+            + "; ".join(x["item"] for x in opt["not_run"])
+            + " (reasons under 'Robustness checks (optional)')."
+        ),
         "",
         "**Figures** (from `scripts/06_figures.py`): [Figure 1](figures/overview.pdf) (design, "
         "coverage by decile, width against the worst decile-year), "
@@ -320,7 +347,40 @@ def header(
     ]
 
 
-def answers(h: dict[str, Any], rob: dict[str, Any]) -> list[str]:
+def optional_phrase(opt: dict[str, Any]) -> str:
+    """Whether the conclusions also hold under the optional checks, and the memorization check
+    under R6's other calibration splits."""
+    bad = [
+        f"{key} does not hold under {cid}"
+        for key, rec in opt["conclusions"].items()
+        for cid, ok in rec["by_check"].items()
+        if not ok
+    ]
+    text = (
+        f"So does each one under the optional checks {and_list(opt['order_run'])}"
+        if not bad
+        else "Under the optional checks, " + "; ".join(bad)
+    )
+    mem = [o for o in opt["other_readings"] if o["check"] == "R6"]
+    if mem:
+        same = [o for o in mem if o["holds"]]
+        other = [o for o in mem if not o["holds"]]
+        text += (
+            f". H4's memorization check reads '{opt['primary_memorization_decision']}' on the "
+            f"primary calibration split and the same under {len(same)} of the {len(mem)} other "
+            "splits of R6"
+            + (
+                " ("
+                + "; ".join(f"{o['conclusion'].rsplit(', ', 1)[1]}: {o['decision']}" for o in other)
+                + ")"
+                if other
+                else ""
+            )
+        )
+    return text + "."
+
+
+def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None = None) -> list[str]:
     h1, h2, h3, h4 = h["H1"], h["H2"], h["H3"], h["H4"]
     a = h1["scp_a"]
     c = h1["cqr_b"]
@@ -389,7 +449,8 @@ def answers(h: dict[str, Any], rob: dict[str, Any]) -> list[str]:
             if all_hold
             else "not every conclusion holds under every check "
         )
-        + "(R1-R5, R8, R11, R12; table below).",
+        + "(R1-R5, R8, R11, R12; table below)."
+        + ("" if opt is None else " " + optional_phrase(opt)),
         "",
         source(
             "headline.json: H1.<method>.{overall, bottom_decile, top_decile, gap_top_minus_bottom}",
@@ -401,6 +462,11 @@ def answers(h: dict[str, Any], rob: dict[str, Any]) -> list[str]:
             "H4.scp_a.primary_contrast",
             "H4.memorization_check",
             "robustness/summary.json: conclusions",
+            *(
+                []
+                if opt is None
+                else ["robustness/summary_optional.json: conclusions, other_readings"]
+            ),
         ),
         "",
     ]
@@ -1289,6 +1355,207 @@ def robustness_section(
     return lines
 
 
+def optional_section(
+    opt: dict[str, Any], ro: dict[str, dict[str, Any]], h: dict[str, Any]
+) -> list[str]:
+    """The optional checks run on Day 6 (R6, R10, R9), read like the must-have ones."""
+    order = opt["order_run"]
+    lab = labels_of(h)
+    years = [str(y) for y in h["test_years"]]
+    rows = [
+        [key, yes(rec["primary"])] + [yes(rec["by_check"].get(c)) for c in order]
+        for key, rec in opt["conclusions"].items()
+    ]
+    for o in opt["other_readings"]:
+        rows.append(
+            [o["conclusion"], opt["primary_memorization_decision"]]
+            + [o["decision"] if c == o["check"] else "—" for c in order]
+        )
+
+    def chg(rec: dict[str, Any], m: str, key: str) -> str:
+        return diff(rec["methods"][m]["change_vs_primary"][key])
+
+    def changes(rec: dict[str, Any]) -> str:
+        same = set(rec["unchanged_by_construction"])
+        return "; ".join(
+            f"{lab[m]} overall {chg(rec, m, 'overall')}, cheapest decile "
+            f"{chg(rec, m, 'bottom_decile')}"
+            for m in rec["methods"]
+            if m not in same
+        )
+
+    def fixed(rec: dict[str, Any]) -> str:
+        same = rec["unchanged_by_construction"]
+        if not same:
+            return ""
+        return (
+            f" {and_list([lab[m] for m in same])} "
+            + ("is" if len(same) == 1 else "are")
+            + " unchanged by construction."
+        )
+
+    def rmse(pa: dict[str, Any]) -> str:
+        p = pa["pooled"]
+        return (
+            f"arm A {p['variant_a']:.3f} vs {p['primary_a']:.3f}, arm B {p['variant_b']:.3f} vs "
+            f"{p['primary_b']:.3f} (N = {num(p['n'])})"
+        )
+
+    lines = [
+        "## Robustness checks (optional)",
+        "",
+        "Run on Day 6 in the order "
+        + ", ".join(order)
+        + " (registered: R6, R7, R9, R10; R7 was not run, see below). Each check is read like "
+        "the must-have ones, on the same "
+        f"{num(opt['replicates'])} neighbourhood x month draws: changes are paired with the "
+        "primary run, and 'holds' means the conclusion reads the same as on the primary run. "
+        "R6 holds when it holds under all three calibration seeds. The memorization rows "
+        "(post-hoc: not registered for R6) give H4's memorization check under each seed of R6; "
+        "the primary column is the primary calibration split on the same draws. With "
+        "neighbourhood x year blocks the intervals below would be "
+        f"{rng(opt['coarse_block_sensitivity']['levels'])} for pooled levels and "
+        f"{rng(opt['coarse_block_sensitivity']['changes_vs_primary'])} for changes against the "
+        "primary run.",
+        "",
+        *table(["Conclusion", "Primary", *order], rows),
+        "",
+        source(
+            "robustness/summary_optional.json: conclusions",
+            "other_readings",
+            "primary_memorization_decision",
+            "coarse_block_sensitivity",
+        ),
+        "",
+        "Changes are variant minus primary, pooled, validated sales, in points.",
+        "",
+    ]
+    if "R6" in ro:
+        r6 = ro["R6"]
+        sp = r6["spread_over_splits"]
+        ms = r6["memorization_spread_over_splits"]
+        seeds = r6["seeds"]
+        names = list(seeds)
+
+        def span(m: str, key: str, f) -> str:
+            return f"{f(sp[m][key]['min'])} to {f(sp[m][key]['max'])}"
+
+        def memo(rec: dict[str, Any]) -> str:
+            bd = rec["bottom_decile"]
+            return (
+                f"{diff(bd['above_difference_fitting_minus_calibration'])}, "
+                f"{rec['decision']} (N = {num(bd['fitting_portion']['n'])} and "
+                f"{num(bd['calibration_portion']['n'])})"
+            )
+
+        q = "; ".join(
+            f"{t} "
+            + "/".join(f"{seeds[k]['quantiles'][t]['scp_a_q']:.3f}" for k in names)
+            + f" vs {seeds[names[0]]['quantiles'][t]['primary_scp_a_q']:.3f}"
+            for t in years
+        )
+        lines.append(
+            "- **R6, three other calibration splits for arm A.** Seeds "
+            + and_list(names)
+            + " each redraw which homes arm A holds out for calibration (PIN-grouped, as in the "
+            "primary split), refit arm A's point model on the rest and rebuild SCP-A and TCP; arm "
+            "B, the deciles and the test sales are unchanged, so every other method is the "
+            "primary one. Pooled, across the primary split and the three others, SCP-A covers "
+            f"{span('scp_a', 'overall', pct)} overall and {span('scp_a', 'bottom_decile', pct)} of "
+            f"the cheapest decile, with a gap of {span('scp_a', 'gap_top_minus_bottom', pts)} "
+            f"points; TCP covers {span('tcp', 'bottom_decile', pct)} of the cheapest decile. "
+            "SCP-A's cheapest-decile change against the primary split: "
+            + "; ".join(f"seed {k} {chg(seeds[k], 'scp_a', 'bottom_decile')}" for k in names)
+            + ". SCP-A's calibration quantile of the absolute log residual (seeds "
+            + "/".join(names)
+            + f" vs the primary split): {q}. Post-hoc, H4's memorization check on these draws "
+            "(above the interval, fitting minus calibration portion, cheapest decile, with the N "
+            f"of each portion): primary split {memo(r6['primary_memorization_check'])}; "
+            + "; ".join(f"seed {k} {memo(seeds[k]['memorization_check'])}" for k in names)
+            + ". Each split puts different homes in the calibration portion, so the readings "
+            "are not paired by home; their spread is uncertainty from the split, which the "
+            "bootstrap (models and quantiles fixed) leaves out. The share of the fitting-portion "
+            "excess over the other sales that remains when the model never saw the earlier sale "
+            f"(post-hoc, as in H4) is {pct(ms['unseen_share_of_fitting_excess']['min'])} to "
+            f"{pct(ms['unseen_share_of_fitting_excess']['max'])} across the four splits."
+        )
+    if "R10" in ro:
+        r10 = ro["R10"]
+        same = [str(y) for y in r10["same_window_as_primary"]]
+        last = years[-1]
+        lines.append(
+            "- **R10, all prior years as the training window.** Every model the methods use "
+            "(both arms' point models, the CQR quantile models and sigma-hat) refit on every "
+            "year of the file before the test year instead of the last four; the "
+            + and_list(same)
+            + " window already starts with the file, so "
+            + ("its" if len(same) == 1 else "their")
+            + " intervals are the primary ones. Arm A's calibration set grows with the window ("
+            f"{last}: {num(r10['n_cal_a_by_year'][last])} vs "
+            f"{num(r10['primary_n_cal_a_by_year'][last])} sales). Post-hoc, next-year RMSE of log "
+            f"price on validated test sales, pooled, all years vs four: "
+            f"{rmse(r10['point_accuracy'])}. "
+            f"{changes(r10)}." + fixed(r10)
+        )
+    if "R9" in ro:
+        r9 = ro["R9"]
+        lag = r9["ihs_lag"]["rows_by_sale_year"]
+        first = min(lag)
+        nb = {y: v["neighbours"] for y, v in lag.items() if y != first}
+        top = max(nb, key=nb.get)
+        n_all = sum(
+            v["tract"] + v["neighbours"] + v["missing"] for y, v in lag.items() if y != first
+        )
+        nt = r9["new_tract_ids"]["by_sale_year"]
+        rev = r9["index_revisions"]["by_sale_year"]
+        ry = sorted(rev)
+        early = [abs(rev[y]["median_difference_2026_minus_2025_file"]) for y in ry[:-1]]
+        lines.append(
+            "- **R9, a one-year-lagged price index as a feature.** Both arms' point models refit "
+            "with one more input: the DePaul Institute for Housing Studies index of the sale's "
+            "census tract in the previous sale year: the median of the index over the 2026 file's "
+            "rows of that tract and year. Where the tract has no rows that year, the "
+            f"{r9['ihs_lag']['fallback']} stands in ({num(sum(nb.values()))} of "
+            f"{num(n_all)} sales from {min(nb)} on, {num(nb[top])} of them in {top}, when "
+            f"{num(nt[top]['ids_not_in_previous_year'])} tract IDs that no {int(top) - 1} sale "
+            f"has carry {num(nt[top]['sales_on_them'])} sales, consistent with the tracts "
+            f"redrawn for the 2020 census); {first} sales, the file's first year, have no value "
+            "(missing for LightGBM). Post-hoc, next-year RMSE of log price on validated test "
+            f"sales, pooled, with the index vs without: {rmse(r9['point_accuracy'])}. "
+            f"{changes(r9)}." + fixed(r9) + " The lagged values carry later revisions (post-hoc "
+            "comparison of the two files): for the "
+            "same tract and sale year the 2026 file's index differs from the 2025 file's in "
+            f"every tract-year, by a median of at most {max(early):.2f} index points for "
+            f"{ry[0]}-{ry[-2]} but {rev[ry[-1]]['median_difference_2026_minus_2025_file']:+.2f} "
+            f"for {ry[-1]} (median index {rev[ry[-1]]['median_index_2026_file']:.1f}), so the "
+            f"{ry[-1]} value that the {int(ry[-1]) + 1} test sales use was revised after that "
+            "year: mild look-ahead."
+        )
+    lines += [
+        "- **Not run.** "
+        + " ".join(f"{x['item']} ({x['what']}): {x['reason']}." for x in opt["not_run"]),
+        "",
+        source(
+            "robustness/R6.json: seeds.<seed>.{methods, quantiles, memorization_check}",
+            "spread_over_splits",
+            "memorization_spread_over_splits",
+            "primary_memorization_check",
+            "R10.json: methods.<method>.change_vs_primary",
+            "same_window_as_primary",
+            "n_cal_a_by_year",
+            "point_accuracy",
+            "R9.json: methods.<method>.change_vs_primary",
+            "ihs_lag",
+            "new_tract_ids",
+            "index_revisions",
+            "point_accuracy",
+            "summary_optional.json: not_run",
+        ),
+        "",
+    ]
+    return lines
+
+
 # ------------------------------------------------------------------------------------ README
 #
 # README.md is generated like RESULTS.md: everything from the title to the repo map comes from
@@ -1344,6 +1611,7 @@ FORMATS: dict[str, Callable[[Any], str]] = {
     "pct_value": lambda x: f"{x:.1f}%",
     "cov": cov,
     "diff": diff,
+    "pts": pts,
     "ratio": ratio,
     "width": width,
     "f1": lambda x: f"{x:.1f}",
@@ -1428,7 +1696,9 @@ def readme_top(t: Trace, h: dict[str, Any]) -> list[str]:
     ]
 
 
-def readme_headline(t: Trace, h: dict[str, Any], rob: dict[str, Any]) -> list[str]:
+def readme_headline(
+    t: Trace, h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None = None
+) -> list[str]:
     H = partial(t, "headline.json")
     B = partial(t, "bootstrap_ci.json")
     lab = labels_of(h)
@@ -1684,16 +1954,49 @@ def readme_headline(t: Trace, h: dict[str, Any], rob: dict[str, Any]) -> list[st
         "",
     ]
     all_hold = all(v["holds_under_every_check_that_tests_it"] for v in rob["conclusions"].values())
-    out += [
-        (
-            "Every conclusion above holds under every must-have robustness check that re-reads "
-            "it (see [Robustness](#robustness-checks))."
-            if all_hold
-            else "Not every conclusion above holds under every must-have robustness check (see "
-            "[Robustness](#robustness-checks))."
-        ),
-        "",
-    ]
+    opt_hold = opt is None or all(
+        ok for v in opt["conclusions"].values() for ok in v["by_check"].values()
+    )
+    which = (
+        "must-have robustness check" if opt is None else "robustness check, must-have or optional,"
+    )
+    text = (
+        f"Every conclusion above holds under every {which} that re-reads it"
+        if all_hold and opt_hold
+        else f"Not every conclusion above holds under every {which} that re-reads it"
+    ) + " (see [Robustness](#robustness-checks))."
+    if opt is not None and "R6" in opt["order_run"]:
+        mem = [o for o in opt["other_readings"] if o["check"] == "R6"]
+        same = [o for o in mem if o["holds"]]
+        other = [
+            i for i, o in enumerate(opt["other_readings"]) if o["check"] == "R6" and not o["holds"]
+        ]
+        sp = "memorization_spread_over_splits"
+        R6 = partial(t, "robustness/R6.json")
+        text += (
+            (" The memorization reading depends on the split: " if other else " ")
+            + "under three other random calibration splits (the optional check R6, "
+            f"{t('robustness/summary_optional.json', 'replicates', 'num')} draws), fitting minus "
+            f"calibration ranges from {R6(f'{sp}/above_difference_fitting_minus_calibration/min', 'pts')} "
+            f"to {R6(f'{sp}/above_difference_fitting_minus_calibration/max', 'pts')} points, and "
+            f"the registered reading is '{opt['primary_memorization_decision']}' under "
+            f"{COUNT_WORDS[len(same)]} of them"
+            + (
+                ""
+                if not other
+                else " and "
+                + " and ".join(
+                    f"'{t('robustness/summary_optional.json', f'other_readings/{i}/decision')}'"
+                    for i in other
+                )
+                + (" under the third" if len(other) == 1 else " under the others")
+            )
+            + "; the post-hoc share of the fitting-portion excess that remains when the model "
+            "never saw "
+            f"the earlier sale stays between {R6(f'{sp}/unseen_share_of_fitting_excess/min', 'pct')} "
+            f"and {R6(f'{sp}/unseen_share_of_fitting_excess/max', 'pct')} under all four splits."
+        )
+    out += [text, ""]
     return out
 
 
@@ -1956,8 +2259,110 @@ def readme_evaluation(t: Trace) -> list[str]:
     ]
 
 
+COUNT_WORDS = {0: "none", 1: "one", 2: "two", 3: "all three"}
+
+
+def optional_reread(opt: dict[str, Any], cid: str) -> str:
+    conc = opt["conclusions"]
+    keys = [k for k, v in conc.items() if cid in v["by_check"]]
+    bad = [k for k in keys if not conc[k]["by_check"][cid]]
+    return f"{', '.join(keys)}: " + ("all hold" if not bad else f"{', '.join(bad)} do not hold")
+
+
+def r6_row(t: Trace, opt: dict[str, Any] | None, ro: dict[str, dict[str, Any]] | None) -> list[str]:
+    what = "Three other calibration splits for arm A"
+    if opt is None or ro is None or "R6" not in ro:
+        return ["R6", "optional", what, "not run"]
+    R6 = partial(t, "robustness/R6.json")
+    mem = [o for o in opt["other_readings"] if o["check"] == "R6"]
+    same = sum(o["holds"] for o in mem)
+    return [
+        "R6",
+        "optional",
+        what,
+        f"{optional_reread(opt, 'R6')}; across the four splits SCP-A covers "
+        f"{R6('spread_over_splits/scp_a/bottom_decile/min', 'pct')} to "
+        f"{R6('spread_over_splits/scp_a/bottom_decile/max', 'pct')} of the cheapest decile; "
+        "H4's memorization check reads "
+        f"'{t('robustness/summary_optional.json', 'primary_memorization_decision')}' on the "
+        f"primary split and under {COUNT_WORDS[same]} of the three others"
+        + (
+            ""
+            if same == len(mem)
+            else " ("
+            + " and ".join(
+                f"'{t('robustness/summary_optional.json', f'other_readings/{i}/decision')}'"
+                for i, o in enumerate(opt["other_readings"])
+                if o["check"] == "R6" and not o["holds"]
+            )
+            + (" under the third)" if len(mem) - same == 1 else " under the rest)")
+        ),
+    ]
+
+
+def point_row(
+    t: Trace,
+    h: dict[str, Any],
+    opt: dict[str, Any] | None,
+    ro: dict[str, dict[str, Any]] | None,
+    cid: str,
+    what: str,
+) -> list[str]:
+    """R9 and R10: the re-read conclusions, next-year accuracy and whether coverage moves."""
+    if opt is None or ro is None or cid not in ro:
+        return [cid, "optional", what, "not run"]
+    T = partial(t, f"robustness/{cid}.json")
+    lab = labels_of(h)
+    moved = moved_methods(ro[cid])
+    versus = {"R9": "with the index vs without", "R10": "all prior years vs four"}[cid]
+    return [
+        cid,
+        "optional",
+        what,
+        f"{optional_reread(opt, cid)}; next-year RMSE of log price, {versus}: "
+        f"{T('point_accuracy/pooled/variant_a', 'f3')} vs "
+        f"{T('point_accuracy/pooled/primary_a', 'f3')} (arm A) and "
+        f"{T('point_accuracy/pooled/variant_b', 'f3')} vs "
+        f"{T('point_accuracy/pooled/primary_b', 'f3')} (arm B); "
+        + (
+            "no method's pooled or cheapest-decile coverage moves by more than one point"
+            if not moved
+            else "coverage moves by more than one point for "
+            + and_list([lab[m] for m in moved])
+            + (
+                ", the methods calibrated on arm A, whose held-out homes now come from every "
+                "prior year"
+                if cid == "R10" and set(moved) <= {"scp_a", "tcp"}
+                else ""
+            )
+            + f" (SCP-A's cheapest decile "
+            f"{T('methods/scp_a/change_vs_primary/bottom_decile', 'diff')} points)"
+        ),
+    ]
+
+
+def moved_methods(rec: dict[str, Any], material: float = 0.01) -> list[str]:
+    """Methods whose pooled overall or cheapest-decile coverage moves by more than `material`
+    (one point, the R11 rule's size) against the primary run."""
+    return [
+        m
+        for m, v in rec["methods"].items()
+        if m not in rec["unchanged_by_construction"]
+        and max(
+            abs(v["change_vs_primary"]["overall"]["estimate"]),
+            abs(v["change_vs_primary"]["bottom_decile"]["estimate"]),
+        )
+        > material
+    ]
+
+
 def readme_robustness(
-    t: Trace, h: dict[str, Any], rob: dict[str, Any], r: dict[str, dict[str, Any]]
+    t: Trace,
+    h: dict[str, Any],
+    rob: dict[str, Any],
+    r: dict[str, dict[str, Any]],
+    opt: dict[str, Any] | None = None,
+    ro: dict[str, dict[str, Any]] | None = None,
 ) -> list[str]:
     H = partial(t, "headline.json")
     P = partial(t, "point_metrics.json")
@@ -2028,16 +2433,22 @@ def readme_robustness(
             "Arm A's calibration split by sale instead of by home",
             f"{reread('R5')}; {r5}",
         ],
-        ["R6", "optional", "Three calibration seeds for arm A", "not run"],
-        ["R7", "optional", "The previous vintage of the data file", "not run"],
+        r6_row(t, opt, ro),
+        [
+            "R7",
+            "optional",
+            "The previous vintage of the data file",
+            "not run: it re-runs the whole pipeline on the other file (about half a day of "
+            "compute)",
+        ],
         [
             "R8",
             "must",
             "Single-family and townhome vs small multi-unit classes (same models)",
             readings("R8"),
         ],
-        ["R9", "optional", "A one-year-lagged price index as a feature", "not run"],
-        ["R10", "optional", "All prior years as the training window", "not run"],
+        point_row(t, h, opt, ro, "R9", "A one-year-lagged price index as a feature"),
+        point_row(t, h, opt, ro, "R10", "All prior years as the training window"),
         [
             "R11",
             "must",
@@ -2060,17 +2471,24 @@ def readme_robustness(
     return [
         "## Robustness checks",
         "",
-        "Each must-have check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 "
+        "Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 "
         "on every built method, where holding means again no method qualifies), on "
         f"{t('robustness/summary.json', 'replicates', 'num')} paired draws shared with the "
-        "primary run. RESULTS.md has every change with its interval.",
+        "primary run. "
+        + (
+            "The optional checks were not run. "
+            if opt is None
+            else f"The optional checks {and_list(opt['order_run'])} were run after the must-have "
+            "ones; R7 was not. "
+        )
+        + "RESULTS.md has every change with its interval.",
         "",
         *table(["Check", "Tier", "What changes", "Reading"], rows),
         "",
     ]
 
 
-def readme_limitations(t: Trace) -> list[str]:
+def readme_limitations(t: Trace, opt: dict[str, Any] | None = None) -> list[str]:
     D = partial(t, "data_2026.json")
     year = D("raw/validation/review/sale_years/0")
     return [
@@ -2095,7 +2513,15 @@ def readme_limitations(t: Trace) -> list[str]:
         "all sales with the same updates (H3) shows how it covers the sales it did not learn "
         "from.",
         "- **The bootstrap holds the fitted models and calibration quantiles fixed,** so the "
-        "intervals leave out the uncertainty of refitting (the optional R6 would add some).",
+        "intervals leave out the uncertainty of refitting"
+        + (
+            " (the optional R6 would add some)."
+            if opt is None or "R6" not in opt["order_run"]
+            else ". R6 measures one part, the calibration split: across four random splits, "
+            "SCP-A's pooled cheapest-decile coverage ranges from "
+            f"{t('robustness/R6.json', 'spread_over_splits/scp_a/bottom_decile/min', 'pct')} to "
+            f"{t('robustness/R6.json', 'spread_over_splits/scp_a/bottom_decile/max', 'pct')}."
+        ),
         "- **Five test years are few market regimes,** and the forecasts assume that the "
         "window's trend continues into the test year.",
         "- **Research only, not a valuation.** Nothing here is an assessment, an appraisal or "
@@ -2108,6 +2534,68 @@ def readme_limitations(t: Trace) -> list[str]:
 
 
 def readme_reproduce(t: Trace, h: dict[str, Any]) -> list[str]:
+    return [
+        "## Reproduce",
+        "",
+        "```bash",
+        "make setup       # uv sync, with the MAPIE/crepes cross-check extra",
+        "make data        # version check, column-selective fetch, filters, contract tests",
+        "make tune        # tuning origin only: LightGBM grid, ACI-dec's step, TCP's decay",
+        "make point       # point, quantile, spread and basic models per test year; MODEL_CARD.md",
+        "make intervals   # every interval method per test year; a first coverage table",
+        "make evaluate    # coverage by group, the paired block bootstrap, H1-H4",
+        "make robust      # R5 and R11 models, then the must-have checks (ROBUST=all: also R6, R9, R10)",
+        "make figures     # Figure 1 and the result plots (needs pdflatex and pdftoppm)",
+        "make demo        # docs/data for the static demo (needs data/)",
+        "make report      # RESULTS.md, this README, MODEL_CARD.md and DATA.md from results/",
+        "make test        # fast tests, as in CI",
+        "make fresh-check # CI's steps on a fresh clone of HEAD (no data/)",
+        "```",
+        "",
+        "`make all` runs every step from `data` to `report`, with the optional robustness "
+        "checks (it sets ROBUST=all). It needs uv (it installs the pinned Python and packages), "
+        "OpenMP for LightGBM on macOS (`brew install libomp`), a TeX installation with pdflatex "
+        "and Poppler's pdftoppm for the figures, and Node for the demo checks. Thread pools are "
+        "capped at five.",
+        "",
+        *reproduce_runs(t, h),
+    ]
+
+
+def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
+    """The fresh-clone run (results/reproduce.json) if there is one; otherwise the step timings
+    of the last run (results/runtime.json)."""
+    if (RESULTS_DIR / "reproduce.json").exists():
+        X = partial(t, "reproduce.json")
+        rep = load("reproduce.json")
+        cmp = rep["comparison"]
+        same = not cmp["differing_files"] and not cmp["not_rewritten"]
+        rows = [
+            [f"`make {X(f'steps/{i}/target')}`", X(f"steps/{i}/seconds", "duration")]
+            for i in range(len(rep["steps"]))
+        ]
+        rows.append(["Total", X("total_seconds", "duration")])
+        return [
+            f"Measured on a fresh clone of commit `{X('commit')}` with no `data/` "
+            f"({X('date')}; {X('machine')}): `make setup` and then each step of `make all`, "
+            "timed by `scripts/reproduce.py`. The timings vary between runs.",
+            "",
+            *table(["Step", "Wall-clock time"], rows),
+            "",
+            (
+                f"All {X('comparison/files_compared', 'num')} results files of that run equal the "
+                "committed ones byte for byte, apart from the timings in `results/runtime.json` "
+                "(now that run's)."
+                if same
+                else "Results files of that run that differ from the committed ones: "
+                + ", ".join(
+                    f"`{X(f'comparison/differing_files/{i}/file')}`"
+                    for i in range(len(cmp["differing_files"]))
+                )
+                + " (`results/reproduce.json` has the details)."
+            ),
+            "",
+        ]
     H = partial(t, "headline.json")
     T = partial(t, "runtime.json")
     rows = [
@@ -2136,27 +2624,7 @@ def readme_reproduce(t: Trace, h: dict[str, Any]) -> list[str]:
         ],
     ]
     return [
-        "## Reproduce",
-        "",
-        "```bash",
-        "make setup       # uv sync, with the MAPIE/crepes cross-check extra",
-        "make data        # version check, column-selective fetch, filters, contract tests",
-        "make tune        # tuning origin only: LightGBM grid, ACI-dec's step, TCP's decay",
-        "make point       # point, quantile, spread and basic models per test year; MODEL_CARD.md",
-        "make intervals   # every interval method per test year; a first coverage table",
-        "make evaluate    # coverage by group, the paired block bootstrap, H1-H4",
-        "make robust      # R5 and R11 models, then the must-have robustness checks",
-        "make figures     # Figure 1 and the result plots (needs pdflatex and pdftoppm)",
-        "make demo        # docs/data for the static demo (needs data/)",
-        "make report      # RESULTS.md, this README, MODEL_CARD.md and DATA.md from results/",
-        "make test        # fast tests, as in CI",
-        "make fresh-check # CI's steps on a fresh clone of HEAD (no data/)",
-        "```",
-        "",
-        "`make all` runs every step from `data` to `report`. It needs uv (it installs the pinned "
-        "Python and packages), OpenMP for LightGBM on macOS (`brew install libomp`), a TeX "
-        "installation with pdflatex and Poppler's pdftoppm for the figures, and Node for the demo "
-        "checks. Thread pools are capped at five. Wall-clock times of the last run (machine: "
+        "Wall-clock times of the last run (machine: "
         f"{T('note', 'machine')}; from `results/runtime.json`, and they vary between runs):",
         "",
         *table(["Step", "Time"], rows),
@@ -2237,17 +2705,18 @@ def readme_body(t: Trace) -> str:
     pm = load("point_metrics.json")
     rob = load("robustness/summary.json")
     r = {c: load(f"robustness/{c}.json") for c in CHECKS}
+    opt, ro = load_optional()
     lines = [
         *readme_top(t, h),
-        *readme_headline(t, h, rob),
+        *readme_headline(t, h, rob, opt),
         *readme_figure(t, h),
         *readme_why(),
         *readme_data(t),
         *readme_point(t, pm),
         *readme_methods(t, h),
         *readme_evaluation(t),
-        *readme_robustness(t, h, rob, r),
-        *readme_limitations(t),
+        *readme_robustness(t, h, rob, r, opt, ro),
+        *readme_limitations(t, opt),
         *readme_reproduce(t, h),
         *readme_demo(t),
         *readme_repo(),
@@ -2277,15 +2746,17 @@ def build() -> str:
     pm = load("point_metrics.json")
     rob = load("robustness/summary.json")
     r = {c: load(f"robustness/{c}.json") for c in CHECKS}
+    opt, ro = load_optional()
     lines = [
-        *header(h, b, s, rob),
-        *answers(h, rob),
+        *header(h, b, s, rob, opt),
+        *answers(h, rob, opt),
         *h1_section(h),
         *h2_section(h, b),
         *h3_section(h),
         *h4_section(h),
         *secondary_section(h, s, b, pm),
         *robustness_section(rob, r, h),
+        *([] if opt is None else optional_section(opt, ro, h)),
         END,
         "",
     ]

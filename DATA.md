@@ -18,7 +18,8 @@ about the test years 2021-2025 were known when the hypotheses were registered.
 
 The Cook County Assessor's Office (CCAO) publishes the training data of its residential LightGBM
 model in a public S3 bucket. The project uses the final model run for assessment year 2026 as the
-primary file and the assessment-year 2025 file for the optional robustness check R7. The S3 paths
+primary file and the assessment-year 2025 file for the optional robustness check R7 (not run, see
+RESULTS.md) and for R9's check of how the price index was revised between the two files. The S3 paths
 are copied from the download list in the
 [model-res-avm README](https://github.com/ccao-data/model-res-avm); the bucket does not allow
 listing, and an earlier 2026 run listed there (`run_id=2026-02-11-recursing-rob`) is not used.
@@ -415,11 +416,14 @@ Distinct values of `other_ihs_avg_year_index` per sale year: 2017: 35, 2018: 35,
 <!-- END GENERATED: ihs_index -->
 
 Within a sale year the census tract almost determines the index value, while PUMA, township and
-neighborhood do not, so the index areas nest census tracts. An R9 lookup can therefore be keyed on
-(tract, sale year), taking the previous year's value for the same tract. Tracts redrawn in 2020
-will need a crosswalk or a carry-forward by hashed PIN for 2021 sales.
+neighborhood do not, so the index areas nest census tracts. R9 (run after the must-have checks) therefore keys the
+lookup on (tract, sale year) and takes the previous year's value for the same tract, from the
+2026 file only. Where a tract has no rows in the previous year (mostly 2020 sales, when many tract
+IDs are new), it takes the median over the nearest previous-year sales instead; the first sale
+year has no previous year in the file and no value. The two files' index values differ for the
+same tract and year, so the series was revised between releases; RESULTS.md (R9) gives the sizes.
 
-## 9. The 2025-vintage file (optional robustness R7)
+## 9. The 2025-vintage file (optional robustness R7, not run)
 
 The assessment-year 2025 file has no `sv_outlier_reason` and no review fields, so it uses the
 same algorithmic flag; its sale validation comes from an earlier run, so its counts differ

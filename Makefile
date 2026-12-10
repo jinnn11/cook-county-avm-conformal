@@ -41,8 +41,8 @@ intervals:        ## every interval method per origin; first coverage table (no 
 evaluate:         ## coverage by group, the paired block bootstrap and H1-H4 -> results/headline.json etc.
 	$(PY) scripts/04_evaluate.py
 
-robust:           ## R5/R11 models (loaded when cached), then the must-have checks -> results/robustness/
-	$(PY) scripts/05_robustness.py --fit
+robust:           ## R5/R11 models (loaded when cached), then the must-have checks -> results/robustness/; ROBUST=all adds R6, R9, R10
+	$(PY) scripts/05_robustness.py --fit --tier $(ROBUST)
 	$(PY) scripts/05_robustness.py --tier $(ROBUST)
 
 figures:          ## Figure 1 and the result plots from results/*.json (needs pdflatex and pdftoppm)
@@ -56,7 +56,8 @@ report:           ## RESULTS.md, README.md, MODEL_CARD.md and DATA.md tables fro
 	$(PY) scripts/make_model_card.py
 	$(PY) scripts/make_data_md.py
 
-all: data tune point intervals evaluate robust figures demo report
+all: ROBUST = all
+all: data tune point intervals evaluate robust figures demo report    ## every step, with the optional robustness checks
 
 test:             ## fast tests (no data needed), as in CI
 	$(PYTEST) -q -m "not slow"

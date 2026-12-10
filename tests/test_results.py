@@ -1,7 +1,7 @@
 """The tracked results agree with the registered rules and with each other: every decision in
 results/headline.json follows from its own numbers, the leave-one-year-out choices reproduce, the
 reported CI is the coarse one exactly where the rule says so, numbers shared between files match,
-and the robustness summary repeats each check's own reading. Runs on a fresh clone (no data/)."""
+and the robustness summaries repeat each check's own reading. Runs on a fresh clone (no data/)."""
 
 from __future__ import annotations
 
@@ -168,6 +168,38 @@ def test_robustness_summary_repeats_each_check() -> None:
     for v in load("robustness/R11.json")["registered_rule"]["by_method"].values():
         moved = abs(v["overall_change"]) > material or abs(v["bottom_decile_change"]) > material
         assert v["moves_more_than_1_point"] == moved
+
+
+def test_optional_summary_repeats_each_optional_check() -> None:
+    """robustness/summary_optional.json (ROBUST=all) repeats R6, R9 and R10's own readings; R6
+    holds only when it holds under every seed; its memorization readings repeat R6.json."""
+    if not (RESULTS_DIR / "robustness" / "summary_optional.json").exists():
+        pytest.skip("the optional checks were not run (ROBUST=all)")
+    s = load("robustness/summary_optional.json")
+    assert set(s["order_run"]) == {"R6", "R9", "R10"}
+    for key, rec in s["conclusions"].items():
+        for cid, holds in rec["by_check"].items():
+            assert load(f"robustness/{cid}.json")["conclusions"][key]["holds"] == holds
+        assert rec["primary"] == load("robustness/summary.json")["conclusions"][key]["primary"]
+    r6 = load("robustness/R6.json")
+    for key, rec in r6["conclusions"].items():
+        per = {k: v["conclusions"][key]["holds"] for k, v in r6["seeds"].items()}
+        assert rec["by_seed"] == per and rec["holds"] == all(per.values())
+    margin = float(load_config()["decision_rules"]["h4_equivalence_margin"])
+    assert s["primary_memorization_decision"] == r6["primary_memorization_check"]["decision"]
+    for o in s["other_readings"]:
+        seed = o["conclusion"].rsplit(" ", 1)[1]
+        m = r6["seeds"][seed]["memorization_check"]
+        ci = m["bottom_decile"]["above_difference_fitting_minus_calibration"]["ci"]
+        assert o["decision"] == m["decision"] == R.memorization_decision(ci, margin)
+        assert o["holds"] == (o["decision"] == s["primary_memorization_decision"])
+    for m, keys in r6["spread_over_splits"].items():
+        for key, rec in keys.items():
+            vals = [rec["primary"], *rec["seeds"]]
+            assert rec["min"] == min(vals) and rec["max"] == max(vals)
+            assert rec["seeds"] == [
+                v["methods"][m]["pooled"][key]["estimate"] for v in r6["seeds"].values()
+            ]
 
 
 def test_results_md_is_what_the_generator_writes_from_the_tracked_results() -> None:

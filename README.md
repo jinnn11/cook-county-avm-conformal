@@ -83,7 +83,7 @@ Repeat sales land above the interval (the model valued the home below its price)
 
 Fitting minus calibration: +4.5 [+0.7, +8.2] points, so the registered reading is **anchoring supported**. Post-hoc (not registered), 87.0% [76.2, 98.0] of the fitting-portion excess over the other sales remains when the model never saw the earlier sale: the model partly anchors to a home's earlier sale price, and that explains a small part of the repeat-sale effect. RESULTS.md splits it further by how recent the earlier sale was.
 
-Every conclusion above holds under every must-have robustness check that re-reads it (see [Robustness](#robustness-checks)).
+Every conclusion above holds under every robustness check, must-have or optional, that re-reads it (see [Robustness](#robustness-checks)). The memorization reading depends on the split: under three other random calibration splits (the optional check R6, 500 draws), fitting minus calibration ranges from +3.6 to +8.4 points, and the registered reading is 'anchoring supported' under two of them and 'inconclusive' under the third; the post-hoc share of the fitting-portion excess that remains when the model never saw the earlier sale stays between 76.2% and 89.4% under all four splits.
 
 ## Figure 1
 
@@ -151,7 +151,7 @@ Every method is grouped by the same reference deciles (arm B's trend-corrected p
 
 ## Robustness checks
 
-Each must-have check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on every built method, where holding means again no method qualifies), on 500 paired draws shared with the primary run. RESULTS.md has every change with its interval.
+Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on every built method, where holding means again no method qualifies), on 500 paired draws shared with the primary run. The optional checks R6, R10 and R9 were run after the must-have ones; R7 was not. RESULTS.md has every change with its interval.
 
 | Check | Tier | What changes | Reading |
 |---|---|---|---|
@@ -160,11 +160,11 @@ Each must-have check re-reads the conclusions it can change (H1, H3 and H4 on SC
 | R3 | must | Basic 25-feature point model instead of the full 113-feature one | H1, H2, H3, H4: all hold; the registered rule (the full model's gap below half the basic model's) is not met: basic gap +34.3 [+33.4, +35.2] vs full +35.9 [+34.9, +36.7] points |
 | R4 | must | Other nominal levels: 80% and 95% | H1 gap at 0.80: holds; H1 gap at 0.95: holds |
 | R5 | must | Arm A's calibration split by sale instead of by home | H1, H2, H3, H4: all hold; splitting by sale left SCP-A's intervals slightly wider, not narrower: overall coverage +0.2 [+0.1, +0.3] points |
-| R6 | optional | Three calibration seeds for arm A | not run |
-| R7 | optional | The previous vintage of the data file | not run |
+| R6 | optional | Three other calibration splits for arm A | H1, H2, H3, H4: all hold; across the four splits SCP-A covers 60.4% to 60.8% of the cheapest decile; H4's memorization check reads 'anchoring supported' on the primary split and under two of the three others ('inconclusive' under the third) |
+| R7 | optional | The previous vintage of the data file | not run: it re-runs the whole pipeline on the other file (about half a day of compute) |
 | R8 | must | Single-family and townhome vs small multi-unit classes (same models) | H1 within single-family and townhome: holds; H1 within small multi-unit (211, 212): holds |
-| R9 | optional | A one-year-lagged price index as a feature | not run |
-| R10 | optional | All prior years as the training window | not run |
+| R9 | optional | A one-year-lagged price index as a feature | H1, H2, H3, H4: all hold; next-year RMSE of log price, with the index vs without: 0.300 vs 0.300 (arm A) and 0.311 vs 0.311 (arm B); no method's pooled or cheapest-decile coverage moves by more than one point |
+| R10 | optional | All prior years as the training window | H1, H2, H3, H4: all hold; next-year RMSE of log price, all prior years vs four: 0.300 vs 0.300 (arm A) and 0.310 vs 0.311 (arm B); coverage moves by more than one point for SCP-A and TCP, the methods calibrated on arm A, whose held-out homes now come from every prior year (SCP-A's cheapest decile +2.2 [+1.9, +2.5] points) |
 | R11 | must | ACS tract features as joined (look-ahead) added to the point models | H1, H2, H3, H4: all hold; no refitted method's pooled or cheapest-decile coverage moves by more than one point |
 | R12 | must | 2025 sales under the final, human-reviewed flag | H1 in 2025 under the final flag: holds |
 
@@ -175,7 +175,7 @@ Each must-have check re-reads the conclusions it can change (H1, H3 and H4 on SC
 - **Mild look-ahead in yearly joined features.** The ACS tract columns are excluded because they are joined by sale year, but school ratings, the distance to new construction and the CCAO's size flags are also yearly joins whose timing relative to a sale is unknown, so they can carry a little information from after a sale.
 - **Validation flags define the sample,** and the CCAO's validation regime changed for 2025 sales (human review). The primary flag is the algorithmic one in every year; R12 checks the final flag.
 - **ACI-dec learns from a flag set with hindsight.** It updates each tier from the misses of validated sales two months earlier, but the flags come from validation runs made after the sales, so it assumes the same flag would have been known in time. Scoring all sales with the same updates (H3) shows how it covers the sales it did not learn from.
-- **The bootstrap holds the fitted models and calibration quantiles fixed,** so the intervals leave out the uncertainty of refitting (the optional R6 would add some).
+- **The bootstrap holds the fitted models and calibration quantiles fixed,** so the intervals leave out the uncertainty of refitting. R6 measures one part, the calibration split: across four random splits, SCP-A's pooled cheapest-decile coverage ranges from 60.4% to 60.8%.
 - **Five test years are few market regimes,** and the forecasts assume that the window's trend continues into the test year.
 - **Research only, not a valuation.** Nothing here is an assessment, an appraisal or advice about a property.
 - **The data may disappear.** The raw file cannot be redistributed; if the CCAO removes or replaces it, the version pins detect the change, but the pipeline can no longer be rerun from scratch.
@@ -189,7 +189,7 @@ make tune        # tuning origin only: LightGBM grid, ACI-dec's step, TCP's deca
 make point       # point, quantile, spread and basic models per test year; MODEL_CARD.md
 make intervals   # every interval method per test year; a first coverage table
 make evaluate    # coverage by group, the paired block bootstrap, H1-H4
-make robust      # R5 and R11 models, then the must-have robustness checks
+make robust      # R5 and R11 models, then the must-have checks (ROBUST=all: also R6, R9, R10)
 make figures     # Figure 1 and the result plots (needs pdflatex and pdftoppm)
 make demo        # docs/data for the static demo (needs data/)
 make report      # RESULTS.md, this README, MODEL_CARD.md and DATA.md from results/
@@ -197,7 +197,9 @@ make test        # fast tests, as in CI
 make fresh-check # CI's steps on a fresh clone of HEAD (no data/)
 ```
 
-`make all` runs every step from `data` to `report`. It needs uv (it installs the pinned Python and packages), OpenMP for LightGBM on macOS (`brew install libomp`), a TeX installation with pdflatex and Poppler's pdftoppm for the figures, and Node for the demo checks. Thread pools are capped at five. Wall-clock times of the last run (machine: Apple M3 Pro, 5 threads, shared laptop; from `results/runtime.json`, and they vary between runs):
+`make all` runs every step from `data` to `report`, with the optional robustness checks (it sets ROBUST=all). It needs uv (it installs the pinned Python and packages), OpenMP for LightGBM on macOS (`brew install libomp`), a TeX installation with pdflatex and Poppler's pdftoppm for the figures, and Node for the demo checks. Thread pools are capped at five.
+
+Wall-clock times of the last run (machine: Apple M3 Pro, 5 threads, shared laptop; from `results/runtime.json`, and they vary between runs):
 
 | Step | Time |
 |---|---|
@@ -211,7 +213,7 @@ make fresh-check # CI's steps on a fresh clone of HEAD (no data/)
 | `make tune`: ACI-dec's step and TCP's decay | 0.2 s |
 | `make intervals` | 0.9 s |
 | `make evaluate` | 50.9 s |
-| `make robust`: the checks (its model fits are not timed) | 18.2 s |
+| `make robust`: the checks (its model fits are not timed) | 18.0 s |
 
 `make data` (the download and the filters), `make figures`, `make demo` and `make report` are not timed.
 

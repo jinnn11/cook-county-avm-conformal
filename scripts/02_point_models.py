@@ -37,6 +37,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
 from avmcp.config import RESULTS_DIR, cap_threads, load_config
@@ -141,8 +142,10 @@ def fit_point_like(
     masks: dict[str, dict[str, np.ndarray]],
     target: np.ndarray | None = None,
     trend: bool = True,
+    model_dir: Path = P.MODEL_DIR,
 ) -> tuple[lgb.Booster, dict[str, Any]]:
-    """Fit (or load) one model with early stopping and refit; add its trend index if asked."""
+    """Fit (or load) one model with early stopping and refit; add its trend index if asked.
+    `model_dir` is data/models except for a robustness check that refits on other rows (R10)."""
     cfg = data.cfg
     kind, arm, objective, alpha = MODEL_SPECS.get(name, ("full", "b", "regression", None))
     cols = data.columns(kind)
@@ -163,7 +166,7 @@ def fit_point_like(
         target="log_price" if target is None else P.array_digest(target[m["fit"]]),
         trend=trend,
     )
-    path = P.MODEL_DIR / f"origin_{o.test_year}" / f"{name}.txt"
+    path = model_dir / f"origin_{o.test_year}" / f"{name}.txt"
     cached = P.load_cached(path, key)
     if cached is not None:
         log(f"  {name}: loaded ({cached[1]['best_iteration']} rounds)")
@@ -218,6 +221,7 @@ def fit_sigma(
     settings: dict[str, Any],
     masks: dict[str, dict[str, np.ndarray]],
     rounds: int,
+    model_dir: Path = P.MODEL_DIR,
 ) -> tuple[lgb.Booster, dict[str, Any]]:
     """sigma-hat: out-of-fold absolute residuals from 3 PIN-grouped folds inside arm B's fitting
     portion (fold models use arm B's number of rounds), then an L2 regression of them."""
@@ -232,7 +236,7 @@ def fit_sigma(
     for k in range(int(cfg["sigma_model"]["folds"])):
         train = fitb & (folds != k)
         held = fitb & (folds == k)
-        path = P.MODEL_DIR / f"origin_{o.test_year}" / f"sigma_fold{k}_b.txt"
+        path = model_dir / f"origin_{o.test_year}" / f"sigma_fold{k}_b.txt"
         key = P.fit_key(params, cols, train, inputs=data.inputs, rounds=fold_rounds)
         cached = P.load_cached(path, key)
         if cached is None:
@@ -260,13 +264,15 @@ def fit_sigma(
     target = np.abs(data.y - oof)
     if np.isnan(target[fitb]).any():
         raise RuntimeError("missing out-of-fold residuals")
-    booster, side = fit_point_like(data, o, "sigma_b", settings, masks, target=target, trend=False)
+    booster, side = fit_point_like(
+        data, o, "sigma_b", settings, masks, target=target, trend=False, model_dir=model_dir
+    )
     if "floor" not in side:
         fitted = P.predict(booster, X.loc[fitb], cfg["threads"])
         side["floor"] = float(np.percentile(fitted, 1))
         side["fold_rounds"] = fold_rounds
         side["oof_abs_residual_median"] = float(np.median(target[fitb]))
-        path = P.MODEL_DIR / f"origin_{o.test_year}" / "sigma_b.json"
+        path = model_dir / f"origin_{o.test_year}" / "sigma_b.json"
         path.write_text(json.dumps(side, indent=1, default=str) + "\n")
     if not side["floor"] > 0:
         raise RuntimeError(f"sigma-hat floor is not positive: {side['floor']}")
@@ -278,8 +284,10 @@ def write_predictions(
     o: P.Origin,
     masks: dict[str, dict[str, np.ndarray]],
     models: dict[str, tuple[lgb.Booster, dict[str, Any]]],
+    path: Path | None = None,
 ) -> dict[str, Any]:
-    """Predictions on arm A's and arm B's calibration rows and on every test-year row."""
+    """Predictions on arm A's and arm B's calibration rows and on every test-year row, to
+    data/predictions/origin_<t>.parquet unless `path` names another file (R10)."""
     cfg = data.cfg
     test = P.test_mask(data.df, o)
     rows = masks["a"]["cal"] | masks["b"]["cal"] | test
@@ -312,8 +320,8 @@ def write_predictions(
         out[name] = raw + P.trend_correction(out["sale_date"], end, slope)
     for arm in ARMS:
         out[f"months_after_{arm}"] = P.months_after(out["sale_date"], arm_end(o, arm))
-    P.PRED_DIR.mkdir(parents=True, exist_ok=True)
-    path = P.PRED_DIR / f"origin_{o.test_year}.parquet"
+    path = P.PRED_DIR / f"origin_{o.test_year}.parquet" if path is None else path
+    path.parent.mkdir(parents=True, exist_ok=True)
     out.to_parquet(path, index=False)
     meta = {
         "origin": o.as_dict(),
