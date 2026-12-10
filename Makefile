@@ -15,8 +15,8 @@ export LOKY_MAX_CPU_COUNT=5
 
 .PHONY: setup data tune point intervals evaluate robust figures demo report all test fresh-check lint format clean-interim
 
-setup:            ## install the locked environment
-	$(UV) sync
+setup:            ## install the locked environment, with the MAPIE/crepes cross-check extra used by the tests
+	$(UV) sync --extra crosscheck
 
 data:             ## version check, column-selective fetch (2026 + 2025), filters, contract tests, DATA.md tables
 	$(PY) scripts/01_fetch.py --year 2026
@@ -60,7 +60,7 @@ test:             ## fast tests (no data needed), as in CI
 
 fresh-check:      ## CI's steps on a fresh clone of HEAD in a temporary directory (no data/, no caches)
 	@tmp=$$(mktemp -d) && git clone -q . "$$tmp/repo" && cd "$$tmp/repo" && \
-	  $(UV) sync --frozen -q && $(UV) run ruff check . && $(UV) run ruff format --check . && \
+	  $(UV) sync --frozen --extra crosscheck -q && $(UV) run ruff check . && $(UV) run ruff format --check . && \
 	  $(UV) run pytest -q -m "not slow"; status=$$?; rm -rf "$$tmp"; exit $$status
 
 lint:

@@ -17,7 +17,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Cross-checks of the in-house conformal code (tests/test_crosscheck.py); not needed to run the pipeline.
+# Cross-checks of the in-house conformal code against MAPIE and crepes (tests/test_crosscheck.py, which
+# skips without them); `make setup` and CI install this extra. Not needed to run the pipeline.
 crosscheck = ["mapie>=1.6", "crepes>=0.9"]
 
 [dependency-groups]

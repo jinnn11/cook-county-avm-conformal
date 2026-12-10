@@ -17,8 +17,8 @@ jobs:
         uses: astral-sh/setup-uv@v6
         with:
           version: "0.13.0"
-      - name: Install the locked environment
-        run: uv sync --frozen
+      - name: Install the locked environment (with the MAPIE/crepes cross-check extra)
+        run: uv sync --frozen --extra crosscheck
       - name: Lint
         run: |
           uv run ruff check .
