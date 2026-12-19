@@ -290,6 +290,9 @@ ones that shape the results most:
 Data: Cook County Assessor's Office (CCAO), <https://github.com/ccao-data/model-res-avm>. The
 data has no stated license, so no individual sale records are redistributed here: the repo holds
 code, aggregate results, figures and synthetic demo profiles only. Not an official valuation.
+Tract income groups and R9's price index come from the U.S. Census Bureau's American Community
+Survey and the DePaul Institute for Housing Studies' Cook County House Price Index, as joined in
+the CCAO's file.
 
 Code: MIT, see [LICENSE](LICENSE). The demo bundles Chart.js, under its MIT license
 ([docs/vendor/](docs/vendor/)). Author: Nathan Sankaran.

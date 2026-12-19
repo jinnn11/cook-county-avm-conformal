@@ -470,6 +470,10 @@ records: it ships its own code (MIT), aggregate metrics and figures, with attrib
 The CCAO's code is AGPL-3; none of it is copied here, and anything needed is re-implemented and
 cited.
 
+Two inputs inside the CCAO file come from other publishers and are credited to them: the
+tract-level American Community Survey 5-year estimates (U.S. Census Bureau; section 7) and the Cook
+County House Price Index (DePaul Institute for Housing Studies; section 8).
+
 ## 11. Glossary
 
 **Geography and property types**
