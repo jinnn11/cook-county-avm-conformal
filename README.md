@@ -254,35 +254,36 @@ and open the address it prints. `tests/test_demo.py` checks the page without a b
 
 ## Design decisions
 
-The full log, with the reason for each choice, is [docs/decisions.md](docs/decisions.md). The
+I logged every choice, with its date and reason, in [docs/decisions.md](docs/decisions.md). The
 ones that shape the results most:
 
-- **Tuning happens on a year that is never reported.** The LightGBM settings, ACI-dec's step and
-  TCP's decay were chosen on a separate tuning origin and frozen before any test-year model.
-- **One reference for price tiers.** Every method is grouped by the same deciles of arm B's
-  prediction, so comparisons between methods are paired sale by sale.
-- **Arm A's calibration is split by home, not by sale.** Every sale of a home lands on one side,
-  so a home's earlier sale cannot sit in the fitting data while its later sale calibrates the
-  interval (R5 measures what a split by sale would change).
-- **Two calibration arms.** A random set of held-out homes is the textbook check; the window's
-  last months are closer to how a model is used the next year. Coverage can look right on the
-  first and drift on the second.
-- **The trend correction comes from the model's own time effect.** A raw median price moves with
-  the mix of homes that sell; a quality-adjusted slope does not, and it is only added for months
-  after the window's end.
-- **No ACS tract features in the model.** They are joined by sale year, which leaks future data
-  into some test years and not others; R11 measures what they would change.
-- **The algorithmic validation flag defines the sample in every year,** including the year the
-  CCAO began reviewing sales by hand, so the years stay comparable; R12 uses the final flag.
-- **Block bootstrap, paired across methods, with a coarser check.** Sales in one neighbourhood and
-  month miss together, so the intervals resample neighbourhood-month blocks, every method on the
-  same draws, and the registered neighbourhood x year blocks are shown where they are wider.
-- **Pre-registration before any model,** with dated amendments; a result that goes against a
-  hypothesis is reported with the fallback framing fixed in advance.
-- **Every number is generated.** RESULTS.md, this README, the figures and the demo are written
-  from `results/*.json` by scripts, and tests check that each number traces to a results key.
-- **The demo shows aggregates and synthetic homes only.** Small groups are hidden, and the
-  typical-home profiles are medians and modes that match no sale.
+- **I wrote down the hypotheses and decision rules before fitting any model of this project.** A
+  rough pilot on the same test years had suggested the patterns, and
+  [PREREGISTRATION.md](PREREGISTRATION.md) discloses it. Fixing the rules first is why H2 reads
+  "no method qualifies" instead of something softer; the cost is that every later change had to
+  be a dated amendment or a listed departure.
+- **I tuned on a year I never report.** LightGBM's settings, ACI-dec's step size and TCP's decay
+  were picked on a separate tuning origin and frozen, so no test year shaped them, even if they
+  suit later markets less well.
+- **I calibrated two ways.** Arm A holds out random homes, the textbook setup; arm B holds out
+  the window's last months, which is how a model is used a year later. It doubles the point
+  models I fit.
+- **I split arm A by home, not by sale,** so no home is in both the fitting and the calibration
+  data. Test-year sales can still be of homes the model saw, which H4 measures; R5 shows what a
+  split by sale would change.
+- **I took the market trend from the model's own time effect,** not from median prices, which
+  move with the mix of homes that sell. It still assumes the recent trend carries into the test
+  year; R2 turns it off.
+- **I kept the tract-level ACS data out of the model,** because the CCAO's file joins them by
+  sale year, which looks ahead for most sales. The model loses tract income as an input; R11 adds
+  it back and coverage barely moves.
+- **I used the CCAO's algorithmic validation flag in every year,** even after the CCAO began
+  reviewing sales by hand, so the test years stay comparable. The latest year's hand-reviewed
+  labels are left to R12.
+- **I bootstrapped neighbourhood-month blocks, not single sales,** because nearby sales miss
+  together, and every method shares the same draws. The intervals come out wider, and a † marks
+  the readouts where coarser neighbourhood-year blocks give an interval more than a quarter
+  wider, which is then the one reported.
 
 ## Attribution and license
 
