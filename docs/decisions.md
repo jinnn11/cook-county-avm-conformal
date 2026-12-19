@@ -797,12 +797,13 @@ changed.
 
 ### Optional robustness checks
 
-117. **Which optional checks ran, and in what order.** Step 6 runs only the
-     optional checks that take under about an hour of compute each, in the order R6, R10, R9, and
-     skips R7 and the stretch methods unless everything else is finished. R7 re-runs the whole
-     pipeline on the 2025-vintage file (about half a day by an earlier estimate), so it was not run;
-     the stretch methods (WCP-oracle, CC) were not built, nor the optional MCP-twp, because the step's
-     remaining work (the fresh-clone run, the claims review) came first. CQR-B in R4 stays unrun
+117. **Which optional checks ran, and in what order.** Step 6 ran only the optional checks
+     estimated at under about an hour of compute each, in the order R6, R10, R9, and left R7 and
+     the stretch methods until everything else was done. R7 re-runs the whole pipeline on the
+     2025-vintage file and was estimated at about half a day of compute before the pipeline was
+     timed (the full `make all` later took 70.1 minutes, `results/reproduce.json`), so it was not
+     run; the stretch methods (WCP-oracle, CC) were not built, nor the optional MCP-twp, because
+     the step's remaining work (the fresh-clone run, the final check of the write-up) came first. CQR-B in R4 stays unrun
      (registered: if time allows). The registered order was R6, R7, R9, R10, so this is a deviation,
      listed in RESULTS.md with its reason. The new models of the three checks took about 32 minutes
      to fit in all (132-499 s per origin; the checks themselves run in seconds), so each check
@@ -892,9 +893,13 @@ changed.
      cut the first line's status column; `scripts/reproduce.py` now keeps it, and the rerun
      comparison is the one recorded. The commits after `fcc8ba6` change only documentation and the
      scripts that write the README and the comparison, so the run stands for the committed results.
-     The clone was deleted afterwards.
+     The clone was deleted afterwards. Superseded by decision 135: `results/reproduce.json` now
+     records the later run (4206.6 s, 70.1 minutes).
 
 ## 2026-12-10 (corrections to the results and write-up)
+
+A second re-check, of the results and the write-up, found the issues below; each entry gives
+the change and its reason.
 
 127. **Yearly values for every H1-H4 readout.** PREREGISTRATION.md section 5 reads every primary
      readout pooled and by year, section 6 shows the yearly values, and Amendment 1 (item 2) has
