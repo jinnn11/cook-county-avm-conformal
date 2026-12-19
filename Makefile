@@ -45,8 +45,9 @@ robust:           ## R5/R11 models (loaded when cached), then the must-have chec
 	$(PY) scripts/05_robustness.py --fit --tier $(ROBUST)
 	$(PY) scripts/05_robustness.py --tier $(ROBUST)
 
-figures:          ## Figure 1 and the result plots from results/*.json (needs pdflatex and pdftoppm)
+figures:          ## Figure 1 and the result plots from results/*.json (needs pdflatex and pdftoppm); the demo's link preview
 	$(PY) scripts/06_figures.py
+	cp figures/overview_thumbnail.png docs/og.png
 
 demo:             ## docs/data for the static demo: aggregates and synthetic profiles (needs data/)
 	$(PY) scripts/07_export_demo.py
