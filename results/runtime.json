@@ -1,5 +1,5 @@
 {
- "note": "Machine-dependent wall-clock times (Apple M3 Pro, 5 threads, shared laptop); they differ between runs, unlike the other results files.",
+ "note": "Machine-dependent wall-clock times (Apple M3 Pro, 5 threads); they differ between runs, unlike the other results files.",
  "tune_grid": {
   "configs": 32,
   "seconds_total": 438.0

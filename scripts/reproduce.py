@@ -97,7 +97,7 @@ def machine() -> str:
         memory = 0.0
         os_name = f"{platform.system()} {platform.release()}"
     mem = f", {memory:.0f} GB memory" if memory else ""
-    return f"{chip}, {cores} cores{mem}, {os_name}; pipeline capped at 5 threads, shared laptop"
+    return f"{chip}, {cores} cores{mem}, {os_name}; pipeline capped at 5 threads"
 
 
 def run(clone: Path) -> None:

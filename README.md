@@ -206,7 +206,7 @@ make fresh-check # CI's steps on a fresh clone of HEAD (no data/)
 
 `make all` runs every step from `data` to `report`, with the optional robustness checks (it sets ROBUST=all). It needs uv (it installs the pinned Python and packages), OpenMP for LightGBM on macOS (`brew install libomp`), a TeX installation with pdflatex and Poppler's pdftoppm for the figures, and Node for the demo checks. Thread pools are capped at five.
 
-Measured on a fresh clone of commit `2df4612` with no `data/` (2026-12-10; Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads, shared laptop): `make setup` and then each step of `make all`, timed by `scripts/reproduce.py`. uv's package cache was already filled, so `make setup` downloaded nothing; `make data` read the pinned data files over the network again. The timings vary between runs.
+Measured on a fresh clone of commit `2df4612` with no `data/` (2026-12-10; Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads): `make setup` and then each step of `make all`, timed by `scripts/reproduce.py`. uv's package cache was already filled, so `make setup` downloaded nothing; `make data` read the pinned data files over the network again. The timings vary between runs.
 
 | Step | Wall-clock time |
 |---|---|

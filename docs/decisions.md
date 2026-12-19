@@ -1007,4 +1007,5 @@ the change and its reason.
      key with the committed files, only the note, reason, disclosure and rule texts changed, and
      `results/runtime.json` keeps the fresh-clone run's timings. No value, rule or threshold
      changed, and `results/reproduce.json` still records the earlier fresh-clone run, as the
-     README says.
+     README says. The machine descriptions in `results/reproduce.json` and `results/runtime.json`,
+     which no pipeline step rewrites, were shortened by hand (no number changed).

@@ -1,5 +1,5 @@
 # Cook County AVM conformal intervals. Every target runs inside the locked uv environment.
-# Thread caps keep the pipeline at 5 cores on a shared laptop (configs/default.yaml: threads).
+# Thread caps keep the pipeline at 5 cores (configs/default.yaml: threads).
 
 UV      ?= uv
 PY      := $(UV) run python

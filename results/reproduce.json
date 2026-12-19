@@ -3,7 +3,7 @@
  "written_by": "scripts/reproduce.py",
  "commit": "2df4612",
  "date": "2026-12-10",
- "machine": "Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads, shared laptop",
+ "machine": "Apple M3 Pro, 11 cores, 18 GB memory, macOS 26.6.2; pipeline capped at 5 threads",
  "steps": [
   {
    "target": "setup",

@@ -519,7 +519,7 @@ def update_runtime(stage: str, value: dict[str, Any]) -> None:
         json.loads(path.read_text())
         if path.exists()
         else {
-            "note": "Machine-dependent wall-clock times (Apple M3 Pro, 5 threads, shared laptop); "
+            "note": "Machine-dependent wall-clock times (Apple M3 Pro, 5 threads); "
             "they differ between runs, unlike the other results files."
         }
     )
