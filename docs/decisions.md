@@ -1008,7 +1008,11 @@ the change and its reason.
      `results/runtime.json` keeps the fresh-clone run's timings. No value, rule or threshold
      changed, and `results/reproduce.json` still records the earlier fresh-clone run, as the
      README says. The machine descriptions in `results/reproduce.json` and `results/runtime.json`,
-     which no pipeline step rewrites, were shortened by hand (no number changed).
+     which no pipeline step rewrites, were shortened by hand (no number changed). Figure 1 and the
+     demo page say that each test year has two point models, one per calibration arm; panel (c)
+     calls ACI-dec the closest method, not the best, since none qualifies; and panel (b)'s note
+     gives the gap without the month-block interval, which differed from the wider one the README
+     reports. The demo notes say where the README reports the wider interval.
 138. **README order.** Figure 1 and Why it matters now come before the headline tables, and the
      opening states the question, the answer and a link to the live demo, so a reader on GitHub
      sees the result, the figure and the reason on the first screen. The method abbreviations are

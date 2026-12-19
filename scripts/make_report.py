@@ -2667,7 +2667,7 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
     if h2["winner"] is None:
         c = (
             f"(c) no method keeps every decile at {H('H2/threshold', 'pct')} or more in every "
-            f"test year: the closest, {best['label']}, reaches "
+            f"test year: the closest, {best['label']} ({METHOD_NAMES[best['method']]}), reaches "
             f"{H(f'{k}/worst_decile_year/estimate', 'pct')} in its worst decile-year with a "
             f"median width {H(f'{k}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's "
             f"overall and {H(f'{k}/bottom_decile_width_ratio_to_scp_a/estimate', 'f3')} times "
@@ -2687,9 +2687,10 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
         "interval width against the worst decile-year](figures/overview.png)]"
         "(figures/overview.pdf)",
         "",
-        "**Figure 1.** (a) One LightGBM model per test year, with two calibration arms: a random "
-        "set of homes held out of the training window (arm A) or the window's last months (arm "
-        f"B). (b) Pooled over {H('test_years', 'first')}-{H('test_years', 'last')}, SCP-A covers "
+        "**Figure 1.** (a) Two LightGBM point models per test year, one per calibration arm: arm A "
+        "holds a random set of homes out of the four-year training window, arm B the window's "
+        f"last months. (b) Pooled over {H('test_years', 'first')}-{H('test_years', 'last')}, "
+        "SCP-A (split conformal calibrated on arm A) covers "
         f"{H('H1/scp_a/top_decile/estimate', 'pct')} of sales in the most expensive "
         f"predicted-price decile but {H('H1/scp_a/bottom_decile/estimate', 'pct')} in the "
         f"cheapest, and {c} Bars and whiskers in (b) and (c) are "
@@ -2791,10 +2792,11 @@ def readme_point(t: Trace, pm: dict[str, Any]) -> list[str]:
         "",
         "LightGBM on the log sale price with "
         f"{P('feature_counts/full')} whitelisted features (building characteristics, location, "
-        "environment and proximity, parcel shape, assessment geography and sale timing), one "
-        "model per test year fitted on the four years before it. Predictions for the test year "
-        "hold the time features at the end of the model's fitting period and add a trend "
-        "correction from the model's own quality-adjusted time effect (a Theil-Sen slope, only "
+        "environment and proximity, parcel shape, assessment geography and sale timing), "
+        "fitted for each test year on the four years before it, once per calibration arm. "
+        "Predictions for the test year hold the sale-date feature (`time_sale_day`) at the end of "
+        "the model's fitting period, while the other calendar inputs keep their values, and add "
+        "a trend correction from the model's own quality-adjusted time effect (a Theil-Sen slope, only "
         "for months after that period). One LightGBM configuration was chosen on a separate "
         "tuning origin "
         f"({t('tuning.json', 'origin/test_year')}, never reported) and frozen. Arm A holds a "
@@ -3256,9 +3258,9 @@ CHANGED_AFTER_RUN = {
     "records to `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all` "
     "(docs/decisions.md); every value the run compared is unchanged, but the run has not yet been "
     "repeated on the new files.",
-    "2df4612": "Since that run, only wording changed: note strings in `results/*.json` and the "
-    "write-up (docs/decisions.md); every value the run compared is unchanged, but the run has "
-    "not been repeated on the new files.",
+    "2df4612": "Since that run, only wording changed: note strings in `results/*.json`, the "
+    "write-up, the labels of Figure 1 and the demo page (docs/decisions.md); every value the run "
+    "compared is unchanged, but the run has not been repeated on the new files.",
 }
 
 

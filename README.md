@@ -10,7 +10,7 @@ Research code on public data from the Cook County Assessor's Office (CCAO), not 
 
 [![Figure 1: the rolling-origin design, coverage by predicted-price decile, and interval width against the worst decile-year](figures/overview.png)](figures/overview.pdf)
 
-**Figure 1.** (a) One LightGBM model per test year, with two calibration arms: a random set of homes held out of the training window (arm A) or the window's last months (arm B). (b) Pooled over 2021-2025, SCP-A covers 96.6% of sales in the most expensive predicted-price decile but 60.7% in the cheapest, and (c) no method keeps every decile at 88.0% or more in every test year: the closest, ACI-dec, reaches 84.3% in its worst decile-year with a median width 0.706 times SCP-A's overall and 1.842 times SCP-A's in the cheapest decile. Bars and whiskers in (b) and (c) are 95% intervals of the neighbourhood x month block bootstrap; where a † marks a readout in the tables below, the reported neighbourhood x year interval is wider (RESULTS.md has both).
+**Figure 1.** (a) Two LightGBM point models per test year, one per calibration arm: arm A holds a random set of homes out of the four-year training window, arm B the window's last months. (b) Pooled over 2021-2025, SCP-A (split conformal calibrated on arm A) covers 96.6% of sales in the most expensive predicted-price decile but 60.7% in the cheapest, and (c) no method keeps every decile at 88.0% or more in every test year: the closest, ACI-dec (adaptive conformal inference by decile), reaches 84.3% in its worst decile-year with a median width 0.706 times SCP-A's overall and 1.842 times SCP-A's in the cheapest decile. Bars and whiskers in (b) and (c) are 95% intervals of the neighbourhood x month block bootstrap; where a † marks a readout in the tables below, the reported neighbourhood x year interval is wider (RESULTS.md has both).
 
 ## Why it matters
 
@@ -117,7 +117,7 @@ The CCAO's published training data for its residential model, assessment year 20
 
 ## Point model
 
-LightGBM on the log sale price with 113 whitelisted features (building characteristics, location, environment and proximity, parcel shape, assessment geography and sale timing), one model per test year fitted on the four years before it. Predictions for the test year hold the time features at the end of the model's fitting period and add a trend correction from the model's own quality-adjusted time effect (a Theil-Sen slope, only for months after that period). One LightGBM configuration was chosen on a separate tuning origin (2020, never reported) and frozen. Arm A holds a random set of the window's homes out of fitting and arm B the window's last months; the held-out sales calibrate the intervals.
+LightGBM on the log sale price with 113 whitelisted features (building characteristics, location, environment and proximity, parcel shape, assessment geography and sale timing), fitted for each test year on the four years before it, once per calibration arm. Predictions for the test year hold the sale-date feature (`time_sale_day`) at the end of the model's fitting period, while the other calendar inputs keep their values, and add a trend correction from the model's own quality-adjusted time effect (a Theil-Sen slope, only for months after that period). One LightGBM configuration was chosen on a separate tuning origin (2020, never reported) and frozen. Arm A holds a random set of the window's homes out of fitting and arm B the window's last months; the held-out sales calibrate the intervals.
 
 Next-year accuracy, validated sales pooled: RMSE of log price 0.300 (arm A) and 0.311 (arm B); median absolute percentage error 14.9% and 15.6%. The ratio study follows the IAAO Standard on Ratio Studies, approved September 2026: COD (uniformity, at most 15.0), PRD (0.98 to 1.03) and PRB (-0.05 to 0.05) for improved residential property.
 
@@ -224,7 +224,7 @@ Measured on a fresh clone of commit `2df4612` with no `data/` (2026-12-10; Apple
 | `make report` | 1.9 s |
 | Total | 70.1 min |
 
-All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical. Since that run, only wording changed: note strings in `results/*.json` and the write-up (docs/decisions.md); every value the run compared is unchanged, but the run has not been repeated on the new files.
+All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical. Since that run, only wording changed: note strings in `results/*.json`, the write-up, the labels of Figure 1 and the demo page (docs/decisions.md); every value the run compared is unchanged, but the run has not been repeated on the new files.
 
 ## Demo
 

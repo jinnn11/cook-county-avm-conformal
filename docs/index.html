@@ -58,7 +58,7 @@
         <summary>How to read this</summary>
         <ul>
           <li>Coverage is the share of validated next-year sales whose price fell inside the method's 90% interval. A well-calibrated method shows about 90% in every group.</li>
-          <li>Each test year has its own model and calibration (a rolling origin). Intervals are 95% paired block-bootstrap intervals with neighbourhood &times; month blocks; groups with fewer than 300 test sales in the chosen year are hidden.</li>
+          <li>Each test year has its own models and calibration (a rolling origin): one point model per calibration arm. Intervals are 95% paired block-bootstrap intervals with neighbourhood &times; month blocks; where the registered neighbourhood &times; test-year interval is more than 25% wider, the README and RESULTS.md report that one instead (marked &dagger;), so the same coverage can carry a wider interval there. Groups with fewer than 300 test sales in the chosen year are hidden.</li>
           <li>Price deciles use the predicted price with cut points fixed before the test year, so test-year deciles can differ in size.</li>
           <li>Methods: SCP-A and SCP-B are split conformal calibrated on random held-out homes (A) or the last six months (B); CQR-B is conformalized quantile regression; MCP-dec and MCQR-dec calibrate each price decile separately; ACI-dec adapts each decile's level month by month; TCP down-weights older calibration sales; NCP-B scales the interval by a model of the expected error.</li>
         </ul>

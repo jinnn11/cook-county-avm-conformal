@@ -95,11 +95,10 @@ def panel_b(h: dict[str, Any], b: dict[str, Any]) -> Path:
     PL.nominal_line(ax, 1 - h["alpha"], f"{100 * (1 - h['alpha']):.0f}\\% target", x=10.35)
     a = h["H1"]["scp_a"]
     gap = a["gap_top_minus_bottom"]
-    lo, hi = gap["ci_nbhd_month"]
     note = (
         f"SCP-A covers {pct1(a['bottom_decile']['estimate'])} of the cheapest\n"
         f"decile vs {pct1(a['top_decile']['estimate'])} of the priciest: a gap of\n"
-        f"{pts(gap['estimate'])} points [{pts(lo)}, {pts(hi)}]"
+        f"{pts(gap['estimate'])} points"
     )
     ax.annotate(
         note,
@@ -199,7 +198,9 @@ def panel_c(h: dict[str, Any]) -> Path:
 
     def text_of(m: str) -> str:
         if m == best:
-            return f"\\textbf{{{lab[m]}}}: best, {pct1(cands[m]['worst_decile_year']['estimate'])}"
+            word = "qualifies" if h2["winner"] else "closest"
+            est = pct1(cands[m]["worst_decile_year"]["estimate"])
+            return f"\\textbf{{{lab[m]}}}: {word}, {est}"
         return lab[m]
 
     for m, c in cands.items():
