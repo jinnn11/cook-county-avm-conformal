@@ -413,7 +413,7 @@ def optional_phrase(opt: dict[str, Any]) -> str:
         if not ok
     ]
     text = (
-        f"So does each one under the optional checks {and_list(opt['order_run'])}"
+        f"So does each decision under the optional checks {and_list(opt['order_run'])}"
         if not bad
         else "Under the optional checks, " + "; ".join(bad)
     )
@@ -535,9 +535,9 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
         f"{NUMBER_WORDS[len(h['test_years'])]} years.",
         "- **Robustness:** "
         + (
-            "every conclusion above holds under every must-have check that re-reads it "
+            "every registered H1-H4 decision above holds under every must-have check that re-reads it "
             if all_hold
-            else "not every conclusion holds under every check "
+            else "not every registered H1-H4 decision holds under every check "
         )
         + "(R1-R5, R8, R11, R12; table below)."
         + ("" if opt is None else " " + optional_phrase(opt)),
@@ -2713,7 +2713,7 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
         "SCP-A (split conformal calibrated on arm A) covers "
         f"{H('H1/scp_a/top_decile/estimate', 'pct')} of sales in the most expensive "
         f"predicted-price decile but {H('H1/scp_a/bottom_decile/estimate', 'pct')} in the "
-        f"cheapest, and {c} Bars and whiskers in (b) and (c) are "
+        f"cheapest, and {c} Shaded bands in (b) and whiskers in (c) are "
         f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} intervals of the neighbourhood x "
         "month block bootstrap; where a † marks a readout in the tables below, the reported "
         "neighbourhood x year interval is wider (RESULTS.md has both).",
