@@ -308,8 +308,9 @@ Optional checks run only after the must-have work is done, in the order R6, R7, 
 
 ## Amendments
 
-The registered text above is unchanged. Each amendment is dated, committed on its own and listed
-in RESULTS.md with its commit hash.
+The registered rules above are unchanged; wording-only edits are listed in the editorial note at
+the end. Each amendment is dated, committed on its own and listed in RESULTS.md with its commit
+hash.
 
 ### Amendment 1 (2026-12-09, before any model)
 
@@ -418,3 +419,8 @@ those point metrics existed.
 Correction to Amendment 2's item 1 (2026-12-09, same day, before any R3 interval or coverage): it
 shortens the quoted wording, which in full reads "a basic model left an A-point gap, and the
 full model leaves B points (R3)".
+
+Editorial note (2026-12-19, after all results): wording only. The plan's steps are named by what
+they did, the planning-stage pilot and spot check and the later re-checks are described as such,
+and references to the planning notes were removed. No hypothesis, threshold, method, metric,
+group, decision rule or disclosure changed.
