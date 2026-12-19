@@ -1701,13 +1701,13 @@ def robustness_section(
         "- **R1, validated vs all sales (= H3).** See H3 for the coverage on all sales. On all "
         "test sales SCP-A's gap is "
         f"{diff(r['R1']['methods']['scp_a']['all_sales']['gap_top_minus_bottom'])} points. "
-        "ACI-dec, which updates each tier from validated sales only, covers "
+        "ACI-dec, whose monthly updates learn from validated sales only, covers "
         f"{cov(r['R1']['methods']['aci_dec']['h3']['pooled']['bottom_decile']['all'])} of all "
         "test sales in the cheapest decile against "
         f"{cov(r['R1']['methods']['aci_dec']['h3']['pooled']['bottom_decile']['validated'])} of "
-        "validated ones (change "
+        "validated ones, a change of "
         f"{diff(r['R1']['methods']['aci_dec']['h3']['pooled']['bottom_decile']['change_all'])} "
-        "points).",
+        "points.",
         "- **R2, trend correction off.** SCP-A overall "
         f"{chg('R2', 'scp_a', 'overall')}, cheapest decile {chg('R2', 'scp_a', 'bottom_decile')}; "
         f"CQR-B overall {chg('R2', 'cqr_b', 'overall')}, cheapest decile "

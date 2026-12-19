@@ -1012,7 +1012,8 @@ the change and its reason.
      demo page say that each test year has two point models, one per calibration arm; panel (c)
      calls ACI-dec the closest method, not the best, since none qualifies; and panel (b)'s note
      gives the gap without the month-block interval, which differed from the wider one the README
-     reports. The demo notes say where the README reports the wider interval.
+     reports. The demo notes say where the README reports the wider interval, and
+     `docs/prior_work.md` section 6 lists the source paper of each interval method.
 138. **README order.** Figure 1 and Why it matters now come before the headline tables, and the
      opening states the question, the answer and a link to the live demo, so a reader on GitHub
      sees the result, the figure and the reason on the first screen. The method abbreviations are
