@@ -115,3 +115,28 @@ no prior work that ..." with this file as the source, never "first".
   triads, each reassessed every three years.
 - The model-res-avm README's assessment-year-2026 changelog: analyst hand-review added to sale
   validation, with analyst decisions overriding the algorithm.
+
+## 6. Sources of the methods
+
+- Split conformal and Mondrian (group-wise) conformal prediction: Vovk, Gammerman & Shafer (2005),
+  *Algorithmic Learning in a Random World*, Springer; Lei, G'Sell, Rinaldo, Tibshirani & Wasserman
+  (2018), "Distribution-free predictive inference for regression", *Journal of the American
+  Statistical Association*.
+- Normalized conformal scores (NCP-B): Papadopoulos, Gammerman & Vovk (2008), "Normalized
+  nonconformity measures for regression conformal prediction", *Proceedings of the IASTED
+  International Conference on Artificial Intelligence and Applications (AIA 2008)*; Lei et al.
+  (2018).
+- Conformalized quantile regression (CQR-B, MCQR-dec): Romano, Patterson & Candès (2019),
+  "Conformalized quantile regression", *NeurIPS*.
+- Adaptive conformal inference (ACI-dec): Gibbs & Candès (2021), "Adaptive conformal inference
+  under distribution shift", *NeurIPS*.
+- Time-decay weights (TCP): Barber, Candès, Ramdas & Tibshirani (2023), "Conformal prediction
+  beyond exchangeability", *Annals of Statistics*.
+- Weighted conformal under covariate shift (WCP-oracle, not built): Tibshirani, Barber, Candès &
+  Ramdas (2019), "Conformal prediction under covariate shift", *NeurIPS*.
+- Conditional conformal (CC, not built): Gibbs, Cherian & Candès (2025), "Conformal prediction with
+  conditional guarantees", *Journal of the Royal Statistical Society, Series B*.
+- Interval score: Gneiting & Raftery (2007), "Strictly proper scoring rules, prediction, and
+  estimation", *Journal of the American Statistical Association*.
+- LightGBM: Ke, Meng, Finley, Wang, Chen, Ma, Ye & Liu (2017), "LightGBM: A highly efficient
+  gradient boosting decision tree", *NeurIPS*.

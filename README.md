@@ -99,9 +99,9 @@ Every conclusion above holds under every robustness check, must-have or optional
 
 ## Why it matters
 
-Assessors and lenders value homes with automated valuation models (AVMs). A point value says nothing about how far off it may be; a prediction interval does, but only if it covers the share of sales it claims for every kind of home, not just on average. Errors that fall hardest on cheaper homes are an old equity problem in property tax (regressivity: cheaper homes valued at a higher share of their price than dearer ones), so the cheapest tier is where a dishonest interval does the most harm.
+Assessors and lenders value homes with automated valuation models (AVMs). A point value says nothing about how far off it may be; a prediction interval does, but only if it covers the share of sales it claims for every kind of home, not just on average. Errors that fall hardest on cheaper homes are an old equity problem in property tax (regressivity: cheaper homes valued at a higher share of their price than pricier ones), so the cheapest tier is where a dishonest interval does the most harm.
 
-That one interval width under-covers the noisiest tier is expected in theory (Romano and colleagues; Barber and colleagues; [docs/prior_work.md](docs/prior_work.md)). This project measures how large the gap is on a public assessor's model a year ahead, how much of it comes from the market moving, what keeping every tier near the target costs in width, how much the assessor-standard evaluation sample flatters coverage, and what repeat sales do to it. The CCAO publishes its residential model and training data; its model gives point values only.
+That one interval width under-covers the noisiest tier is expected in theory (Romano and colleagues on equalized coverage; Barber and colleagues on the limits of conditional coverage; [docs/prior_work.md](docs/prior_work.md)). This project fits its own LightGBM model to the training data the CCAO publishes and measures how large the gap is a year ahead, how much of it comes from the market moving, what keeping every tier near the target costs in width, how much the assessor-standard evaluation sample flatters coverage, and what repeat sales do to it. The CCAO's own residential model gives point values only, and this project does not evaluate it. The closest applied work, conformal intervals for Norwegian AVMs by Hjort and colleagues, groups homes by geography rather than by price tier.
 
 ## Data
 
@@ -145,7 +145,7 @@ Every interval is built on log price at nominal 90% coverage (alpha 0.1). Dollar
 | NCP-B | normalized conformal: residuals divided by a LightGBM model of their spread | arm B |
 | MCQR-dec | Mondrian CQR: its own CQR correction in each decile | arm B |
 
-Every method is grouped by the same reference deciles (arm B's trend-corrected prediction, with cut points from its calibration predictions), so comparisons between methods are paired. TCP's residuals come from inside the training window, so it adapts to a changing spread of errors, not to the error of forecasting a year ahead; arm B and ACI-dec cover that forward error. SCP-A, SCP-B, CQR-B, MCP-dec, ACI-dec and TCP are the registered must-have methods and NCP-B and MCQR-dec the next tier. Not built: Mondrian by township (optional), and weighted conformal with an oracle of which homes will sell and conditional conformal (stretch).
+Every method is grouped by the same reference deciles (arm B's trend-corrected prediction, with cut points from its calibration predictions), so comparisons between methods are paired. TCP's residuals come from inside the training window, so it adapts to a changing spread of errors, not to the error of forecasting a year ahead; arm B and ACI-dec cover that forward error. SCP-A, SCP-B, CQR-B, MCP-dec, ACI-dec and TCP are the registered must-have methods and NCP-B and MCQR-dec the next tier. Not built: Mondrian by township (optional), and weighted conformal with an oracle of which homes will sell and conditional conformal (stretch). The methods' sources are listed in [docs/prior_work.md](docs/prior_work.md), section 6.
 
 ## Evaluation
 

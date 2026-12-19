@@ -2684,16 +2684,19 @@ def readme_why() -> list[str]:
         "says nothing about how far off it may be; a prediction interval does, but only if it "
         "covers the share of sales it claims for every kind of home, not just on average. Errors "
         "that fall hardest on cheaper homes are an old equity problem in property tax "
-        "(regressivity: cheaper homes valued at a higher share of their price than dearer ones), "
-        "so the cheapest tier is where a dishonest interval does the most harm.",
+        "(regressivity: cheaper homes valued at a higher share of their price than pricier "
+        "ones), so the cheapest tier is where a dishonest interval does the most harm.",
         "",
-        "That one interval width under-covers the noisiest tier is expected in theory "
-        "(Romano and colleagues; Barber and colleagues; [docs/prior_work.md](docs/prior_work.md)). "
-        "This project measures how large the gap is on a public assessor's model a year ahead, "
-        "how much of it comes from the market moving, what keeping every tier near the target "
-        "costs in width, how much the assessor-standard evaluation sample flatters coverage, and "
-        "what repeat sales do to it. The CCAO publishes its residential model and training "
-        "data; its model gives point values only.",
+        "That one interval width under-covers the noisiest tier is expected in theory (Romano "
+        "and colleagues on equalized coverage; Barber and colleagues on the limits of "
+        "conditional coverage; [docs/prior_work.md](docs/prior_work.md)). This project fits its "
+        "own LightGBM model to the training data the CCAO publishes and measures how large the "
+        "gap is a year ahead, how much of it comes from the market moving, what keeping every "
+        "tier near the target costs in width, how much the assessor-standard evaluation sample "
+        "flatters coverage, and what repeat sales do to it. The CCAO's own residential model "
+        "gives point values only, and this project does not evaluate it. The closest applied "
+        "work, conformal intervals for Norwegian AVMs by Hjort and colleagues, groups homes by "
+        "geography rather than by price tier.",
         "",
     ]
 
@@ -2852,7 +2855,8 @@ def readme_methods(t: Trace, h: dict[str, Any]) -> list[str]:
         "ACI-dec cover that forward error. SCP-A, SCP-B, CQR-B, MCP-dec, ACI-dec and TCP are the "
         "registered must-have methods and NCP-B and MCQR-dec the next tier. Not built: Mondrian "
         "by township (optional), and weighted conformal with an oracle of which homes will sell "
-        "and conditional conformal (stretch).",
+        "and conditional conformal (stretch). The methods' sources are listed in "
+        "[docs/prior_work.md](docs/prior_work.md), section 6.",
         "",
     ]
 
