@@ -7,13 +7,13 @@ Cook County sales, tested time-forward on 2021-2025.
 The commit that adds this file is recorded in `RESULTS.md`. Settings referred to below live in
 `configs/default.yaml` and `configs/features.yaml` as of commit `fe0e66a`.
 
-**What was known when this was written.** The build spec reports a rough feasibility pilot and a
-red-team spot check on the 2021-2025 sales (simple gradient-boosting models, no tuning, no
-bootstrap; spec section 3.6). They suggested that split-conformal intervals with about 90% overall
+**What was known when this was written.** A rough feasibility pilot and a spot check on the
+2021-2025 sales, both run while the project was planned (simple gradient-boosting models, no
+tuning, no bootstrap), suggested that split-conformal intervals with about 90% overall
 coverage covered roughly 60% of next-year sales in the cheapest predicted-price decile, that static
 tier-aware methods fell short of 88% in some decile-years, and that resales behaved differently
-from first-time sales. Those numbers are not results of this project and will not be cited. On
-Day 1 the project computed only data-contract facts for the test years (row counts, flag counts and
+from first-time sales. Those numbers are not results of this project and will not be cited. In
+its first step (the data layer) the project computed only data-contract facts for the test years (row counts, flag counts and
 the contract's yearly medians; DATA.md). No model has been fitted on any year, and no residual,
 interval or coverage has been computed.
 
@@ -213,7 +213,7 @@ pooled and by year, with 95% paired block-bootstrap intervals (section 6).
 
 ### H4: the repeat-sale effect
 
-Disclosed: the red-team spot check motivated this hypothesis; it is registered here for the full
+Disclosed: the planning-stage spot check motivated this hypothesis; it is registered here for the full
 pipeline.
 
 - **Groups,** in the bottom predicted-price decile: test sales whose hashed PIN has a validated
@@ -313,7 +313,7 @@ in RESULTS.md with its commit hash.
 
 ### Amendment 1 (2026-12-09, before any model)
 
-Made after an adversarial review of the Day-1 work and before any model was fitted: `results/`
+Made after a re-check of the first step's work (the data layer) and before any model was fitted: `results/`
 held only the data-contract files (`data_2025.json`, `data_2026.json`, `manifest.json`), and no
 model, interval or evaluation code existed. It clarifies the plan; no hypothesis, threshold,
 method, metric, group or decision rule changes.
@@ -352,7 +352,7 @@ method, metric, group or decision rule changes.
    involves a model, a prediction, a residual, an interval or a coverage. The tract-vintage,
    IHS-index and flag-type facts used 2017-2020 sales only.
 
-4. **The interval score,** written out (Gneiting & Raftery 2007; build spec section 7.2). In log
+4. **The interval score,** written out (Gneiting & Raftery 2007). In log
    space at alpha = 0.10, for a sale with log price y and interval [l, u]:
 
    `IS = (u - l) + (2 / alpha) * (l - y) * 1[y < l] + (2 / alpha) * (y - u) * 1[y > u]`
@@ -384,16 +384,16 @@ method, metric, group or decision rule changes.
 
 ### Amendment 2 (2026-12-09, before any R3 interval or coverage)
 
-Made after an adversarial review of the Day-2 and Day-3 work. `results/` then held the point
-metrics of the full and the basic model for 2021-2025 (Day 2) and the first coverage table of the
-primary interval methods, all built on the full model (Day 3). No interval, coverage or other
+Made after a re-check of the point-model and interval steps. `results/` then held the point
+metrics of the full and the basic model for 2021-2025 and the first coverage table of the primary
+interval methods, all built on the full model. No interval, coverage or other
 robustness result of the basic model existed, and no robustness code existed. The amendment
 changes how R3 is read; R3's comparison, its rule and the rest of the plan are unchanged.
 
 1. **R3 compares two feature sets, not a weak and a strong model.** R3 (section 7) compares the
    basic 25-feature model with the full 113-feature model under the same LightGBM settings, and
    the first fallback in section 8 reads a full model that "closes most of the gap" as "interval
-   honesty depends on the point model". The Day-2 point metrics show that the full model is barely
+   honesty depends on the point model". The point metrics show that the full model is barely
    more accurate. Pooled over 2021-2025 on validated sales, its next-year RMSE of log price is
    0.300 against the basic model's 0.304 for arm A, and 0.311 against 0.313 for arm B; the basic
    model has the lower RMSE in 2021 on both arms and in 2024 on arm B (`results/point_metrics.json`,
@@ -401,8 +401,8 @@ changes how R3 is read; R3's comparison, its rule and the rest of the plan are u
    gap. It is reported as the sensitivity of the coverage gap to the feature set, next to both
    models' point accuracy. If R3's rule is met, the first fallback reads "the gap depends on which
    inputs the model sees", not on its strength. Wording that presents the full model as the
-   stronger one, such as the build spec's "a basic model left an A-point gap, the full model
-   leaves B", is not used.
+   stronger one, such as "a basic model left an A-point gap, the full model leaves B", is
+   not used.
 2. **No retuning.** Every model keeps the frozen LightGBM settings (`configs/frozen.yaml`). A
    variant with stronger regularisation of the categorical inputs, if a later step runs one, is a
    labelled post-hoc check with settings chosen on the 2020 tuning origin only. It is not R3 and
@@ -412,9 +412,9 @@ Correction to Amendment 2's first paragraph (2026-12-09, same day, before any R3
 coverage): "no robustness code existed" was too broad. `scripts/03_intervals.py` already let
 `build()` swap prediction columns and defined the column sets that R2 and R3 will pass to it
 (`R2_COLUMNS`, `R3_COLUMNS`), and MODEL_CARD.md already showed the basic model's point accuracy
-under R3's name (the Day-2 point metrics named above). No robustness script, run or result beyond
+under R3's name (the point metrics named above). No robustness script, run or result beyond
 those point metrics existed.
 
 Correction to Amendment 2's item 1 (2026-12-09, same day, before any R3 interval or coverage): it
-shortens the build spec's wording, which in full reads "a basic model left an A-point gap, and the
+shortens the quoted wording, which in full reads "a basic model left an A-point gap, and the
 full model leaves B points (R3)".
