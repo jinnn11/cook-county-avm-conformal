@@ -225,7 +225,7 @@ def build_eval_frame(
             ctx["pin_bucket"], share_a, seed, P.split_purpose("arm_a_calibration", o), bits
         )
         memo = np.where(~repeat, 0, np.where(cal_side, 2, 1))
-        # post-hoc (fix3): was the home's latest validated window sale in the window's last six
+        # post-hoc: was the home's latest validated window sale in the window's last six
         # months (July-December of t-1)?
         recent = repeat & np.asarray(last_t >= pd.Timestamp(year=t - 1, month=7, day=1))
         month = d.month.to_numpy()

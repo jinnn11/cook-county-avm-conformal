@@ -56,7 +56,8 @@ PREREGISTRATION = {
             "date": "2026-12-09",
             "commit": "3bffe11",
             "when": "before any model",
-            "what": "clarifications after the Day-1 review (best tier-aware method, H4 readouts for "
+            "what": "clarifications after the re-check of the data step (best tier-aware method, H4 "
+            "readouts for "
             "both groups, test-year facts known at registration, the interval score, the review "
             "cross-check groups, salt-free splits)",
         },
@@ -328,7 +329,7 @@ def decomposition(
                 "estimate": st.point,
                 **R.reported_ci(list(B.percentile_ci(st.reps)), c, widening),
             }
-        # N of both evaluations (fix4: every table names N): test sales in the arm A decile, and
+        # N of both evaluations (every table names N): test sales in the arm A decile, and
         # in-window calibration sales in it (each scored once, by the other half's quantile)
         cols = list(range(k)) if labels is None else list(labels)
         out["n_next_year"] = sc.n(g, p, labels)
@@ -589,7 +590,7 @@ def memorization(
     """Repeat sales whose home was in arm A's fitting portion vs its calibration portion: above
     shares and coverage, and the difference of the above shares (pooled; with `years`, also each
     test year under `by_year`, as PREREGISTRATION.md section 5 reads every primary readout).
-    Post-hoc (fix3): the other sales (no validated window sale; the same rows as H4's other
+    Post-hoc: the other sales (no validated window sale; the same rows as H4's other
     sales) next to them, so the size of anchoring can be read against the whole repeat-sale
     excess (pooled only)."""
     g = f"decile_x_memo|{sample}"
@@ -622,7 +623,7 @@ def memorization(
         out[scope] = {
             **registered("pooled", fit, cal, oth),
             "post_hoc": {
-                "note": "Not registered (added in fix3): the calibration-portion repeat sales, "
+                "note": "Not registered (post-hoc): the calibration-portion repeat sales, "
                 "whose earlier sale the model never saw, against the other sales; and the share of "
                 "the fitting-portion repeat sales' excess over the other sales that remains when "
                 "the model never saw the earlier sale, (calibration - other) / (fitting - other), "
@@ -646,13 +647,13 @@ def memorization(
 def memorization_by_recency(
     sc: R.Scores, sc_c: R.Scores | None = None, widening: float = 0.25
 ) -> dict[str, Any]:
-    """Post-hoc (fix3): the memorization check in the cheapest decile split by when the home's
+    """Post-hoc: the memorization check in the cheapest decile split by when the home's
     latest validated window sale happened (July-December of t-1, the window's last six months,
     vs earlier), validated sales, pooled."""
     g = "decile_x_memo_recent|validated"
     n_r = len(R.RECENT_LABELS)
     out: dict[str, Any] = {
-        "note": "Not registered (added in fix3). Repeat sales in the cheapest decile, by arm A "
+        "note": "Not registered (post-hoc). Repeat sales in the cheapest decile, by arm A "
         "portion of the home and by whether its latest validated training-window sale was in "
         "July-December of t-1. Labels: decile 1 x (portion, recency).",
     }
@@ -693,7 +694,7 @@ def months_since_previous(
     sales above vs inside SCP-A's interval (validated sales): medians with 500-replicate block
     bootstrap CIs (row weights from whole blocks) and the difference above minus inside. `boot_c`
     (neighbourhood x year blocks) gives the registered coarse-block choice. With `years`, the
-    same for each test year under `by_year` (fix4: every primary readout by year)."""
+    same for each test year under `by_year` (every primary readout by year)."""
     v = E["validated"].to_numpy(dtype=bool) & (E["repeat"].to_numpy() == 1)
     months = E["months_prev"].to_numpy()
     year_of = E["year"].astype(str).to_numpy()
@@ -798,7 +799,7 @@ def width_ratio(primary: list[float] | tuple[float, float], coarse) -> float:
 def level_sensitivity(
     sc: R.Scores, sc_c: R.Scores, periods: list[str], k: int, min_n: int
 ) -> dict[str, list[float]]:
-    """fix3: how much wider the secondary readouts' levels would be with neighbourhood x year
+    """How much wider the secondary readouts' levels would be with neighbourhood x year
     blocks. They report neighbourhood x month intervals (the coarse check is registered for
     H1-H4 only), so the ratios are recorded instead: township and income-quintile coverage
     (cells and worst groups with at least `min_n` sales), coverage by test year, miss shares by
@@ -901,7 +902,7 @@ def main() -> int:
     groupings = R.make_groupings(E, MAIN_GROUPINGS + H_GROUPINGS, k)
     head_groupings = R.make_groupings(E, HEADLINE_GROUPINGS, k)
 
-    # sanity: the point estimates reproduce Day 3's first coverage table
+    # sanity: the point estimates reproduce the first coverage table (scripts/03_intervals.py)
     first = json.loads((RESULTS_DIR / "coverage_first.json").read_text())["methods"]
 
     grid: dict[str, Any] = {}
@@ -966,7 +967,7 @@ def main() -> int:
         worst_by_year[m] = {p: R.worst_cell(sc, "decile|validated", [p], min_n) for p in yrs}
         worst_by_year_c[m] = {p: R.worst_cell(sc_c, "decile|validated", [p], min_n) for p in yrs}
         worst_c[m] = R.worst_cell(sc_c, "decile|validated", yrs, min_n)
-        # every decile-year cell H2's rule reads, with the registered CI choice (fix4)
+        # every decile-year cell H2's rule reads, with the registered CI choice
         decile_years[m] = [
             {
                 "period": p,
@@ -1173,7 +1174,7 @@ def main() -> int:
                 },
                 "decile_years": decile_years[m],
                 "decile_years_below_threshold": {
-                    "note": "Descriptive, not registered (fix4): how many of the decile-year "
+                    "note": "Descriptive, not registered: how many of the decile-year "
                     "cells that H2's rule reads have a coverage point estimate below the "
                     "threshold, and in how many the reported 95% interval (and the "
                     "neighbourhood x month one) lies wholly below it.",
@@ -1242,7 +1243,7 @@ def main() -> int:
                     if kk.startswith(("change_adding_", "n_", "below_", "above_"))
                 },
                 "yearly_change": {p: h3[m][p][scope]["change_all"] for p in yrs},
-                # every part of the readout by year (fix4), from the same per-year scores
+                # every part of the readout by year, from the same per-year scores
                 "by_year": {
                     p: {
                         "validated": h3[m][p][scope]["validated"],
@@ -1293,7 +1294,7 @@ def main() -> int:
         "between_method_bottom_decile_differences_validated_by_year": between_by_year,
         "methods_on_target_in_bottom_decile": {
             "rule": "methods whose pooled cheapest-decile coverage of validated sales is at least "
-            "the 88% threshold (point estimate); every pair of them is compared above (fix3)",
+            "the 88% threshold (point estimate); every pair of them is compared above",
             "methods": on_target,
         },
         "flagged_share_by_predicted_decile": flag_share,
@@ -1322,7 +1323,8 @@ def main() -> int:
         "(SCP-A): anchoring is supported if the CI of (above share, home in arm A's fitting "
         "portion) minus (home in arm A's calibration portion) lies above zero; the groups look "
         "alike if the CI lies inside +/-5 points; otherwise inconclusive.",
-        "disclosure": "The red-team spot check motivated this hypothesis; it was registered for the full pipeline.",
+        "disclosure": "A spot check made while the project was planned motivated this hypothesis; "
+        "it was registered for the full pipeline.",
         "scp_a": h4_head_for("scp_a"),
         "cqr_b": h4_head_for("cqr_b"),
         "memorization_check": {
@@ -1374,7 +1376,7 @@ def main() -> int:
     write_json("headline.json", headline)
 
     boot_out = {
-        "note": "Paired block bootstrap (spec 7.3): blocks are one neighbourhood in one sale month "
+        "note": "Paired block bootstrap (PREREGISTRATION.md section 6): blocks are one neighbourhood in one sale month "
         "of a test year, resampled with replacement within each test year; pooled statistics add "
         "the years (stratified). Every method uses the same draws, so differences are paired. "
         "95% percentile intervals. Validated test sales unless 'all'. by_decile lists start with "
@@ -1466,7 +1468,7 @@ def main() -> int:
                 )
     families = list(next(iter(sens.values())))
     secondary["coarse_block_sensitivity"] = {
-        "note": "fix3. The secondary readouts report neighbourhood x month intervals (the coarse "
+        "note": "The secondary readouts report neighbourhood x month intervals (the coarse "
         "check is registered for H1-H4 only). These are the ratios of the neighbourhood x test "
         "year interval's width to the reported one, over every method: levels (coverage and miss "
         "shares of the cells in each table, worst townships) and the paired differences of the "
@@ -1592,14 +1594,14 @@ def secondary_readouts(
             }
             for i in range(k)
         ]
-    # Every decile split by repeat-sale status, for the miss-direction figure (added on Day 5;
+    # Every decile split by repeat-sale status, for the miss-direction figure (added for the figures;
     # descriptive, not a registered readout: H4 itself reads the cheapest decile only).
     g_rep = "decile_x_repeat|validated"
     n_rep = len(R.REPEAT_LABELS)
     by_rep: dict[str, Any] = {
         "note": "Pooled 2021-2025, validated test sales, every decile split by whether the home "
         "has a validated sale in the origin's training window (H4's grouping). Descriptive, "
-        "added on Day 5 for figures/miss_direction; neighbourhood x month blocks. inside = "
+        "added for figures/miss_direction; neighbourhood x month blocks. inside = "
         "coverage.",
         "groups": {"other": R.REPEAT_LABELS[0], "repeat": R.REPEAT_LABELS[1]},
         "methods": {},
@@ -1656,7 +1658,7 @@ def secondary_readouts(
             m: {kk: v for kk, v in worst[m].items() if not kk.startswith("_")} for m in methods
         },
     }
-    # the final review label alongside each group (Amendment 1, item 5; added in fix3)
+    # the final review label alongside each group (Amendment 1, item 5)
     in_2025 = E["year"].to_numpy() == 2025
     final_valid = E["final_valid"].to_numpy(dtype=bool)
     algo_valid = E["validated"].to_numpy(dtype=bool)

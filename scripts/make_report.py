@@ -219,7 +219,7 @@ def on_target_pairs(h: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
 def h3_yearly_comparison(h: dict[str, Any]) -> tuple[list[str], list[str], list[str]]:
     """Test years in which the smallest cheapest-decile change (SCP-A, CQR-B, MCP-dec) is larger
     than every difference between the on-target methods, the years in which it is not, and the
-    years in which it is larger by less than a tenth of a point (fix4)."""
+    years in which it is larger by less than a tenth of a point."""
     h3 = h["H3"]
     ot = h3["methods_on_target_in_bottom_decile"]["methods"]
     btw_y = h3["between_method_bottom_decile_differences_validated_by_year"]
@@ -278,7 +278,7 @@ def flag_parts_phrase(r: dict[str, Any], who: str) -> str:
 
 
 def anchoring_phrase(mem: dict[str, Any]) -> tuple[str, str]:
-    """Post-hoc size of anchoring next to the whole repeat-sale excess (fix3): a short clause for
+    """Post-hoc size of anchoring next to the whole repeat-sale excess: a short clause for
     the summary and a full sentence for the H4 section."""
     mb = mem["bottom_decile"]
     ph = mb["post_hoc"]
@@ -302,7 +302,7 @@ def anchoring_phrase(mem: dict[str, Any]) -> tuple[str, str]:
     )
     short = f"Post-hoc, for size: {seen}, {verdict}."
     full = (
-        f"Post-hoc (not registered; fix3): {seen} "
+        f"Post-hoc (not registered): {seen} "
         f"({diff(ph['above_difference_calibration_minus_other'])} points, paired on the same "
         "draws), against "
         f"{diff(ph['above_difference_fitting_minus_other'])} for repeat sales the model saw. "
@@ -336,13 +336,13 @@ def header(
         BEGIN,
         "",
         "**Status:** the pre-registered readouts H1-H4 with paired block-bootstrap intervals and "
-        "the must-have robustness checks (Day 4); the README's headline tables, the figures and "
-        "the demo are built from the same files (Day 5)"
+        "the must-have robustness checks; the README's headline tables, the figures and the "
+        "demo, built from the same files"
         + (
             ". Not run: the optional robustness checks R6, R7, R9 and R10, and CQR-B in R4 "
             "(registered as optional)."
             if opt is None
-            else f"; the optional robustness checks {and_list(opt['order_run'])} (Day 6). Not run: "
+            else f"; the optional robustness checks {and_list(opt['order_run'])}. Not run: "
             + "; ".join(x["item"] for x in opt["not_run"])
             + " (reasons under 'Robustness checks (optional)')."
         ),
@@ -914,7 +914,7 @@ def h3_section(h: dict[str, Any]) -> list[str]:
         ]
         for r in shares
     ]
-    # by test year (fix4): the same readouts from the same per-year scores
+    # by test year: the same readouts from the same per-year scores
     years = [str(t) for t in h["test_years"]]
     lab = labels_of(h)
     year_rows = []
@@ -1075,7 +1075,7 @@ H4_DEFINITIONS = (
 
 def h4_by_year(h: dict[str, Any]) -> list[str]:
     """H4's cells, contrasts, memorization check and months since the previous sale for each test
-    year (fix4; PREREGISTRATION.md section 5 and Amendment 1, item 2)."""
+    year (PREREGISTRATION.md section 5 and Amendment 1, item 2)."""
     h4 = h["H4"]
     years = [str(t) for t in h["test_years"]]
     methods = (("scp_a", "SCP-A"), ("cqr_b", "CQR-B"))
@@ -1342,7 +1342,7 @@ def h4_section(h: dict[str, Any]) -> list[str]:
         "",
         anchor_full,
         "",
-        "Post-hoc (not registered; fix3), the same check split by when the home's latest "
+        "Post-hoc (not registered), the same check split by when the home's latest "
         "validated window sale happened (SCP-A, repeat sales in the cheapest decile, above-"
         "interval share):",
         "",
@@ -1619,7 +1619,7 @@ def secondary_section(
         "",
         source("bootstrap_ci.json: clopper_pearson.scp_a"),
         "",
-        "**Point-model credibility** (Day 2; details in [MODEL_CARD.md](MODEL_CARD.md)). Pooled "
+        "**Point-model credibility** (details in [MODEL_CARD.md](MODEL_CARD.md)). Pooled "
         f"over the test years on validated sales, arm A's COD is {pa['cod']:.1f} and arm B's "
         f"{pb['cod']:.1f} (point values; {cod_text}), and the price-"
         f"related bias PRB is {pa['prb']:.3f} [{pa['prb_ci'][0]:.3f}, {pa['prb_ci'][1]:.3f}] "
@@ -1711,7 +1711,7 @@ def robustness_section(
             if not r3["full_gap_below_half_of_basic"]
             else ": the gap depends on which inputs the model sees (Amendment 2)"
         )
-        + ". Point accuracy (Day 2, next-year RMSE of "
+        + ". Point accuracy (next-year RMSE of "
         f"log price, no interval): full {rmse['full_a']:.3f} vs basic {rmse['basic_a']:.3f} (arm "
         f"A), {rmse['full_b']:.3f} vs {rmse['basic_b']:.3f} (arm B)." + fixed("R3"),
     ]
@@ -1826,7 +1826,7 @@ def robustness_section(
 def optional_section(
     opt: dict[str, Any], ro: dict[str, dict[str, Any]], h: dict[str, Any]
 ) -> list[str]:
-    """The optional checks run on Day 6 (R6, R10, R9), read like the must-have ones."""
+    """The optional checks (R6, R10, R9), read like the must-have ones."""
     order = opt["order_run"]
     lab = labels_of(h)
     years = [str(y) for y in h["test_years"]]
@@ -1872,7 +1872,7 @@ def optional_section(
     lines = [
         "## Robustness checks (optional)",
         "",
-        "Run on Day 6 in the order "
+        "Run after the must-have checks, in the order "
         + ", ".join(order)
         + " (registered: R6, R7, R9, R10; R7 was not run, see below). Each check is read like "
         "the must-have ones, on the same "
@@ -2289,7 +2289,7 @@ def readme_headline(
                 H(f"{k}/pooled_bottom_decile_coverage", "cov_r"),
             ]
         )
-    # the methods that cover the cheapest decile pooled: what that costs there (fix4)
+    # the methods that cover the cheapest decile pooled: what that costs there
     on = h["H3"]["methods_on_target_in_bottom_decile"]["methods"]
     idx = {c["method"]: i for i, c in enumerate(h2["candidates"])}
     cand = {c["method"]: c for c in h2["candidates"]}
@@ -2438,7 +2438,7 @@ def readme_headline(
         if min(ch) > max(gaps)
         else ("smaller than every" if max(ch) < min(gaps) else "comparable to the")
     )
-    # by test year (fix4)
+    # by test year
     yc = {p: s3["yearly_change"][p] for p in years}
     c_lo, c_hi = lo_hi({p: r["estimate"] for p, r in yc.items()})
     n_det = sum(framing(r["ci"]) == "detectable" for r in yc.values())
@@ -3228,6 +3228,9 @@ CHANGED_AFTER_RUN = {
     "records to `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all` "
     "(docs/decisions.md); every value the run compared is unchanged, but the run has not yet been "
     "repeated on the new files.",
+    "2df4612": "Since that run, only wording changed: note strings in `results/*.json` and the "
+    "write-up (docs/decisions.md); every value the run compared is unchanged, but the run has "
+    "not been repeated on the new files.",
 }
 
 

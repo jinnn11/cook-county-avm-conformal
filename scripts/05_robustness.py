@@ -566,8 +566,9 @@ NOT_RUN = [
     {
         "item": "R7",
         "what": "the whole pipeline re-run on the assessment-year 2025 file",
-        "reason": "about half a day of compute by the build plan; Day 6 ran only the optional "
-        "checks that each take under an hour (docs/decisions.md 117)",
+        "reason": "about half a day of compute by an estimate made before the pipeline was "
+        "timed; only the optional checks estimated at under an hour each were run "
+        "(docs/decisions.md 117)",
     },
     {
         "item": "CQR-B in R4",
@@ -578,9 +579,9 @@ NOT_RUN = [
         "item": "MCP-twp, WCP-oracle and CC",
         "what": "Mondrian by township, an optional method, and the stretch methods: weighted "
         "conformal with an oracle of which homes sell, and conditional conformal",
-        "reason": "the build plan takes up stretch methods only once everything else is done, "
-        "and Day 6 went to the optional checks under an hour each, the fresh-clone reproduction "
-        "and the final review; MCP-twp was not built on Day 3 (docs/decisions.md 117)",
+        "reason": "stretch methods come only once everything else is done, and the remaining "
+        "time went to the optional checks under an hour each, the fresh-clone reproduction "
+        "and the final check of the write-up; MCP-twp was not built (docs/decisions.md 117)",
     },
 ]
 
@@ -623,7 +624,7 @@ def summarize_variant(
     with `base` (the primary run's statistics on the same draws), the paired changes. With
     `boot_c` (neighbourhood x year blocks; `base_c` the primary run's statistics on them), the
     ratio of the coarse interval's width to the reported one for the pooled levels and changes
-    (fix3; the robustness readouts report the neighbourhood x month intervals)."""
+    (the robustness readouts report the neighbourhood x month intervals)."""
     groupings = R.make_groupings(E, CHECK_GROUPINGS, k)
     out: dict[str, Any] = {}
     stats: dict[str, Any] = {}
@@ -1204,7 +1205,7 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
             "leak": leak,
             "conclusions": conclusions(res5_all, threshold, h1_thr),
             "primary_conclusions": base_concl,
-            "note": "Only SCP-A and TCP use arm A. Arm B, the deciles and the test sales are unchanged. H1, H3 and H4 are re-read on R5's SCP-A; H2 on the primary methods with R5's SCP-A and TCP in place of the primary ones (fix3: before, R5 re-read H1 and H4 only).",
+            "note": "Only SCP-A and TCP use arm A. Arm B, the deciles and the test sales are unchanged. H1, H3 and H4 are re-read on R5's SCP-A; H2 on the primary methods with R5's SCP-A and TCP in place of the primary ones.",
         },
     )
     log("R5 done")
@@ -1314,7 +1315,7 @@ def run_robust(cfg: dict[str, Any], tier: str) -> None:
                 "full_gap_below_half_of_basic"
             ],
             "coarse_block_sensitivity": {
-                "note": "fix3. Robustness readouts report neighbourhood x month intervals (the "
+                "note": "Robustness readouts report neighbourhood x month intervals (the "
                 "coarse check is registered for H1-H4 only). Ratios of the neighbourhood x test "
                 "year interval's width (500 replicates, 'robustness/nbhd_year') to the reported "
                 "one, over every method: pooled levels (overall, cheapest and most expensive "
@@ -1604,7 +1605,7 @@ def run_optional(
     ev.write_json(
         "robustness/summary_optional.json",
         {
-            "note": "The optional checks run on Day 6, in the order R6, R10, R9 (registered order: "
+            "note": "The optional checks, run in the order R6, R10, R9 (registered order: "
             "R6, R7, R9, R10; R7 was not run; docs/decisions.md 117). For each pre-registered "
             "conclusion, whether it holds on the primary run and under each optional check that "
             "re-reads it, read as in summary.json; R6 holds when it holds under all three "

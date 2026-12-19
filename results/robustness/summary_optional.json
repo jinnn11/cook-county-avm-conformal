@@ -1,5 +1,5 @@
 {
- "note": "The optional checks run on Day 6, in the order R6, R10, R9 (registered order: R6, R7, R9, R10; R7 was not run; docs/decisions.md 117). For each pre-registered conclusion, whether it holds on the primary run and under each optional check that re-reads it, read as in summary.json; R6 holds when it holds under all three calibration seeds. other_readings: H4's memorization check under each seed, which 'holds' when its decision equals the primary split's on the same 500 draws (primary_memorization_decision).",
+ "note": "The optional checks, run in the order R6, R10, R9 (registered order: R6, R7, R9, R10; R7 was not run; docs/decisions.md 117). For each pre-registered conclusion, whether it holds on the primary run and under each optional check that re-reads it, read as in summary.json; R6 holds when it holds under all three calibration seeds. other_readings: H4's memorization check under each seed, which 'holds' when its decision equals the primary split's on the same 500 draws (primary_memorization_decision).",
  "written_by": "scripts/05_robustness.py",
  "alpha": 0.1,
  "test_years": [
@@ -83,7 +83,7 @@
   {
    "item": "R7",
    "what": "the whole pipeline re-run on the assessment-year 2025 file",
-   "reason": "about half a day of compute by the build plan; Day 6 ran only the optional checks that each take under an hour (docs/decisions.md 117)"
+   "reason": "about half a day of compute by an estimate made before the pipeline was timed; only the optional checks estimated at under an hour each were run (docs/decisions.md 117)"
   },
   {
    "item": "CQR-B in R4",
@@ -93,7 +93,7 @@
   {
    "item": "MCP-twp, WCP-oracle and CC",
    "what": "Mondrian by township, an optional method, and the stretch methods: weighted conformal with an oracle of which homes sell, and conditional conformal",
-   "reason": "the build plan takes up stretch methods only once everything else is done, and Day 6 went to the optional checks under an hour each, the fresh-clone reproduction and the final review; MCP-twp was not built on Day 3 (docs/decisions.md 117)"
+   "reason": "stretch methods come only once everything else is done, and the remaining time went to the optional checks under an hour each, the fresh-clone reproduction and the final check of the write-up; MCP-twp was not built (docs/decisions.md 117)"
   }
  ],
  "coarse_block_sensitivity": {

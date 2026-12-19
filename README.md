@@ -222,7 +222,7 @@ Measured on a fresh clone of commit `2df4612` with no `data/` (2026-12-10; Apple
 | `make report` | 1.9 s |
 | Total | 70.1 min |
 
-All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical.
+All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical. Since that run, only wording changed: note strings in `results/*.json` and the write-up (docs/decisions.md); every value the run compared is unchanged, but the run has not been repeated on the new files.
 
 ## Demo
 

@@ -1,5 +1,5 @@
 {
- "note": "Paired block bootstrap (spec 7.3): blocks are one neighbourhood in one sale month of a test year, resampled with replacement within each test year; pooled statistics add the years (stratified). Every method uses the same draws, so differences are paired. 95% percentile intervals. Validated test sales unless 'all'. by_decile lists start with decile 1 (cheapest). clopper_pearson: naive exact binomial intervals that treat sales as independent, next to the block intervals. median_rel_width: 500-replicate block bootstrap with row weights from whole blocks (lower weighted median).",
+ "note": "Paired block bootstrap (PREREGISTRATION.md section 6): blocks are one neighbourhood in one sale month of a test year, resampled with replacement within each test year; pooled statistics add the years (stratified). Every method uses the same draws, so differences are paired. 95% percentile intervals. Validated test sales unless 'all'. by_decile lists start with decile 1 (cheapest). clopper_pearson: naive exact binomial intervals that treat sales as independent, next to the block intervals. median_rel_width: 500-replicate block bootstrap with row weights from whole blocks (lower weighted median).",
  "written_by": "scripts/04_evaluate.py",
  "alpha": 0.1,
  "test_years": [

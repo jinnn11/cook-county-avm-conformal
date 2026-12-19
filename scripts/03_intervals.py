@@ -19,7 +19,8 @@ data/intervals/origin_<t>.parquet (git-ignored; one row per test sale, validated
 reference decile, both centres and each method's lower and upper bound in log price),
 results/intervals.json (calibration sizes, quantiles, ACI paths) and results/coverage_first.json,
 the first coverage table on validated test sales: point estimates only, without the block
-bootstrap, robustness checks or flagged sales, which are Day 4.
+bootstrap, robustness checks or flagged sales, which come later (scripts/04_evaluate.py and
+scripts/05_robustness.py).
 """
 
 from __future__ import annotations
@@ -57,7 +58,7 @@ LABELS = {
 }
 ARM_A_METHODS = ("scp_a", "tcp")  # centred on arm A's prediction; every other method on arm B's
 CQR_METHODS = ("cqr_b", "mcqr_dec")  # built on arm B's 5% and 95% quantile models
-# Prediction columns of the primary variant (trend-corrected, full model). Day 4's robustness
+# Prediction columns of the primary variant (trend-corrected, full model). The robustness
 # variants (R2 without the trend correction, R3 with the basic model) swap these columns. The
 # reference that defines the price deciles stays arm B's trend-corrected full-model prediction.
 PRIMARY_COLUMNS = {
@@ -500,7 +501,8 @@ def run_intervals(cfg: dict[str, Any], methods: tuple[str, ...]) -> None:
         {
             "note": (
                 "First coverage table: point estimates without confidence intervals (the paired "
-                "block bootstrap and the robustness checks are Day 4). Sample: validated test sales "
+                "block bootstrap and the robustness checks come later, in scripts/04_evaluate.py and "
+                "scripts/05_robustness.py). Sample: validated test sales "
                 "(algorithmic flag 0) of 2021-2025, by year and pooled (each sale counts once). "
                 "Deciles are the reference predicted-price deciles (1 = cheapest). Coverage and "
                 "miss shares are fractions; below = sale price under the interval (over-valued). "

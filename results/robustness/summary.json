@@ -99,7 +99,7 @@
  },
  "r3_full_gap_below_half_of_basic": false,
  "coarse_block_sensitivity": {
-  "note": "fix3. Robustness readouts report neighbourhood x month intervals (the coarse check is registered for H1-H4 only). Ratios of the neighbourhood x test year interval's width (500 replicates, 'robustness/nbhd_year') to the reported one, over every method: pooled levels (overall, cheapest and most expensive decile, gap) of R2, R3, R4, R5 and R11, and their changes vs the primary run (R2, R3, R5, R11). R1 equals H3, whose numbers carry the coarse rule in results/headline.json; R8 and R12 are not included.",
+  "note": "Robustness readouts report neighbourhood x month intervals (the coarse check is registered for H1-H4 only). Ratios of the neighbourhood x test year interval's width (500 replicates, 'robustness/nbhd_year') to the reported one, over every method: pooled levels (overall, cheapest and most expensive decile, gap) of R2, R3, R4, R5 and R11, and their changes vs the primary run (R2, R3, R5, R11). R1 equals H3, whose numbers carry the coarse rule in results/headline.json; R8 and R12 are not included.",
   "levels": {
    "n": 144,
    "min": 1.165063,

@@ -109,7 +109,7 @@ def test_h4_primary_contrast(frame: pd.DataFrame, headline: dict) -> None:
 
 
 def test_by_year_readouts(frame: pd.DataFrame, headline: dict) -> None:
-    """fix4's by-year readouts: ACI-dec's decile-year cells, each year's worst decile and the
+    """The by-year readouts: ACI-dec's decile-year cells, each year's worst decile and the
     count below the threshold (H2); SCP-A's cheapest-decile change (H3) and primary contrast (H4)
     in each test year."""
     v = frame[frame["validated"]]

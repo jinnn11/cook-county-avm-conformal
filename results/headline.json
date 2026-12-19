@@ -23,7 +23,7 @@
     "date": "2026-12-09",
     "commit": "3bffe11",
     "when": "before any model",
-    "what": "clarifications after the Day-1 review (best tier-aware method, H4 readouts for both groups, test-year facts known at registration, the interval score, the review cross-check groups, salt-free splits)"
+    "what": "clarifications after the re-check of the data step (best tier-aware method, H4 readouts for both groups, test-year facts known at registration, the interval score, the review cross-check groups, salt-free splits)"
    },
    {
     "id": 2,
@@ -3587,7 +3587,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 13,
      "reported_ci_wholly_below": 13,
@@ -4808,7 +4808,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 16,
      "reported_ci_wholly_below": 12,
@@ -6029,7 +6029,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 21,
      "reported_ci_wholly_below": 15,
@@ -7250,7 +7250,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 24,
      "reported_ci_wholly_below": 10,
@@ -8471,7 +8471,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 19,
      "reported_ci_wholly_below": 4,
@@ -9692,7 +9692,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 14,
      "reported_ci_wholly_below": 13,
@@ -10913,7 +10913,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 24,
      "reported_ci_wholly_below": 17,
@@ -12134,7 +12134,7 @@
      }
     ],
     "decile_years_below_threshold": {
-     "note": "Descriptive, not registered (fix4): how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
+     "note": "Descriptive, not registered: how many of the decile-year cells that H2's rule reads have a coverage point estimate below the threshold, and in how many the reported 95% interval (and the neighbourhood x month one) lies wholly below it.",
      "cells": 50,
      "estimate_below": 21,
      "reported_ci_wholly_below": 14,
@@ -19136,7 +19136,7 @@
    }
   },
   "methods_on_target_in_bottom_decile": {
-   "rule": "methods whose pooled cheapest-decile coverage of validated sales is at least the 88% threshold (point estimate); every pair of them is compared above (fix3)",
+   "rule": "methods whose pooled cheapest-decile coverage of validated sales is at least the 88% threshold (point estimate); every pair of them is compared above",
    "methods": [
     "cqr_b",
     "mcp_dec",
@@ -23547,7 +23547,7 @@
  },
  "H4": {
   "rule": "In the bottom predicted-price decile (validated sales), H4 replicates if the 95% CI of the above-interval share of repeat sales (a validated sale of the home in the training window) minus that of the other sales lies above zero, for SCP-A. Memorization check (SCP-A): anchoring is supported if the CI of (above share, home in arm A's fitting portion) minus (home in arm A's calibration portion) lies above zero; the groups look alike if the CI lies inside +/-5 points; otherwise inconclusive.",
-  "disclosure": "The red-team spot check motivated this hypothesis; it was registered for the full pipeline.",
+  "disclosure": "A spot check made while the project was planned motivated this hypothesis; it was registered for the full pipeline.",
   "scp_a": {
    "primary_contrast": {
     "estimate": 0.333361,
@@ -27211,7 +27211,7 @@
      "ci_source": "nbhd_month"
     },
     "post_hoc": {
-     "note": "Not registered (added in fix3): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
+     "note": "Not registered (post-hoc): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
      "above_difference_calibration_minus_other": {
       "estimate": 0.29785,
       "ci_nbhd_month": [
@@ -28047,7 +28047,7 @@
      "ci_source": "nbhd_month"
     },
     "post_hoc": {
-     "note": "Not registered (added in fix3): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
+     "note": "Not registered (post-hoc): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
      "above_difference_calibration_minus_other": {
       "estimate": 0.096022,
       "ci_nbhd_month": [
@@ -29712,7 +29712,7 @@
    }
   },
   "post_hoc_memorization_by_recency_scp_a": {
-   "note": "Not registered (added in fix3). Repeat sales in the cheapest decile, by arm A portion of the home and by whether its latest validated training-window sale was in July-December of t-1. Labels: decile 1 x (portion, recency).",
+   "note": "Not registered (post-hoc). Repeat sales in the cheapest decile, by arm A portion of the home and by whether its latest validated training-window sale was in July-December of t-1. Labels: decile 1 x (portion, recency).",
    "earlier_sale_jul_dec_t_minus_1": {
     "fitting_portion": {
      "n": 792,

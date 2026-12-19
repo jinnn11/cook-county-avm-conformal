@@ -517,7 +517,7 @@
       ]
      },
      "post_hoc": {
-      "note": "Not registered (added in fix3): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
+      "note": "Not registered (post-hoc): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
       "above_difference_calibration_minus_other": {
        "estimate": 0.305862,
        "ci": [
@@ -1044,7 +1044,7 @@
       ]
      },
      "post_hoc": {
-      "note": "Not registered (added in fix3): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
+      "note": "Not registered (post-hoc): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
       "above_difference_calibration_minus_other": {
        "estimate": 0.268865,
        "ci": [
@@ -1571,7 +1571,7 @@
       ]
      },
      "post_hoc": {
-      "note": "Not registered (added in fix3): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
+      "note": "Not registered (post-hoc): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
       "above_difference_calibration_minus_other": {
        "estimate": 0.289443,
        "ci": [
@@ -1741,7 +1741,7 @@
     ]
    },
    "post_hoc": {
-    "note": "Not registered (added in fix3): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
+    "note": "Not registered (post-hoc): the calibration-portion repeat sales, whose earlier sale the model never saw, against the other sales; and the share of the fitting-portion repeat sales' excess over the other sales that remains when the model never saw the earlier sale, (calibration - other) / (fitting - other), on the same draws.",
     "above_difference_calibration_minus_other": {
      "estimate": 0.29785,
      "ci": [

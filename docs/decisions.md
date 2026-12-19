@@ -997,3 +997,14 @@ the change and its reason.
      files the run did not write under separate labels. `tests/test_reproduce.py` checks both on a
      small synthetic clone, including the first `git status` line that decision 126 fixed. Found
      before the repeat run of decision 135, which uses this version.
+
+## 2026-12-19 (wording and presentation)
+
+137. **Wording only.** Note strings in `results/*.json` and the write-up were reworded: plan steps
+     are named, and the bootstrap note cites PREREGISTRATION.md section 6. The strings were
+     changed in the scripts that write them, and `make intervals evaluate` and
+     `scripts/05_robustness.py --tier all` (no refit) rewrote the results files; compared key by
+     key with the committed files, only the note, reason, disclosure and rule texts changed, and
+     `results/runtime.json` keeps the fresh-clone run's timings. No value, rule or threshold
+     changed, and `results/reproduce.json` still records the earlier fresh-clone run, as the
+     README says.

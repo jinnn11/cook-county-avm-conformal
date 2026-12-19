@@ -55,7 +55,7 @@ def test_reported_ci_is_the_coarse_one_exactly_where_it_is_much_wider() -> None:
 
 def test_every_h1_to_h4_number_carries_both_block_intervals() -> None:
     """PREREGISTRATION.md section 6: the neighbourhood x year check covers every H1-H4 readout,
-    pooled and by year (fix3: the yearly values and the leave-one-year-out cells too)."""
+    pooled and by year (the yearly values and the leave-one-year-out cells too)."""
     h = load("headline.json")
     seen = yearly = 0
     for key in ("H1", "H2", "H3", "H4"):
@@ -216,7 +216,7 @@ def test_results_md_is_what_the_generator_writes_from_the_tracked_results() -> N
 
 
 def test_h2_by_year_readouts_follow_the_decile_year_cells() -> None:
-    """fix4: each method's decile-year cells are the 50 cells H2's rule reads; the worst
+    """Each method's decile-year cells are the 50 cells H2's rule reads; the worst
     decile-year, each year's worst decile and the descriptive counts re-derive from them."""
     h = load("headline.json")
     h2 = h["H2"]
@@ -251,7 +251,7 @@ def test_h2_by_year_readouts_follow_the_decile_year_cells() -> None:
 
 
 def test_by_year_readouts_match_their_pooled_definitions() -> None:
-    """fix4: the by-year H3, H4 and decomposition records are the yearly versions of the pooled
+    """The by-year H3, H4 and decomposition records are the yearly versions of the pooled
     ones (same arithmetic, same keys), and every test year is there."""
     h = load("headline.json")
     years = [str(t) for t in h["test_years"]]
