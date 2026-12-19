@@ -1,4 +1,4 @@
-"""Coverage, one-sided misses, widths and the interval score (spec 7.2; PREREGISTRATION.md 4.2).
+"""Coverage, one-sided misses, widths and the interval score (PREREGISTRATION.md 4.2).
 
 All in log price. A sale is covered when lower <= y <= upper; below the interval (y < lower) means
 the interval over-valued the home, above (y > upper) means it under-valued it. The relative dollar
@@ -73,6 +73,6 @@ def by_group(
 def worst_group(
     groups: list[dict[str, Any]], min_n: int, key: str = "coverage"
 ) -> dict[str, Any] | None:
-    """The group with the lowest `key` among groups with at least `min_n` sales (spec 7.2)."""
+    """The group with the lowest `key` among groups with at least `min_n` sales."""
     eligible = [g for g in groups if g.get("n", 0) >= min_n]
     return min(eligible, key=lambda g: g[key]) if eligible else None

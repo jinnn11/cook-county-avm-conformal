@@ -1,4 +1,4 @@
-"""Trend correction (spec 5.3 guard 6, 6.2; test list 11.3): zero for every in-window row, linear
+"""Trend correction (PREREGISTRATION.md sections 2.3 and 2.5): zero for every in-window row, linear
 after the window end, and computed from fitting rows of the last 24 months only."""
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ def test_forward_view_freezes_only_rows_after_the_end() -> None:
 def test_saved_trend_indices_use_only_fitting_rows_of_the_last_24_months(
     cfg: dict, sample2026: pd.DataFrame
 ) -> None:
-    """Spec 11.3 (fitting rows only), on the saved models: `trend_index` refuses rows after the
+    """Fitting rows only, on the saved models: `trend_index` refuses rows after the
     window end, but arm A's calibration homes sit inside the window, so only the caller keeps them
     out. For every saved model with a trend, the sidecar's row count must equal the fitting rows of
     the window's last 24 months, recomputed from the arm's masks; for arm A that is fewer than all

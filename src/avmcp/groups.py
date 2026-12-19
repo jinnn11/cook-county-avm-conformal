@@ -1,4 +1,4 @@
-"""Evaluation groups that are fixed before the test year (spec 7.1; PREREGISTRATION.md 4.1).
+"""Evaluation groups that are fixed before the test year (PREREGISTRATION.md 4.1).
 
 Predicted-price deciles: one reference prediction for every method, arm B's trend-corrected yhat,
 with cut points from its predictions on arm B's calibration set (July-December of t-1). Test-year

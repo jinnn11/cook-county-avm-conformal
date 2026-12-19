@@ -1,4 +1,4 @@
-"""Figure 1 and the result plots (spec section 9), drawn from results/*.json only.
+"""Figure 1 and the result plots, drawn from results/*.json only.
 
     uv run python scripts/06_figures.py      # `make figures`; needs pdflatex and pdftoppm
 

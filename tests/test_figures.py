@@ -1,4 +1,4 @@
-"""Figure checks (spec 9). The numbers Figure 1's TikZ panel prints are the ones
+"""Figure checks. The numbers Figure 1's TikZ panel prints are the ones
 scripts/06_figures.py writes from results/, every figure exists as a PDF with a 300-dpi PNG, and
 the thumbnail is 1200 x 630. Building the figures needs pdflatex and pdftoppm, so the tests read
 the tracked files instead of drawing them again."""

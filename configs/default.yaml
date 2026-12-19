@@ -8,7 +8,7 @@ data:
   bucket: ccao-data-public-us-east-1
   region: us-east-1
   https_base: https://ccao-data-public-us-east-1.s3.amazonaws.com
-  # Pins from the spec (section 3.1), re-checked by HEAD before and after every fetch.
+  # Version pins, re-checked by HEAD before and after every fetch.
   files:
     2026:
       role: primary
@@ -45,7 +45,7 @@ filters:
   # Step 2: keep single-card, non-prorated parcels (a missing multi-card flag is dropped).
 
 validation_flag:
-  # The algorithmic outlier flag: any price reason in sv_outlier_reason1-3 (spec 3.3, 3.5).
+  # The algorithmic outlier flag: any price reason in sv_outlier_reason1-3 (DATA.md section 5).
   price_reasons:
     - Low price
     - High price

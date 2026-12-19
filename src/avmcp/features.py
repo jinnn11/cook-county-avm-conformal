@@ -114,7 +114,8 @@ def columns_to_read(upstream: list[str]) -> list[str]:
 
 
 def check_model_features(names: list[str], extra_allowed: tuple[str, ...] = ()) -> None:
-    """Raise unless every model input is whitelisted (spec 5.3, leakage guards 3 and 5).
+    """Raise unless every model input is whitelisted (PREREGISTRATION.md section 2.5: no excluded column, no
+    `acs5_*` column outside R11).
 
     Call at fit time on the model's feature names. `extra_allowed` admits the inputs of a
     robustness check: acs5_* columns (R11) or derived columns that are not upstream columns (R9's

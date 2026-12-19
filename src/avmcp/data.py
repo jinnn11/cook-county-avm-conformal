@@ -364,7 +364,7 @@ def _bucket_sizes(df: pd.DataFrame) -> dict[str, Any]:
 
 
 def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
-    """Data-contract facts about the file before the project's filters (spec section 3.3)."""
+    """Data-contract facts about the file before the project's filters."""
     price = df["meta_sale_price"].to_numpy(dtype=float)
     mc = df["ind_pin_is_multicard"].astype("boolean")
     doc = df["doc_id"]
@@ -504,7 +504,7 @@ def raw_summary(df: pd.DataFrame) -> dict[str, Any]:
 
 
 def sample_summary(df: pd.DataFrame, test_years: list[int]) -> dict[str, Any]:
-    """Counts for the filtered sample: per-year sizes and validated counts (spec section 3.3)."""
+    """Counts for the filtered sample: per-year sizes and validated counts."""
     algo = df["sv_algo_outlier"].to_numpy(dtype=bool)
     final = df["sv_is_outlier"].astype("boolean").fillna(False).to_numpy(dtype=bool)
     in_test = df["sale_year"].isin(test_years).to_numpy()

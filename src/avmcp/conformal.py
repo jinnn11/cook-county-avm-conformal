@@ -1,4 +1,4 @@
-"""Conformal interval methods (spec section 6.3; PREREGISTRATION.md section 3).
+"""Conformal interval methods (PREREGISTRATION.md section 3).
 
 Pure functions on scores and predictions in log price: nothing here reads data or fits a model.
 

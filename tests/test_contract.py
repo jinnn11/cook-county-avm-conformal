@@ -1,7 +1,7 @@
-"""Data contract for the pinned CCAO files (spec sections 3.1 and 3.3). Needs `make data`.
+"""Data contract for the pinned CCAO files (DATA.md sections 1 and 4). Needs `make data`.
 
-Expected values are typed in from the spec, which re-checked them against the file on
-2026-12-09; they are not read back from results/, so this is an independent check.
+Expected values were typed in by hand and checked against the file on 2026-12-09; they are
+not read back from results/, so this is an independent check.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def test_review_regime_2025(raw2026: pd.DataFrame, sample2026: pd.DataFrame) -> 
     assert rv["meta_sale_date"].max() <= pd.Timestamp("2025-10-31")
     assert round(100 * len(rv) / (raw2026["sale_year"] == 2025).sum(), 1) == 16.5
     assert rv["sv_outlier_reason"].astype(str).str.startswith("Review:").all()
-    # after the filters (spec 3.3): 188 of 907 algorithm-flagged sales carry the final label
+    # after the filters: 188 of 907 algorithm-flagged sales carry the final label
     # 'Valid Sale', and 587 algorithm-valid sales carry an outlier label
     s = sample2026[sample2026["sv_has_review"]]
     algo = s["sv_algo_outlier"].astype(bool)

@@ -1,5 +1,5 @@
 """Fill the generated blocks of MODEL_CARD.md from results/point_metrics.json, results/tuning.json
-and (the interval blocks, once Day 4 has written it) results/headline.json.
+and (the interval blocks, once scripts/04_evaluate.py has written it) results/headline.json.
 
     uv run python scripts/make_model_card.py      # by `make point` and `make report`
 

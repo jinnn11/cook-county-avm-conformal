@@ -135,9 +135,9 @@ features:
     - time_sale_day_of_week
     - time_sale_post_covid
 
-# Whitelisted columns the spec names as categoricals; the test checks they are all typed as
+# Whitelisted columns that must be categorical; the test checks they are all typed as
 # string/dictionary upstream, so the type rule above classifies them as categorical.
-spec_named_categoricals:
+required_categoricals:
   - loc_school_elementary_district_geoid
   - loc_school_secondary_district_geoid
   - loc_school_unified_district_geoid
@@ -336,8 +336,8 @@ never_read:
   - meta_pin10
   - meta_tieback_key_pin
 
-# Robustness R3: the basic point model. The pilot's exact 25 features are not recorded in the
-# build spec, so this set is fixed here, before any model is fitted: 2 coordinates, the sale day,
+# Robustness R3: the basic point model. The pilot's exact 25 features were not recorded, so
+# this set is fixed here, before any model is fitted: 2 coordinates, the sale day,
 # class, township and 20 characteristics. All are in the whitelist above.
 basic_model:
   - loc_latitude

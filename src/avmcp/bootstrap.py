@@ -1,4 +1,4 @@
-"""Paired block bootstrap (spec section 7.3; PREREGISTRATION.md section 6).
+"""Paired block bootstrap (PREREGISTRATION.md section 6).
 
 A block is one neighbourhood in one sale month of a test year (primary), or one neighbourhood in a
 whole test year (the coarser sensitivity check). Each replicate draws, within every stratum (test
@@ -9,7 +9,7 @@ Every statistic is computed from the same draws, so differences between methods 
 robustness variant and the primary run on the same sales) are paired. The draws depend only on the
 config seed, a purpose string and the stratum, so a rerun on any machine gives the same replicates.
 
-Fast path (spec 7.3): for each stratum, sum each value (sales, covered sales, misses below and
+Fast path: for each stratum, sum each value (sales, covered sales, misses below and
 above, log widths, interval scores) over the rows of each block and group, then multiply the
 replicates' block counts (replicates x blocks) by these sums (blocks x columns). Coverage, miss
 shares and mean widths are ratios of such sums. Medians are not sums: `weighted_median` takes row
@@ -219,7 +219,7 @@ def undefined_share(reps: np.ndarray) -> float:
 
 
 def clopper_pearson(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
-    """Exact binomial interval for k successes in n trials (the naive cross-check of spec 7.3)."""
+    """Exact binomial interval for k successes in n trials (the naive cross-check)."""
     if n <= 0:
         return float("nan"), float("nan")
     a = (1 - level) / 2

@@ -1,4 +1,4 @@
-"""Cross-check of the in-house conformal code against MAPIE and crepes (build spec 6.1 and 11.3).
+"""Cross-check of the in-house conformal code against MAPIE and crepes.
 
 On the same simulated scores, `avmcp.conformal` must give the same intervals as two independent
 libraries: split conformal against MAPIE (`SplitConformalRegressor`) and crepes

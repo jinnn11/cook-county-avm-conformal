@@ -1,4 +1,4 @@
-"""Ratio-study statistics against hand-computed values (spec 11.3).
+"""Ratio-study statistics against hand-computed values.
 
 During development the module was also checked against the worked example in the IAAO 2026
 standard (its Table 10.2: COD 24.65, PRD 0.993, PRB 0.1871 with 90% interval 0.0864 to 0.2878, VEI

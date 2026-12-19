@@ -420,7 +420,7 @@ def block_geography(d: dict) -> str:
 
 
 def block_trend() -> str:
-    """Quality-adjusted vs raw-median trend (spec 6.2 asks for the raw slope here as a check)."""
+    """Quality-adjusted vs raw-median trend (the raw slope is shown here as a check)."""
     path = RESULTS_DIR / "point_metrics.json"
     if not path.exists():
         return "Written by `make point` (results/point_metrics.json does not exist yet)."

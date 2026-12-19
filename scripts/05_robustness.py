@@ -1,4 +1,4 @@
-"""Robustness checks (spec section 8; PREREGISTRATION.md section 7 and Amendment 2): the
+"""Robustness checks (PREREGISTRATION.md section 7 and Amendment 2): the
 must-have checks R1, R2, R3, R4, R5, R8, R11 and R12, and with `--tier all` the optional R6, R9 and
 R10 (R7 is not run; docs/decisions.md 117).
 

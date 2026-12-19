@@ -1,5 +1,5 @@
 """Coverage, widths and interval scores by group, the paired block bootstrap and the
-pre-registered readouts H1-H4 (spec sections 4.2-4.3 and 7; PREREGISTRATION.md sections 4-6 and
+pre-registered readouts H1-H4 (PREREGISTRATION.md sections 4-6 and
 its amendments).
 
     uv run python scripts/04_evaluate.py      # `make evaluate`

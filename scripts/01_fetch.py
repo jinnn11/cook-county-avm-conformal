@@ -3,7 +3,7 @@
     uv run python scripts/01_fetch.py --year 2026
     uv run python scripts/01_fetch.py --year 2025
 
-Steps (spec section 3.2):
+Steps:
  0. HEAD the pinned object and compare ETag, Content-Length and x-amz-version-id with
     configs/default.yaml; abort on any difference (unless --allow-new-version).
  1. Read only the whitelisted features, the target and sale date, the two ID columns, the
@@ -220,7 +220,7 @@ def main() -> int:
     sample = (
         df.loc[df["in_sample"].to_numpy()].drop(columns=list(keep.columns)).reset_index(drop=True)
     )
-    # step 3 of the spec's filters is an assertion: each hashed document appears once
+    # step 3 of the filters is an assertion: each hashed document appears once
     assert sample["doc_id"].notna().all(), "filtered sample has rows without a document number"
     assert sample["doc_id"].is_unique, "a document appears more than once after the filters"
     for c in ("pin_id", "pin_bucket", "doc_bucket"):

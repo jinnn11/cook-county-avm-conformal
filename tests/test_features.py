@@ -1,4 +1,5 @@
-"""Column whitelist (spec 3.5) and leakage guards 3 and 5 (spec 5.3)."""
+"""Column whitelist and its leakage guards (PREREGISTRATION.md section 2.5: no excluded column,
+no `acs5_*` column outside R11)."""
 
 from __future__ import annotations
 
@@ -79,13 +80,13 @@ def test_categoricals_follow_upstream_types() -> None:
     s26 = F.load_upstream_schema(2026)
     s25 = F.load_upstream_schema(2025)
     cats = F.categorical_features(s26)
-    assert set(F.spec()["spec_named_categoricals"]) <= set(cats)
+    assert set(F.spec()["required_categoricals"]) <= set(cats)
     assert cats == F.categorical_features(s25)
     assert len(cats) + len(F.numeric_features(s26)) == 113
 
 
 def _saved_model_feature_names() -> list[tuple[Path, list[str]]]:
-    """feature_names from LightGBM text models saved under data/models (none before Day 2)."""
+    """feature_names from LightGBM text models saved under data/models (none before the point models are fitted)."""
     out = []
     for path in sorted(MODEL_DIR.glob("**/*.txt")):
         with open(path) as f:
@@ -99,7 +100,7 @@ def _saved_model_feature_names() -> list[tuple[Path, list[str]]]:
 
 
 def test_saved_models_use_only_whitelisted_columns() -> None:
-    """Every saved model (Day 2 on) is LightGBM text under data/models and uses only whitelisted
+    """Every saved model is LightGBM text under data/models and uses only whitelisted
     inputs; R11 models may add acs5_* columns and R9 models a derived (non-upstream) column."""
     other = sorted(p for p in MODEL_DIR.rglob("*") if p.suffix in NON_TEXT_MODEL_SUFFIXES)
     assert not other, f"save models as LightGBM text (.txt) under data/models: {other[:3]}"

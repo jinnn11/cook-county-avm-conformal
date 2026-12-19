@@ -16,7 +16,7 @@ ratio = predicted value / sale price, both in dollars. Written from the standard
   median ratio, and the two are combined in quadrature.
 
 Acceptable ranges for improved residential property in the 2026 standard (docs/prior_work.md):
-COD 5.0-15.0 (the spec's check is COD <= 15 for older or more varied stock), PRD 0.98-1.03, PRB
+COD 5.0-15.0 (the project checks COD <= 15, the bound for older or more varied stock), PRD 0.98-1.03, PRB
 -0.05 to 0.05, VEI -10% to 10% (outside that range a VEI still passes if its confidence interval
 overlaps the range). The standard's own examples use 90% two-sided intervals; so does this module.
 """

@@ -1,4 +1,4 @@
-"""Point models on the rolling origins (spec sections 5.1 and 6.2; PREREGISTRATION.md 2.1-2.4).
+"""Point models on the rolling origins (PREREGISTRATION.md 2.1-2.4).
 
     uv run python scripts/02_point_models.py --tune      # `make tune`: the 2020 origin only
     uv run python scripts/02_point_models.py             # `make point`: fits for 2021-2025
@@ -358,7 +358,8 @@ def run_origin(data: Data, t: int, settings: dict[str, Any], names: tuple[str, .
 
 
 def check_origin(data: Data, o: P.Origin, masks: dict, test: np.ndarray) -> None:
-    """Leakage guards 1 and 2 on the real rows (also covered by tests/test_splits.py)."""
+    """The split guards of PREREGISTRATION.md section 2.5 (disjoint PIN sets in arm A, ordered
+    dates in arm B) on the real rows (also covered by tests/test_splits.py)."""
     d = data.dates
     pins = data.df["pin_bucket"].to_numpy()
     a, b = masks["a"], masks["b"]

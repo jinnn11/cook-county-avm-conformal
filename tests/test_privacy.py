@@ -1,4 +1,4 @@
-"""Privacy rules (spec 3.4, 11.3), as far as a test can check them.
+"""Privacy rules (DATA.md section 2), as far as a test can check them.
 
 What these tests assert:
 - no interim table holds a name, address or raw-ID column, and the IDs are 64-bit hashes
@@ -222,7 +222,7 @@ def test_per_sale_list_guard() -> None:
 
 
 DEMO_DATA = ROOT / "docs" / "data"
-DEMO_MIN_N = 300  # spec 10: groups with fewer test sales are hidden
+DEMO_MIN_N = 300  # groups with fewer test sales are hidden
 COVERAGE_ROW_KEYS = {"group", "n", "coverage", "ci", "below", "above", "width"}
 PROFILE_KEYS = {"township", "size", "age", "bldg_sf", "year_built", "pred", "decile"}
 

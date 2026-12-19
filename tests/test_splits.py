@@ -1,4 +1,4 @@
-"""Salt-independent split keys (docs/decisions.md 29) and the rolling-origin guards (spec 5.3).
+"""Salt-independent split keys (docs/decisions.md 29) and the rolling-origin guards (PREREGISTRATION.md section 2.5).
 
 Fast tests use synthetic IDs and dates; tests marked slow check the fetched file and the saved
 models, and tests/test_contract.py checks the split buckets of the fetched files.
@@ -95,7 +95,7 @@ def test_content_fingerprint_ignores_the_salt_but_not_the_content() -> None:
     assert D.content_fingerprint(regrouped) != D.content_fingerprint(a)
 
 
-# ------------------------------------------------------------- rolling origins (Day 2)
+# ------------------------------------------------------------- rolling origins
 
 
 @pytest.mark.parametrize("t", [2020, 2021, 2022, 2023, 2024, 2025])

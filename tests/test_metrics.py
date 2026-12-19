@@ -1,4 +1,4 @@
-"""Interval score, relative width, miss directions and group aggregation (spec 11.3)."""
+"""Interval score, relative width, miss directions and group aggregation."""
 
 from __future__ import annotations
 

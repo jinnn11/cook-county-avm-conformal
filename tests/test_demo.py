@@ -1,4 +1,4 @@
-"""The static demo in docs/ (spec 10), checked without a browser.
+"""The static demo in docs/, checked without a browser.
 
 - docs/app.js and the Node runner parse (`node --check`);
 - every file the page loads exists: the scripts and style sheet in index.html, the vendored chart
@@ -7,7 +7,7 @@
 - for three sample selections in each tab, what the page would show (app.js's view functions run
   in Node by tests/demo_views.js) equals a Python recomputation from results/ and the data files:
   every displayed number and every formatted string;
-- the page carries the spec's footer.
+- the page carries its footer (no records, data credit, not a valuation).
 
 Node is needed for the view checks; they are skipped where it is missing.
 """

@@ -1,4 +1,4 @@
-"""Conformal methods on simulated data (spec 11.3): finite-sample coverage of SCP, NCP and CQR,
+"""Conformal methods on simulated data: finite-sample coverage of SCP, NCP and CQR,
 per-group coverage of Mondrian, the weighted quantile against brute force, TCP weights and the
 registered monthly ACI update (hand example, clipping, lag, long-run miss rate under drift)."""
 

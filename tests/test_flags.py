@@ -1,4 +1,4 @@
-"""The algorithmic validation flag (spec 3.3, 3.5, leakage guard 7).
+"""The algorithmic validation flag (DATA.md section 5; PREREGISTRATION.md section 2.5).
 
 Fast tests use small synthetic frames; tests marked slow check the pinned files.
 """

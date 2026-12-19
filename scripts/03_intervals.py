@@ -1,4 +1,4 @@
-"""Conformal intervals on the rolling origins (spec section 6.3; PREREGISTRATION.md section 3).
+"""Conformal intervals on the rolling origins (PREREGISTRATION.md section 3).
 
     uv run python scripts/03_intervals.py --tune   # part of `make tune`: ACI gamma and TCP rho
     uv run python scripts/03_intervals.py          # `make intervals`: every method for 2021-2025

@@ -1,4 +1,4 @@
-"""The paired block bootstrap (spec 11.3): the same seed gives the same draws, blocks are
+"""The paired block bootstrap: the same seed gives the same draws, blocks are
 resampled whole within each stratum, pooled sums add the strata, and pairing two methods on the
 same draws gives a smaller standard error for their difference than independent draws do."""
 

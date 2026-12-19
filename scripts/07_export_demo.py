@@ -1,4 +1,4 @@
-"""Data for the static demo in docs/ (spec section 10): aggregates and synthetic profiles only.
+"""Data for the static demo in docs/: aggregates and synthetic profiles only.
 
     uv run python scripts/07_export_demo.py      # `make demo`; needs data/interim and data/models
 
@@ -41,7 +41,7 @@ from avmcp import groups as G
 from avmcp import point as P
 
 DOCS_DATA = ROOT / "docs" / "data"
-MIN_N = 300  # spec 10: groups with fewer test sales are hidden
+MIN_N = 300  # groups with fewer test sales are hidden
 ORIGIN = 2025
 VALUATION = pd.Timestamp("2025-07-01")
 PERIODS = ("pooled", "2021", "2022", "2023", "2024", "2025")

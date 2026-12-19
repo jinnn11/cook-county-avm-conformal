@@ -1,4 +1,4 @@
-"""Evaluation frame, groups and the pre-registered readouts (spec 4.2-4.3, 7.1-7.3;
+"""Evaluation frame, groups and the pre-registered readouts (
 PREREGISTRATION.md sections 4-6 and its amendments).
 
 - `build_eval_frame` joins each test sale's intervals (data/intervals) with the groups fixed before

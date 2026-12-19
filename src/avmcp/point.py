@@ -1,6 +1,6 @@
 """Rolling-origin windows, the feature matrix, LightGBM fits, time freezing and the trend correction.
 
-Spec sections 5.1, 5.2 and 6.2; PREREGISTRATION.md sections 2.1-2.4. Rules enforced here:
+PREREGISTRATION.md sections 2.1-2.4. Rules enforced here:
 
 - **Windows.** For test year t: training window 1 Jan t-4 to 31 Dec t-1 (validated sales only).
   Arm A splits it by PIN bucket (20% calibration, then a PIN-grouped 10% of the fitting portion for
@@ -446,7 +446,7 @@ def fit_fixed_rounds(X: pd.DataFrame, y: np.ndarray, rows: np.ndarray, params: d
 
 
 def check_and_save(booster, path: Path, sidecar: dict[str, Any]) -> None:
-    """Check the inputs against the whitelist (leakage guards 3 and 5), then save as LightGBM text
+    """Check the inputs against the whitelist (PREREGISTRATION.md section 2.5), then save as LightGBM text
     with a JSON sidecar (rounds, rows, trend). data/models holds nothing else."""
     F.check_model_features(
         booster.feature_name(), extra_allowed=tuple(sidecar.get("extra_allowed", ()))
