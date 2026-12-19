@@ -33,7 +33,7 @@ Method names: SCP is split conformal, CQR conformalized quantile regression, MCP
 
 N = 18,615 sales in the cheapest decile and 22,117 in the most expensive. Registered rule: SCP-A's cheapest-decile coverage below 88.0% and a gap interval that excludes zero. CQR-B, which sizes each interval with quantile models, reverses the gap. By test year, SCP-A covers 55.6% to 64.4% of the cheapest decile.
 
-Most of SCP-A's shortfall is there before the market moves. The registered decomposition groups sales by deciles of arm A's own prediction, so its cheapest decile is not the table's: there, next-year coverage is 57.3% [55.2, 59.4]†, a shortfall of +32.7 [+30.6, +34.8]† points from 90.0%. Calibrated on half of arm A's held-out homes and scored on the other half, the same decile is covered 59.5% [58.3, 60.7]† inside the training window, so the spread of prices in that tier accounts for +30.5 [+29.3, +31.7]† points of the shortfall and market movement for +2.2 [-0.2, +4.6]† points (its interval includes zero). By test year, market movement ranges from -1.8 to +5.6 points, while the tier part stays between +28.7 and +32.6.
+The registered decomposition groups sales by deciles of arm A's own prediction, so its cheapest decile is not the table's: there, next-year coverage is 57.3% [55.2, 59.4]†, a shortfall of +32.7 [+30.6, +34.8]† points from 90.0%, and most of it is there before the market moves. Calibrated on half of arm A's held-out homes and scored on the other half, the same decile is covered 59.5% [58.3, 60.7]† inside the training window, so the wider spread of the model's errors in that tier (the registered tier-heteroscedasticity part) accounts for +30.5 [+29.3, +31.7]† points of the shortfall and market movement for +2.2 [-0.2, +4.6]† points (its interval includes zero). By test year, market movement ranges from -1.8 to +5.6 points, while the tier part stays between +28.7 and +32.6.
 
 ### H2, the cost of honesty: no method qualifies
 
@@ -56,7 +56,7 @@ Descriptive, not registered: the failure is not one bad decile-year. The same fi
 
 No method qualifies. Registered fallback framing: group-calibrated intervals still under-cover after market shifts; adaptive calibration (ACI-dec over MCP-dec) changes the worst decile-year coverage by +1.6 [+1.0, +2.0] points for a median width 1.031 [1.020, 1.036]† times as large.
 
-Leave-one-year-out check: the method is chosen by the same rule on the other four test years and scored on the held-out one; no method qualifies on any four years, so each choice is the method with the highest worst decile-year coverage there.
+Leave-one-year-out check: the method is chosen by the same rule on the other four test years and scored on the held-out one; no method qualifies on any four years, so each choice is the method with the highest worst decile-year coverage there. A worst-cell interval is that of the per-replicate minimum over the cells it ranges over (every decile-year in the table above, the held-out year's deciles in the one below), so the same cell can carry a different interval in the two tables.
 
 | Held-out year | Chosen on the other four | Its worst decile in the held-out year | Width vs SCP-A, held-out year |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Cheapest decile, pooled: what happens to coverage when the test set adds the sal
 | (b) price plus a non-market reason | 456 | -1.3 [-1.4, -1.1] |
 | (c) price plus only a supplementary reason | 836 | -2.5 [-2.8, -2.3]† |
 
-For SCP-A the change is detectable (registered: an interval that excludes zero); by test year it ranges from -5.1 to -3.5 points and is detectable in every year. The change is larger than every difference between the methods that cover at least 88.0% of the cheapest decile on validated sales (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec): judged on validated sales only, the choice between them matters less than the sample they are judged on. That holds pooled; by test year the smallest of the three changes is larger in three of the five years (in 2025 by less than a tenth of a point) and not in 2023 or 2024.
+For SCP-A the change is detectable (registered: an interval that excludes zero); by test year it ranges from -5.1 to -3.5 points and is detectable in every year. The change is larger than every difference between the methods that cover at least 88.0% of the cheapest decile on validated sales (CQR-B, MCP-dec, ACI-dec, NCP-B, MCQR-dec): judged on validated sales only, the choice between them matters less than the sample they are judged on. That holds pooled. By test year, even the smallest of the three methods' changes is larger than every between-method difference in three of the five years (in 2025 by less than a tenth of a point), but not in 2023 or 2024.
 
 ### H4, the repeat-sale effect: replicates
 
@@ -99,11 +99,11 @@ Repeat sales land above the interval (the model valued the home below its price)
 |---|---|---|
 | In arm A's fitting data (the model saw it) | 3,300 | 50.0% [46.9, 52.6]† |
 | Held out for calibration (the model never saw it) | 846 | 45.5% [42.0, 49.0] |
-| No earlier sale in the window (other sales) | 14,469 | 15.7% [14.6, 16.8]† |
+| No validated earlier sale in the window (other sales) | 14,469 | 15.7% [14.6, 16.8]† |
 
 Fitting minus calibration: +4.5 [+0.7, +8.2] points, so the registered reading is **anchoring supported**. By test year it ranges from -1.8 to +9.8 points, with an interval above zero in two of the five years (2022 and 2023): the pooled reading rests on the five years together. Post-hoc (not registered), 87.0% [76.2, 98.0] of the fitting-portion excess over the other sales remains when the model never saw the earlier sale: the model partly anchors to a home's earlier sale price, and that explains a small part of the repeat-sale effect. RESULTS.md splits it further by how recent the earlier sale was.
 
-Every conclusion above holds under every robustness check, must-have or optional, that re-reads it (see [Robustness](#robustness-checks)). The memorization reading depends on the split: under three other random calibration splits (the optional check R6, 500 draws), fitting minus calibration ranges from +3.6 to +8.4 points, and the registered reading is 'anchoring supported' under two of them and 'inconclusive' under the third; the post-hoc share of the fitting-portion excess that remains when the model never saw the earlier sale stays between 76.2% and 89.4% under all four splits.
+Every registered H1-H4 decision above holds under every robustness check, must-have or optional, that re-reads it (see [Robustness](#robustness-checks)). The memorization reading depends on the split: under three other random calibration splits (the optional check R6, 500 draws), fitting minus calibration ranges from +3.6 to +8.4 points, and the registered reading is 'anchoring supported' under two of them and 'inconclusive' under the third; the post-hoc share of the fitting-portion excess that remains when the model never saw the earlier sale stays between 76.2% and 89.4% under all four splits.
 
 ## Data
 
@@ -130,7 +130,7 @@ Next-year accuracy, validated sales pooled: RMSE of log price 0.300 (arm A) and 
 | 2025 | 34,798 | 23.3 | 23.2 | 1.092 | 1.093 | -0.124 | -0.123 |
 | 2021-2025 | 194,238 | 23.1 | 24.2 | 1.081 | 1.080 | -0.107 | -0.094 |
 
-COD is above the IAAO's upper bound in every test year for both arms, and every PRB interval lies below zero, so cheaper homes are valued at higher ratios of their sale price than dearer ones (regressivity). The project is about honest intervals, not about beating the assessor's own model; [MODEL_CARD.md](MODEL_CARD.md) has the full ratio study (with the VEI and intervals), accuracy by price tier and the basic-feature comparison.
+COD is above the IAAO's upper bound in every test year for both arms, and every PRB interval (90%, ordinary least squares, sales treated as independent) lies below zero: by the IAAO's value proxy, cheaper homes are valued at higher ratios of their sale price than pricier ones (regressivity), though grouped by predicted price the direction reverses. The project is about honest intervals, not about beating the assessor's own model; [MODEL_CARD.md](MODEL_CARD.md) has the full ratio study (with the VEI), accuracy by price tier and the basic-feature comparison.
 
 ## Interval methods
 
@@ -155,11 +155,11 @@ Every method is grouped by the same reference deciles (arm B's trend-corrected p
 - **Groups.** Predicted-price decile (one reference for every method), township, tract median-income quintile (one fixed ACS vintage), class group, validated vs flagged sales and repeat-sale status. Worst-group readouts count only groups with at least 300 test sales.
 - **Metrics.** Coverage, the shares of sales below and above the interval, worst-group coverage, the gap between the most expensive and the cheapest decile, median relative width and the interval score.
 - **Uncertainty.** A paired block bootstrap: a block is one neighbourhood in one sale month (7,648-8,155 blocks per test year), resampled within each test year; 2,000 replicates for H1-H4, 500 for median widths and 500 for the robustness checks, every method on the same draws. The registered sensitivity check repeats H1-H4 with neighbourhood x test-year blocks (839-842 per year). For SCP-A's ten deciles the month-block interval is 1.00 to 1.26 times as wide as a Clopper-Pearson interval that treats sales as independent, and the year-block interval 1.26 to 2.88 times: sales in one neighbourhood miss together. The bootstrap holds the fitted models and calibration quantiles fixed.
-- **Pre-registration.** Hypotheses, metrics, decision rules and fallback framings were committed before any model ([PREREGISTRATION.md](PREREGISTRATION.md), commit `e186ad0`). Two dated amendments follow: the first (commit `3bffe11`) before any model, the second (commit `1df7281`) after the point models and the first coverage table, before any R3 interval or coverage. RESULTS.md lists them and every departure.
+- **Pre-registration.** Hypotheses, metrics, decision rules and fallback framings were committed before any model of this project ([PREREGISTRATION.md](PREREGISTRATION.md), commit `e186ad0`); a rough pilot on the same test years, disclosed there, had suggested the H1, H2 and H4 patterns. Two dated amendments follow: the first (commit `3bffe11`) before any model, the second (commit `1df7281`) after the point models and the first coverage table, before any R3 interval or coverage. RESULTS.md lists them and every departure.
 
 ## Robustness checks
 
-Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on every built method, where holding means again no method qualifies), on 500 paired draws shared with the primary run. The optional checks R6, R10 and R9 were run after the must-have ones; R7 was not. RESULTS.md has every change with its interval.
+Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on every built method, where holding means again no method qualifies), on 500 paired draws shared with the primary run, with neighbourhood x month blocks only, so an interval here can be narrower than the †-marked one above. The optional checks R6, R10 and R9 were run after the must-have ones; R7 was not. RESULTS.md has every change with its interval.
 
 | Check | Tier | What changes | Reading |
 |---|---|---|---|
@@ -169,7 +169,7 @@ Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on
 | R4 | must | Other nominal levels: 80% and 95% | H1 gap at 0.80: holds; H1 gap at 0.95: holds |
 | R5 | must | Arm A's calibration split by sale instead of by home | H1, H2, H3, H4: all hold; splitting by sale left SCP-A's intervals slightly wider, not narrower: overall coverage +0.2 [+0.1, +0.3] points |
 | R6 | optional | Three other calibration splits for arm A | H1, H2, H3, H4: all hold; across the four splits SCP-A covers 60.4% to 60.8% of the cheapest decile; H4's memorization check reads 'anchoring supported' on the primary split and under two of the three others ('inconclusive' under the third) |
-| R7 | optional | The previous vintage of the data file | not run: it re-runs the whole pipeline on the other file (about half a day of compute) |
+| R7 | optional | The previous vintage of the data file | not run: skipped on an estimate of about half a day of compute made before the pipeline was timed (see [Reproduce](#reproduce)) |
 | R8 | must | Single-family and townhome vs small multi-unit classes (same models) | H1 within single-family and townhome: holds; H1 within small multi-unit (211, 212): holds |
 | R9 | optional | A one-year-lagged price index as a feature | H1, H2, H3, H4: all hold; next-year RMSE of log price, with the index vs without: 0.300 vs 0.300 (arm A) and 0.311 vs 0.311 (arm B); no method's pooled or cheapest-decile coverage moves by more than one point |
 | R10 | optional | All prior years as the training window | H1, H2, H3, H4: all hold; next-year RMSE of log price, all prior years vs four: 0.300 vs 0.300 (arm A) and 0.310 vs 0.311 (arm B); coverage moves by more than one point for SCP-A and TCP, the methods calibrated on arm A, whose held-out homes now come from every prior year (SCP-A's cheapest decile +2.2 [+1.9, +2.5] points) |
@@ -179,11 +179,11 @@ Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 on
 ## Limitations
 
 - **Sold homes are not a random sample of homes,** so the coverage here is coverage for homes that sell.
-- **Characteristics can be stale.** The assessor's records can miss renovations and other changes: the CCAO's human review of 2025 sales labelled 740 of the filtered sales `Major Characteristic Change` (in the analyst's answers, a major change to the home's characteristics or a change of its property class; [DATA.md](DATA.md), section 6).
+- **Characteristics can be stale.** The assessor's records can miss renovations and other changes: the CCAO's human review of 2025 sales labelled 740 of the filtered sales `Major Characteristic Change` (the final label whenever the CCAO's analyst reported a major change to the home's characteristics or a change of its property class; [DATA.md](DATA.md), section 6).
 - **The full feature set barely beats the basic one.** A year ahead, the 113-feature model's RMSE of log price is 0.300 against 0.304 for the 25-feature one (arm A, validated sales pooled), and its median absolute percentage error is slightly higher (14.9% vs 14.8%). R3 repeats the interval readouts with the basic model.
 - **Mild look-ahead in yearly joined features.** The ACS tract columns are excluded because they are joined by sale year, but school ratings, the distance to new construction and the CCAO's size flags are also yearly joins whose timing relative to a sale is unknown, so they can carry a little information from after a sale.
 - **Validation flags define the sample,** and the CCAO's validation regime changed for 2025 sales (human review). The primary flag is the algorithmic one in every year; R12 checks the final flag.
-- **ACI-dec learns from a flag set with hindsight.** It updates each tier from the misses of validated sales two months earlier, but the flags come from validation runs made after the sales, so it assumes the same flag would have been known in time. Scoring all sales with the same updates (H3) shows how it covers the sales it did not learn from.
+- **ACI-dec learns from a flag set with hindsight.** It updates each tier from the misses of validated sales two months earlier, but the flags come from validation runs made after the sales, so it assumes the same flag would have been known in time. Scoring all sales with the same updates (robustness check R1) shows how it covers the sales it did not learn from: pooled, 84.1% of all test sales in the cheapest decile against 88.9% of validated ones.
 - **The bootstrap holds the fitted models and calibration quantiles fixed,** so the intervals leave out the uncertainty of refitting. R6 measures one part, the calibration split: across four random splits, SCP-A's pooled cheapest-decile coverage ranges from 60.4% to 60.8%.
 - **Five test years are few market regimes,** and the forecasts assume that the window's trend continues into the test year.
 - **Research only, not a valuation.** Nothing here is an assessment, an appraisal or advice about a property.
@@ -224,7 +224,7 @@ Measured on a fresh clone of commit `2df4612` with no `data/` (2026-12-10; Apple
 | `make report` | 1.9 s |
 | Total | 70.1 min |
 
-All 25 results files of that run equal the committed ones byte for byte, apart from the timings in `results/runtime.json` (now that run's, with finer timings: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical. Since that run, only wording changed: note strings in `results/*.json`, the write-up, the labels of Figure 1 and the demo page (docs/decisions.md); every value the run compared is unchanged, but the run has not been repeated on the new files.
+All 25 results files the comparison covers equal the committed ones byte for byte; `results/runtime.json`, which holds wall-clock times, is left out of it and now holds that run's timings (with finer ones: the tuning grid, each test year's models). No other tracked file changed: the figures, the demo data, RESULTS.md, this README, MODEL_CARD.md and DATA.md it regenerated came out identical. Since that run, only wording changed: note strings in `results/*.json`, the write-up, the labels of Figure 1 and the demo page (docs/decisions.md); every value the run compared is unchanged, but the run has not been repeated on the new files.
 
 ## Demo
 

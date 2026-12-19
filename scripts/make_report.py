@@ -462,7 +462,7 @@ def answers(h: dict[str, Any], rob: dict[str, Any], opt: dict[str, Any] | None =
     else:
         h2_text = (
             f"No method keeps every predicted-price decile at {pct(h2['threshold'])} or more in "
-            f"all five test years. The best worst decile-year is {best['label']}'s "
+            f"all five test years. The highest worst decile-year is {best['label']}'s "
             f"{cov(best['worst_decile_year'])} (decile {best['worst_decile_year']['group']}, "
             f"{best['worst_decile_year']['period']}). Registered fallback framing: "
             "group-calibrated intervals still under-cover after market shifts; adaptive "
@@ -762,11 +762,17 @@ def h2_section(h: dict[str, Any], b: dict[str, Any]) -> list[str]:
         return f"{x:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
 
     best_tier = labels_of(h)[h2["best_tier_aware_method"]]
+    top_worst = max(h2["candidates"], key=lambda x: x["worst_decile_year"]["estimate"])
     best_text = (
         f"The best tier-aware method for the secondary readouts is the H2 winner, {best_tier}."
         if h2["winner"]
-        else f"With no winner, the best tier-aware method for the secondary readouts is "
-        f"{best_tier} (Amendment 1)."
+        else f"With no winner, the secondary readouts use {best_tier}, the default tier-aware "
+        "method set by Amendment 1"
+        + (
+            f" (a default, not a ranking: {top_worst['label']}'s worst decile-year is higher)."
+            if top_worst["method"] != h2["best_tier_aware_method"]
+            else "."
+        )
     )
     d1n = b["methods"]["scp_a"]["validated"]["pooled"]["by_decile"]
     is_rows = []
@@ -1513,6 +1519,7 @@ def secondary_section(
     cp_coarse = [r["width_ratio_coarse_block_to_clopper_pearson"] for r in cp]
     pa = pm["pooled_2021_2025"]["full_a"]["validated"]
     pb = pm["pooled_2021_2025"]["full_b"]["validated"]
+    prb_conf = f"{100 * pm['iaao']['confidence_for_prb_and_vei_intervals']:.0f}%"
     cods = (pa["cod"], pb["cod"])
     cod_text = (
         "above the IAAO's upper limit of 15"
@@ -1622,8 +1629,9 @@ def secondary_section(
         "**Point-model credibility** (details in [MODEL_CARD.md](MODEL_CARD.md)). Pooled "
         f"over the test years on validated sales, arm A's COD is {pa['cod']:.1f} and arm B's "
         f"{pb['cod']:.1f} (point values; {cod_text}), and the price-"
-        f"related bias PRB is {pa['prb']:.3f} [{pa['prb_ci'][0]:.3f}, {pa['prb_ci'][1]:.3f}] "
-        f"(arm A) and {pb['prb']:.3f} [{pb['prb_ci'][0]:.3f}, {pb['prb_ci'][1]:.3f}] (arm B): "
+        f"related bias PRB is {pa['prb']:.3f} ({prb_conf} OLS interval, sales treated as "
+        f"independent: [{pa['prb_ci'][0]:.3f}, {pa['prb_ci'][1]:.3f}]) (arm A) and "
+        f"{pb['prb']:.3f} ([{pb['prb_ci'][0]:.3f}, {pb['prb_ci'][1]:.3f}]) (arm B): "
         f"{prb_text}. The interval misses by decile are a different question (see the miss "
         "direction above).",
         "",
@@ -1692,7 +1700,14 @@ def robustness_section(
         "",
         "- **R1, validated vs all sales (= H3).** See H3 for the coverage on all sales. On all "
         "test sales SCP-A's gap is "
-        f"{diff(r['R1']['methods']['scp_a']['all_sales']['gap_top_minus_bottom'])} points.",
+        f"{diff(r['R1']['methods']['scp_a']['all_sales']['gap_top_minus_bottom'])} points. "
+        "ACI-dec, which updates each tier from validated sales only, covers "
+        f"{cov(r['R1']['methods']['aci_dec']['h3']['pooled']['bottom_decile']['all'])} of all "
+        "test sales in the cheapest decile against "
+        f"{cov(r['R1']['methods']['aci_dec']['h3']['pooled']['bottom_decile']['validated'])} of "
+        "validated ones (change "
+        f"{diff(r['R1']['methods']['aci_dec']['h3']['pooled']['bottom_decile']['change_all'])} "
+        "points).",
         "- **R2, trend correction off.** SCP-A overall "
         f"{chg('R2', 'scp_a', 'overall')}, cheapest decile {chg('R2', 'scp_a', 'bottom_decile')}; "
         f"CQR-B overall {chg('R2', 'cqr_b', 'overall')}, cheapest decile "
@@ -2278,14 +2293,15 @@ def readme_headline(
         f"{H(f'H1/scp_a/bottom_decile/yearly/{b_lo}/estimate', 'pct')} to "
         f"{H(f'H1/scp_a/bottom_decile/yearly/{b_hi}/estimate', 'pct')} of the cheapest decile.",
         "",
-        f"{most} of SCP-A's shortfall is there before the market moves. The registered "
-        "decomposition groups sales by deciles of arm A's own prediction, so its cheapest decile "
-        "is not the table's: there, next-year coverage is "
+        "The registered decomposition groups sales by deciles of arm A's own prediction, so its "
+        "cheapest decile is not the table's: there, next-year coverage is "
         f"{H(f'{dk}/next_year', 'cov_r')}, a shortfall of {H(f'{dk}/shortfall', 'diff_r')} points "
-        f"from {H('H1/decomposition/nominal', 'pct')}. Calibrated on half of arm A's held-out "
-        "homes and scored on the other half, the same decile is covered "
-        f"{H(f'{dk}/in_window', 'cov_r')} inside the training window, so the spread of prices in "
-        f"that tier accounts for {H(f'{dk}/tier_heteroscedasticity', 'diff_r')} points of the "
+        f"from {H('H1/decomposition/nominal', 'pct')}, and {most.lower()} of it is there before "
+        "the market moves. Calibrated on half of arm A's held-out homes and scored on the other "
+        f"half, the same decile is covered {H(f'{dk}/in_window', 'cov_r')} inside the training "
+        "window, so the wider spread of the model's errors in that tier (the registered "
+        "tier-heteroscedasticity part) accounts for "
+        f"{H(f'{dk}/tier_heteroscedasticity', 'diff_r')} points of the "
         f"shortfall and market movement for {H(f'{dk}/market_movement', 'diff_r')} "
         f"points{mm_zero}. By test year, market movement ranges from "
         f"{H(f'{yk}/{m_lo}/market_movement/estimate', 'pts')} to "
@@ -2419,7 +2435,10 @@ def readme_headline(
             "highest worst decile-year coverage there."
             if none_qualified
             else "."
-        ),
+        )
+        + " A worst-cell interval is that of the per-replicate minimum over the cells it ranges "
+        "over (every decile-year in the table above, the held-out year's deciles in the one "
+        "below), so the same cell can carry a different interval in the two tables.",
         "",
         *table(
             [
@@ -2479,14 +2498,15 @@ def readme_headline(
     by_year_cmp = ""
     if rel == "larger than every" and not_y:
         by_year_cmp = (
-            f" That holds pooled; by test year the smallest of the three changes is larger in "
+            " That holds pooled. By test year, even the smallest of the three methods' changes "
+            "is larger than every between-method difference in "
             f"{NUMBER_WORDS[len(larger_y)]} of the {NUMBER_WORDS[len(years)]} years"
             + (
                 f" (in {and_list([Y(p) for p in barely_y])} by less than a tenth of a point)"
                 if barely_y
                 else ""
             )
-            + f" and not in {or_list([Y(p) for p in not_y])}."
+            + f", but not in {or_list([Y(p) for p in not_y])}."
         )
     out += [
         f"### H3, the evaluation sample: {H('H3/methods/scp_a/bottom_decile/framing')}",
@@ -2575,7 +2595,7 @@ def readme_headline(
         for name, g in (
             ("In arm A's fitting data (the model saw it)", "fitting_portion"),
             ("Held out for calibration (the model never saw it)", "calibration_portion"),
-            ("No earlier sale in the window (other sales)", "other_sales"),
+            ("No validated earlier sale in the window (other sales)", "other_sales"),
         )
     ]
     out += [
@@ -2619,9 +2639,9 @@ def readme_headline(
         "must-have robustness check" if opt is None else "robustness check, must-have or optional,"
     )
     text = (
-        f"Every conclusion above holds under every {which} that re-reads it"
+        f"Every registered H1-H4 decision above holds under every {which} that re-reads it"
         if all_hold and opt_hold
-        else f"Not every conclusion above holds under every {which} that re-reads it"
+        else f"Not every registered H1-H4 decision above holds under every {which} that re-reads it"
     ) + " (see [Robustness](#robustness-checks))."
     if opt is not None and "R6" in opt["order_run"]:
         mem = [o for o in opt["other_readings"] if o["check"] == "R6"]
@@ -2781,11 +2801,20 @@ def readme_point(t: Trace, pm: dict[str, Any]) -> list[str]:
         if min(cods) > io["cod_max"]
         else "COD is within the IAAO's upper bound in some test years"
     )
+    conf = P("iaao/confidence_for_prb_and_vei_intervals", "pct0")
+    tiers = pm["pooled_by_decile"]
+    reverses = all(
+        tiers[m]["validated"][0]["median_ratio"] < tiers[m]["validated"][-1]["median_ratio"]
+        for m in ("full_a", "full_b")
+    )
     prb_text = (
-        "and every PRB interval lies below zero, so cheaper homes are valued at higher ratios of "
-        "their sale price than dearer ones (regressivity)"
+        f"and every PRB interval ({conf}, ordinary least squares, sales treated as independent) "
+        "lies below zero: by the IAAO's value proxy, cheaper homes are valued at higher ratios of "
+        "their sale price than pricier ones (regressivity)"
+        + (", though grouped by predicted price the direction reverses" if reverses else "")
         if all(hi < 0 for _, hi in prbs)
-        else "and the PRB intervals do not all lie below zero"
+        else f"and the PRB intervals ({conf}, ordinary least squares, sales treated as "
+        "independent) do not all lie below zero"
     )
     return [
         "## Point model",
@@ -2820,7 +2849,7 @@ def readme_point(t: Trace, pm: dict[str, Any]) -> list[str]:
         "",
         f"{cod_text}, {prb_text}. The project is about honest intervals, not about beating the "
         "assessor's own model; "
-        "[MODEL_CARD.md](MODEL_CARD.md) has the full ratio study (with the VEI and intervals), "
+        "[MODEL_CARD.md](MODEL_CARD.md) has the full ratio study (with the VEI), "
         "accuracy by price tier and the basic-feature comparison.",
         "",
     ]
@@ -2918,8 +2947,10 @@ def readme_evaluation(t: Trace) -> list[str]:
         "one neighbourhood miss together. The bootstrap holds the fitted models and calibration "
         "quantiles fixed.",
         "- **Pre-registration.** Hypotheses, metrics, decision rules and fallback framings were "
-        "committed before any model ([PREREGISTRATION.md](PREREGISTRATION.md), commit "
-        f"`{H('preregistration/commit')}`). Two dated amendments follow: the first (commit "
+        "committed before any model of this project ([PREREGISTRATION.md](PREREGISTRATION.md), "
+        f"commit `{H('preregistration/commit')}`); a rough pilot on the same test years, "
+        "disclosed there, had suggested the H1, H2 and H4 patterns. Two dated amendments follow: "
+        "the first (commit "
         f"`{H('preregistration/amendments/0/commit')}`) "
         f"{H('preregistration/amendments/0/when')}, the second (commit "
         f"`{H('preregistration/amendments/1/commit')}`) "
@@ -3108,8 +3139,8 @@ def readme_robustness(
             "R7",
             "optional",
             "The previous vintage of the data file",
-            "not run: it re-runs the whole pipeline on the other file (about half a day of "
-            "compute)",
+            "not run: skipped on an estimate of about half a day of compute made before the "
+            "pipeline was timed (see [Reproduce](#reproduce))",
         ],
         [
             "R8",
@@ -3144,7 +3175,8 @@ def readme_robustness(
         "Each check re-reads the conclusions it can change (H1, H3 and H4 on SCP-A; H2 "
         "on every built method, where holding means again no method qualifies), on "
         f"{t('robustness/summary.json', 'replicates', 'num')} paired draws shared with the "
-        "primary run. "
+        "primary run, with neighbourhood x month blocks only, so an interval here can be narrower "
+        "than the †-marked one above. "
         + (
             "The optional checks were not run. "
             if opt is None
@@ -3163,6 +3195,7 @@ def readme_limitations(t: Trace, opt: dict[str, Any] | None = None) -> list[str]
     P = partial(t, "point_metrics.json")
     pm = load("point_metrics.json")
     year = D("raw/validation/review/sale_years/0")
+    aci = "methods/aci_dec/h3/pooled/bottom_decile"
     return [
         "## Limitations",
         "",
@@ -3171,9 +3204,9 @@ def readme_limitations(t: Trace, opt: dict[str, Any] | None = None) -> list[str]
         "- **Characteristics can be stale.** The assessor's records can miss renovations and "
         f"other changes: the CCAO's human review of {year} sales labelled "
         f"{D('sample/review/final_label_counts/Major Characteristic Change', 'num')} of the "
-        "filtered sales `Major Characteristic Change` (in the analyst's answers, a major change "
-        "to the home's characteristics or a change of its property class; [DATA.md](DATA.md), "
-        "section 6).",
+        "filtered sales `Major Characteristic Change` (the final label whenever the CCAO's "
+        "analyst reported a major change to the home's characteristics or a change of its "
+        "property class; [DATA.md](DATA.md), section 6).",
         "- **The full feature set barely beats the basic one.** A year ahead, the "
         f"{P('feature_counts/full', 'num')}-feature model's RMSE of log price is "
         f"{P('pooled_2021_2025/full_a/validated/rmse_log', 'f3')} against "
@@ -3199,8 +3232,11 @@ def readme_limitations(t: Trace, opt: dict[str, Any] | None = None) -> list[str]
         "- **ACI-dec learns from a flag set with hindsight.** It updates each tier from the misses "
         "of validated sales two months earlier, but the flags come from validation runs made "
         "after the sales, so it assumes the same flag would have been known in time. Scoring "
-        "all sales with the same updates (H3) shows how it covers the sales it did not learn "
-        "from.",
+        "all sales with the same updates (robustness check R1) shows how it covers the sales it "
+        "did not learn from: pooled, "
+        f"{t('robustness/R1.json', f'{aci}/all/estimate', 'pct')} of all test sales in the "
+        f"cheapest decile against {t('robustness/R1.json', f'{aci}/validated/estimate', 'pct')} "
+        "of validated ones.",
         "- **The bootstrap holds the fitted models and calibration quantiles fixed,** so the "
         "intervals leave out the uncertainty of refitting"
         + (
@@ -3302,9 +3338,10 @@ def reproduce_runs(t: Trace, h: dict[str, Any]) -> list[str]:
             *table(["Step", "Wall-clock time"], rows),
             "",
             (
-                f"All {X('comparison/files_compared', 'num')} results files of that run equal the "
-                "committed ones byte for byte, apart from the timings in `results/runtime.json` "
-                "(now that run's, with finer timings: the tuning grid, each test year's models)."
+                f"All {X('comparison/files_compared', 'num')} results files the comparison covers "
+                "equal the committed ones byte for byte; `results/runtime.json`, which holds "
+                "wall-clock times, is left out of it and now holds that run's timings (with finer "
+                "ones: the tuning grid, each test year's models)."
                 if same
                 else run_mismatches(X, cmp)
             )
