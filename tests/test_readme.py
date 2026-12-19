@@ -30,16 +30,18 @@ NAMES = (
     r"\bFigure 1\b",
     r"\b0[1-7]_[a-z_]+\.py\b",  # the pipeline scripts
     r"\bsection \d+\b",  # a section of DATA.md
+    r"https://jinnn11\.github\.io/cook-county-avm-conformal/",  # the live demo
+    r"github\.com/jinnn11/cook-county-avm-conformal",  # the repository
 )
 # The README's sections, in order.
 SECTIONS = (
+    "## Figure 1",
+    "## Why it matters",
     "## Headline results",
     "### H1,",
     "### H2,",
     "### H3,",
     "### H4,",
-    "## Figure 1",
-    "## Why it matters",
     "## Data",
     "## Point model",
     "## Interval methods",

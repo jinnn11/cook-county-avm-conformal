@@ -1009,3 +1009,9 @@ the change and its reason.
      changed, and `results/reproduce.json` still records the earlier fresh-clone run, as the
      README says. The machine descriptions in `results/reproduce.json` and `results/runtime.json`,
      which no pipeline step rewrites, were shortened by hand (no number changed).
+138. **README order.** Figure 1 and Why it matters now come before the headline tables, and the
+     opening states the question, the answer and a link to the live demo, so a reader on GitHub
+     sees the result, the figure and the reason on the first screen. The method abbreviations are
+     spelled out before the first table, and the opening gives the tier-aware method's width cost
+     in the cheapest tier next to its coverage. This replaces decision 115's placement of Figure 1;
+     its other choices stand.

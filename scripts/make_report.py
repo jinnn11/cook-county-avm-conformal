@@ -2036,6 +2036,7 @@ def optional_section(
 
 README = ROOT / "README.md"
 README_KEPT_FROM = "## Design decisions"
+DEMO_URL = "https://jinnn11.github.io/cook-county-avm-conformal/"
 OPEN, SEP, CLOSE = "", "", ""
 MARKED = re.compile(f"{OPEN}(\\d+){SEP}(.*?){CLOSE}", re.DOTALL)
 METHOD_NAMES = {
@@ -2127,45 +2128,57 @@ def candidate(h: dict[str, Any], method: str) -> int:
     return next(i for i, c in enumerate(h["H2"]["candidates"]) if c["method"] == method)
 
 
+def cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
 def readme_top(t: Trace, h: dict[str, Any]) -> list[str]:
     H = partial(t, "headline.json")
     h2 = h["H2"]
     lab = labels_of(h)
+    years = f"{H('test_years', 'first')}-{H('test_years', 'last')}"
     if h2["winner"] is None:
         best = h2["best_tier_aware_method"]
         i = candidate(h, best)
         tiers = (
-            f"{METHOD_NAMES[best]} ({lab[best]}) lifts the cheapest tenth to "
-            f"{H(f'H2/candidates/{i}/pooled_bottom_decile_coverage/estimate', 'pct')}, but no "
-            f"method keeps every price tier at {H('H2/threshold', 'pct')} or more in all five "
-            f"test years ({H('test_years', 'first')}-{H('test_years', 'last')})"
+            f"{cap(METHOD_NAMES[best])} ({lab[best]}) lifts the cheapest tenth to "
+            f"{H(f'H2/candidates/{i}/pooled_bottom_decile_coverage/estimate', 'pct')}, with "
+            "intervals there "
+            f"{H(f'H2/candidates/{i}/bottom_decile_width_ratio_to_scp_a/estimate', 'f3')} times "
+            "as wide as the split-conformal interval's, but no method keeps every price tier at "
+            f"{H('H2/threshold', 'pct')} or more in all five test years ({years})"
         )
     else:
         i = candidate(h, h2["winner"])
         tiers = (
-            f"{lab[h2['winner']]} keeps every price tier at {H('H2/threshold', 'pct')} or more in "
-            f"all five test years ({H('test_years', 'first')}-{H('test_years', 'last')}) with "
+            f"{cap(METHOD_NAMES[h2['winner']])} ({lab[h2['winner']]}) keeps every price tier at "
+            f"{H('H2/threshold', 'pct')} or more in all five test years ({years}) with "
             f"intervals {H(f'H2/candidates/{i}/width_ratio_to_scp_a/estimate', 'f3')} times as "
-            "wide as SCP-A's"
+            "wide as the split-conformal interval's overall"
         )
+    answer = (
+        "not with a standard interval"
+        if h["H1"]["decision"]["supported"]
+        else "roughly, even with a standard interval"
+    )
     return [
         "# Honest price intervals for a home-valuation model",
         "",
         BEGIN.replace("RESULTS.md", "README.md"),
         "",
-        f"A standard split-conformal {H('alpha', 'nominal')} interval around a LightGBM "
-        "home-value model for Cook County, Illinois, covers "
-        f"{H('H1/scp_a/overall/estimate', 'pct')} of next-year validated sales overall but only "
+        f"When a home-value model gives a {H('alpha', 'nominal')} price range, does the range "
+        f"hold the sale price {H('alpha', 'nominal')} of the time for cheap homes as well as "
+        f"expensive ones? For Cook County, Illinois: {answer}. A split-conformal "
+        f"{H('alpha', 'nominal')} interval around a LightGBM model covers "
+        f"{H('H1/scp_a/overall/estimate', 'pct')} of next-year validated sales overall, but only "
         f"{H('H1/scp_a/bottom_decile/estimate', 'pct')} in the cheapest tenth of predicted prices "
-        f"({H('H1/scp_a/top_decile/estimate', 'pct')} in the most expensive tenth); {tiers}.",
+        f"({H('H1/scp_a/top_decile/estimate', 'pct')} in the most expensive tenth). {tiers}. "
+        "[Headline results](#headline-results) gives each number with its "
+        f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} interval.",
         "",
         "Research code on public data from the Cook County Assessor's Office (CCAO), not a "
-        "valuation. Every number in this README is generated "
-        "from `results/*.json` by `scripts/make_report.py`, and `tests/test_readme.py` checks that "
-        "each one traces to a key there. More: [RESULTS.md](RESULTS.md) (every readout, by year, "
-        "with its keys), [MODEL_CARD.md](MODEL_CARD.md) (the point model), [DATA.md](DATA.md) "
-        "(the data) and [PREREGISTRATION.md](PREREGISTRATION.md) (the hypotheses and rules, "
-        "fixed before any model).",
+        f"valuation. [Live demo]({DEMO_URL}) · [Full results](RESULTS.md) · "
+        "[Model card](MODEL_CARD.md) · [Data](DATA.md) · [Pre-registration](PREREGISTRATION.md)",
         "",
     ]
 
@@ -2186,11 +2199,22 @@ def readme_headline(
         "origin per test year. Price tiers are deciles of the predicted price, with cut points "
         "from each origin's calibration predictions. Brackets hold "
         f"{B('settings/ci_level', 'pct0')} intervals of a paired block bootstrap "
-        f"({B('settings/replicates', 'num')} replicates; a block is one neighbourhood in one sale "
-        "month; every method uses the same draws). A † marks readouts where the registered check "
-        "with neighbourhood x test-year blocks gives a much wider interval (the rule: "
-        f"{H('bootstrap/coarse_rule')}); that interval is shown here, and RESULTS.md gives "
-        "both.",
+        f"({B('settings/replicates', 'num')} replicates, "
+        f"{B('settings/replicates_median_widths', 'num')} for median widths; a block is one "
+        "neighbourhood in one sale month; every method uses the same draws). A † marks readouts "
+        "where the registered check with neighbourhood x test-year blocks gives a much wider "
+        f"interval (the rule: {H('bootstrap/coarse_rule')}); that interval is shown here, and "
+        "RESULTS.md gives both. Every number in this README is generated from `results/*.json` "
+        "by `scripts/make_report.py`, and `tests/test_readme.py` checks that each one traces to "
+        "a key there.",
+        "",
+        "Method names: SCP is split conformal, CQR conformalized quantile regression, MCP "
+        "Mondrian conformal, ACI adaptive conformal inference (updated month by month in the test "
+        "year), TCP time-decay weighted conformal (on arm A), NCP normalized conformal and MCQR "
+        "Mondrian CQR. The suffix -A means the interval is calibrated on a random set of homes "
+        "held out of the training window (arm A), -B on the window's last months (arm B), and "
+        "-dec separately in each predicted-price decile (on arm B). "
+        "[Interval methods](#interval-methods) has the details.",
         "",
     ]
     # H1
@@ -2670,8 +2694,8 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
         f"predicted-price decile but {H('H1/scp_a/bottom_decile/estimate', 'pct')} in the "
         f"cheapest, and {c} Bars and whiskers in (b) and (c) are "
         f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} intervals of the neighbourhood x "
-        "month block bootstrap; where a † marks a readout above, the reported neighbourhood x "
-        "year interval is wider (RESULTS.md has both).",
+        "month block bootstrap; where a † marks a readout in the tables below, the reported "
+        "neighbourhood x year interval is wider (RESULTS.md has both).",
         "",
     ]
 
@@ -3345,12 +3369,12 @@ def readme_demo(t: Trace) -> list[str]:
     return [
         "## Demo",
         "",
-        "[docs/index.html](docs/index.html) is a static page with no server code and no "
-        "records. One tab explores coverage by method, test year and grouping (groups with fewer "
+        f"The [live demo]({DEMO_URL}) (source in [docs/](docs/)) is a static page with no "
+        "server code and no records. One tab explores coverage by method, test year and grouping (groups with fewer "
         f"than {t('coverage_grid.json', 'min_group_for_worst', 'num')} test sales are hidden, the "
         "same minimum as the worst-group readouts); the other shows each method's interval for "
-        "synthetic typical homes in each township, scored with the last origin's models. GitHub "
-        "Pages can serve it from `docs/` once the repository is public. To view it locally, run",
+        "synthetic typical homes in each township, scored with the last origin's models. To view "
+        "it locally, run",
         "",
         "```bash",
         "uv run python -m http.server --directory docs",
@@ -3414,9 +3438,9 @@ def readme_body(t: Trace) -> str:
     opt, ro = load_optional()
     lines = [
         *readme_top(t, h),
-        *readme_headline(t, h, rob, opt),
         *readme_figure(t, h),
         *readme_why(),
+        *readme_headline(t, h, rob, opt),
         *readme_data(t),
         *readme_point(t, pm),
         *readme_methods(t, h),
