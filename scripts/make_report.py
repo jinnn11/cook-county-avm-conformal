@@ -3290,10 +3290,6 @@ def readme_reproduce(t: Trace, h: dict[str, Any]) -> list[str]:
 # Results that changed after a recorded fresh-clone run, by the commit that run cloned; the note
 # drops out once results/reproduce.json records a run of a later commit.
 CHANGED_AFTER_RUN = {
-    "fcc8ba6": "Since that run, the corrections made after the second review added by-year "
-    "records to `results/headline.json` and redrew Figure 1 and `figures/validated_vs_all` "
-    "(docs/decisions.md); every value the run compared is unchanged, but the run has not yet been "
-    "repeated on the new files.",
     "2df4612": "Since that run, only wording changed: note strings in `results/*.json`, the "
     "write-up, the labels of Figure 1 and the demo page (docs/decisions.md); every value the run "
     "compared is unchanged, but the run has not been repeated on the new files.",
