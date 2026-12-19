@@ -56,8 +56,8 @@ claims to be the first to do anything; it states what this search found.
 No public work found audits conformal price-interval coverage **by predicted-price tier,
 time-forward across several years** on a **production assessor's training data**, separates the
 in-window and next-year parts of the gap, measures how the **assessor's validated-sales sample**
-changes coverage, or splits the misses by **repeat-sale status**. The README will say "we found
-no prior work that ..." with this file as the source, never "first".
+changes coverage, or splits the misses by **repeat-sale status**. The README never claims to be first: it names
+the closest applied work (Hjort et al.) and how this project differs, and links here.
 
 ## 2. IAAO Standard on Ratio Studies: edition check
 

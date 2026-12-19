@@ -865,7 +865,7 @@ changed.
      `runtime.json`, so the README's timings and the comparison describe one run. The clone's
      location is not recorded.
 
-### Reporting and the final review
+### Reporting and the final check
 
 124. **How R6's memorization readings are reported.** Under calibration seed 1 the memorization
      check reads "inconclusive" (fitting minus calibration +3.6 [-0.2, +7.4] points on the 500
@@ -876,7 +876,7 @@ changed.
      that remains when the model never saw the earlier sale (76.2% to 89.4%). That share stays high
      under every split while the anchoring reading does not, so summaries lead with it and do not
      present anchoring as a finding on its own.
-125. **Final claims review (step 6).** README.md, RESULTS.md, MODEL_CARD.md, DATA.md, the figure
+125. **Final check of the write-up (step 6).** README.md, RESULTS.md, MODEL_CARD.md, DATA.md, the figure
      captions and the demo text were read against `results/`. Changes: DATA.md's step-1 note
      expected the tract redraw to affect 2021 sales, but the new tract IDs appear among 2020 sales
      (54 IDs, 1,913 sales; `R9.json`, `new_tract_ids`), and it now says what R9 did; the README's
@@ -1004,7 +1004,7 @@ the change and its reason.
      are named, and the bootstrap note cites PREREGISTRATION.md section 6. The strings were
      changed in the scripts that write them, and `make intervals evaluate` and
      `scripts/05_robustness.py --tier all` (no refit) rewrote the results files; compared key by
-     key with the committed files, only the note, reason, disclosure and rule texts changed, and
+     key with the committed files, only the note, reason, disclosure, rule and amendment-description (`what`) texts changed, and
      `results/runtime.json` keeps the fresh-clone run's timings. No value, rule or threshold
      changed, and `results/reproduce.json` still records the earlier fresh-clone run, as the
      README says. The machine descriptions in `results/reproduce.json` and `results/runtime.json`,
