@@ -2043,8 +2043,11 @@ def optional_section(
 
 # ------------------------------------------------------------------------------------ README
 #
-# README.md is generated like RESULTS.md: everything from the title to the repo map comes from
-# readme_body(); the hand-written sections from "## Design decisions" to the end are kept. Every
+# README.md is generated like RESULTS.md: everything from the title to the end of "Results in more
+# detail" comes from readme_body(). It opens in plain language for a general reader (what was done,
+# what was found, why it matters), then "How it works", "Run it" and "Results in more detail" for
+# engineers, with the full technical sections folded into <details> blocks under them. The
+# hand-written sections from "## Design decisions" to the end are kept. Every
 # number in the generated part is handed out by a Trace, which wraps it in a marker naming its
 # results file, key and formatter; tests/test_readme.py re-reads each one from its key and checks
 # that nothing else in the README (kept sections included) is a number.
@@ -2116,6 +2119,11 @@ FORMATS: dict[str, Callable[[Any], str]] = {
     "level": lambda s: f"{100 * float(s):.0f}%",
     "duration": lambda s: f"{s:.1f} s" if s < 60 else f"{s / 60:.1f} min",
     "machine": runtime_machine,
+    # rounded forms for the plain-language opening
+    "thousand": lambda n: f"{round(int(n), -3):,}",
+    "minutes": lambda s: f"{s / 60:.0f} minutes",
+    "more": lambda x: f"{100 * (x - 1):.1f}%",
+    "head": lambda s: str(s).split(",")[0],
 }
 
 
@@ -2147,53 +2155,167 @@ def cap(s: str) -> str:
     return s[:1].upper() + s[1:]
 
 
+# The interval methods in plain words, for the README's opening and How it works.
+PLAIN_METHODS = {
+    "scp_a": "one range width for every home",
+    "scp_b": "one range width for every home, set on the window's last months",
+    "cqr_b": "ranges from models of the low and high ends of the price",
+    "mcp_dec": "a separate range width for each tenth of predicted prices",
+    "aci_dec": "per-tenth widths that update month by month",
+    "tcp": "one range width that weights recent errors more",
+    "ncp_b": "range widths scaled by how far off each estimate tends to be",
+    "mcqr_dec": "low- and high-end models corrected within each tenth",
+}
+
+
+def folded(summary: str, section: list[str]) -> list[str]:
+    """A README section folded under a one-line summary (GitHub shows <details> closed); the
+    summary replaces the section's own '## ' heading."""
+    body = section[2:] if section and section[0].startswith("## ") else section
+    while body and body[-1] == "":
+        body = body[:-1]
+    return ["<details>", f"<summary>{summary}</summary>", "", *body, "", "</details>", ""]
+
+
+def h4_reading(mem: dict[str, Any], effect: str) -> str:
+    """Decision 94's reading of the memorization check, said of `effect`."""
+    share = mem["bottom_decile"]["post_hoc"]["unseen_share_of_fitting_excess"]
+    size = "a small part" if 1 - share["estimate"] < 0.25 else "part"
+    if mem["decision"] == "anchoring supported" and share["ci"][0] > 0.5:
+        return (
+            "the model partly anchors to a home's earlier sale price, and that explains "
+            f"{size} of {effect}"
+        )
+    if share["ci"][0] > 0.5:
+        return f"most of {effect} does not depend on the model seeing that price"
+    return f"the data cannot rule out that anchoring to the earlier price explains much of {effect}"
+
+
 def readme_top(t: Trace, h: dict[str, Any]) -> list[str]:
+    """The first screen, for a reader who may not know machine learning: the question, what I
+    did, the main result and why it matters, the links, Figure 1 and the findings in plain
+    words. Numbers are rounded here; Results in more detail gives them exactly."""
     H = partial(t, "headline.json")
-    h2 = h["H2"]
-    lab = labels_of(h)
-    years = f"{H('test_years', 'first')}-{H('test_years', 'last')}"
-    if h2["winner"] is None:
-        best = h2["best_tier_aware_method"]
-        i = candidate(h, best)
-        tiers = (
-            f"{cap(METHOD_NAMES[best])} ({lab[best]}) lifts the cheapest tenth to "
-            f"{H(f'H2/candidates/{i}/pooled_bottom_decile_coverage/estimate', 'pct')}, with "
-            "intervals there "
-            f"{H(f'H2/candidates/{i}/bottom_decile_width_ratio_to_scp_a/estimate', 'f3')} times "
-            "as wide as the split-conformal interval's, but no method keeps every price tier at "
-            f"{H('H2/threshold', 'pct')} or more in all five test years ({years})"
+    D = partial(t, "data_2026.json")
+    h1, h2, h3, h4 = h["H1"], h["H2"], h["H3"], h["H4"]
+    nominal = H("alpha", "nominal")
+    on_target = abs(h1["scp_a"]["overall"]["estimate"] - (1 - h["alpha"])) < 0.005
+    held = (
+        f"Tested a year ahead, for each year from {H('test_years', 'first')} to "
+        f"{H('test_years', 'last')}, the ranges held for "
+        f"{H('H1/scp_a/overall/estimate', 'pct0')} of sales overall"
+        + (", right on target" if on_target else "")
+    )
+    low = H("H1/scp_a/bottom_decile/estimate", "pct0")
+    high = H("H1/scp_a/top_decile/estimate", "pct0")
+    if h1["decision"]["supported"]:
+        held += (
+            f", but for only {low} of sales in the tenth of homes the model valued lowest, "
+            f"against {high} in the tenth it valued highest."
         )
     else:
-        i = candidate(h, h2["winner"])
-        tiers = (
-            f"{cap(METHOD_NAMES[h2['winner']])} ({lab[h2['winner']]}) keeps every price tier at "
-            f"{H('H2/threshold', 'pct')} or more in all five test years ({years}) with "
-            f"intervals {H(f'H2/candidates/{i}/width_ratio_to_scp_a/estimate', 'f3')} times as "
-            "wide as the split-conformal interval's overall"
+        held += (
+            f", {low} in the tenth of homes the model valued lowest and {high} in the tenth it "
+            "valued highest."
         )
-    answer = (
-        "not with a standard interval"
-        if h["H1"]["decision"]["supported"]
-        else "roughly, even with a standard interval"
+
+    n_methods = NUMBER_WORDS[len(h2["candidates"])]
+    n_years = NUMBER_WORDS[len(h["test_years"])]
+    threshold = H("H2/threshold", "pct0")
+    best = h2["best_tier_aware_method"]
+    k = f"H2/candidates/{candidate(h, best)}"
+    reaches = (
+        h2["candidates"][candidate(h, best)]["pooled_bottom_decile_coverage"]["estimate"]
+        >= h2["threshold"]
     )
+    cost = (
+        f"- **{'Closing' if reaches else 'Narrowing'} the gap costs width.** Using "
+        f"{PLAIN_METHODS[best]} brings the cheapest tenth up to "
+        f"{H(f'{k}/pooled_bottom_decile_coverage/estimate', 'pct0')}, but its ranges there "
+        f"become about {H(f'{k}/bottom_decile_width_ratio_to_scp_a/estimate', 'f1')} times as "
+        "wide as the standard ones."
+    )
+    if h2["winner"] is None:
+        closest = max(h2["candidates"], key=lambda c: c["worst_decile_year"]["estimate"])
+        j = candidate(h, closest["method"])
+        years = (
+            f"- **No method held up in every year.** None of the {n_methods} methods I compared "
+            f"kept every price tier at {threshold} or better in all {n_years} test years. The "
+            f"closest still dropped to {H(f'H2/candidates/{j}/worst_decile_year/estimate', 'pct0')} "
+            "for one price tier in one year."
+        )
+    else:
+        w = candidate(h, h2["winner"])
+        years = (
+            f"- **One method held up in every year.** Of the {n_methods} methods I compared, the "
+            f"narrowest that kept every price tier at {threshold} or better in all {n_years} test "
+            f"years uses {PLAIN_METHODS[h2['winner']]}, with ranges "
+            f"{H(f'H2/candidates/{w}/width_ratio_to_scp_a/estimate', 'f1')} times as wide as the "
+            "standard ones overall."
+        )
+    pk = "H4/scp_a/by_definition/validated_sale_in_window/pooled"
+    resold = (
+        "In the cheapest tenth, homes that had also sold in the previous four years went for "
+        f"more than the top of their range {H(f'{pk}/repeat/above/estimate', 'pct0')} of the "
+        f"time, against {H(f'{pk}/other/above/estimate', 'pct0')} for other sales."
+    )
+    if h4["scp_a"]["replicates"]:
+        repeat = (
+            f"- **Homes that had sold before were the hardest case.** {resold} "
+            f"{cap(h4_reading(h4['memorization_check'], 'the gap'))}."
+        )
+    else:
+        repeat = f"- **Homes that had sold before were not clearly different.** {resold}"
+    k3 = "H3/methods/scp_a/bottom_decile"
+    b3 = h3["methods"]["scp_a"]["bottom_decile"]
+    moved = (
+        f"the cheapest tenth's coverage from {H(f'{k3}/validated/estimate', 'pct0')} to "
+        f"{H(f'{k3}/all/estimate', 'pct0')}."
+    )
+    if b3["framing"] == "detectable" and b3["change"]["estimate"] < 0:
+        sample = (
+            "- **The usual test flatters the result.** Valuation models are usually judged only "
+            "on sales that pass the assessor's validity checks. Adding back the sales those checks "
+            f"flag as outliers lowers {moved}"
+        )
+    else:
+        sample = (
+            "- **The test sample made no clear difference.** Adding the sales the assessor's "
+            f"validity checks flag as outliers moves {moved}"
+        )
+
     return [
-        "# Honest price intervals for a home-valuation model",
+        "# Honest price ranges for a home-value model",
         "",
         BEGIN.replace("RESULTS.md", "README.md"),
         "",
-        f"When a home-value model gives a {H('alpha', 'nominal')} price range, does the range "
-        f"hold the sale price {H('alpha', 'nominal')} of the time for cheap homes as well as "
-        f"expensive ones? For Cook County, Illinois: {answer}. A split-conformal "
-        f"{H('alpha', 'nominal')} interval around a LightGBM model covers "
-        f"{H('H1/scp_a/overall/estimate', 'pct')} of next-year validated sales overall, but only "
-        f"{H('H1/scp_a/bottom_decile/estimate', 'pct')} in the cheapest tenth of predicted prices "
-        f"({H('H1/scp_a/top_decile/estimate', 'pct')} in the most expensive tenth). {tiers}. "
-        "[Headline results](#headline-results) gives each number with its "
-        f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} interval.",
+        f"When a home-value model gives a {nominal} price range, the sale price should land "
+        f"inside it {nominal} of the time, for cheap homes as well as expensive ones. Using about "
+        f"{D('sample/rows', 'thousand')} Cook County (Chicago-area) home sales, I built a "
+        "LightGBM price model and added ranges with conformal prediction, a standard way to turn "
+        f"any model's estimates into ranges that hold on average. {held} Assessors and lenders "
+        "use models like this, and errors that fall hardest on cheaper homes are an old "
+        "fairness problem in property tax (regressivity).",
         "",
-        "Research code on public data from the Cook County Assessor's Office (CCAO), not a "
-        f"valuation. [Live demo]({DEMO_URL}) · [Full results](RESULTS.md) · "
-        "[Model card](MODEL_CARD.md) · [Data](DATA.md) · [Pre-registration](PREREGISTRATION.md)",
+        f"[Live demo]({DEMO_URL}) · [Full results](RESULTS.md) · [Model card](MODEL_CARD.md) · "
+        "[Data](DATA.md) · [Pre-registration](PREREGISTRATION.md)",
+        "",
+        "[![Figure 1: the year-ahead test design, coverage by price tier, and each method's "
+        "lowest coverage against its range width](figures/overview.png)](figures/overview.pdf)",
+        "",
+        "*Bottom left: how often the sale price landed inside its range, by tenth of predicted "
+        "price (the standard ranges are blue). Bottom right: each method's lowest coverage in "
+        "any tier and year, against its range width. Top: each year's model learns from the "
+        "four years before it.*",
+        "",
+        "## What I found",
+        "",
+        cost,
+        years,
+        repeat,
+        sample,
+        "",
+        "Research code on the Cook County Assessor's public data, not an official valuation.",
         "",
     ]
 
@@ -2229,7 +2351,7 @@ def readme_headline(
         "Mondrian CQR. The suffix -A means the interval is calibrated on a random set of homes "
         "held out of the training window (arm A), -B on the window's last months (arm B), and "
         "-dec separately in each predicted-price decile (on arm B). "
-        "[Interval methods](#interval-methods) has the details.",
+        "[How it works](#how-it-works) describes each method.",
         "",
     ]
     # H1
@@ -2566,20 +2688,7 @@ def readme_headline(
             )
         )
     )
-    share = mem["bottom_decile"]["post_hoc"]["unseen_share_of_fitting_excess"]
-    size = "a small part" if 1 - share["estimate"] < 0.25 else "part"
-    if mem["decision"] == "anchoring supported" and share["ci"][0] > 0.5:
-        reading = (
-            "the model partly anchors to a home's earlier sale price, and that explains "
-            f"{size} of the repeat-sale effect"
-        )
-    elif share["ci"][0] > 0.5:
-        reading = "most of the repeat-sale effect does not depend on the model seeing that price"
-    else:
-        reading = (
-            "the data cannot rule out that anchoring to the earlier price explains much of the "
-            "repeat-sale effect"
-        )
+    reading = h4_reading(mem, "the repeat-sale effect")
     rows = [
         [
             name,
@@ -2642,7 +2751,7 @@ def readme_headline(
         f"Every registered H1-H4 decision above holds under every {which} that re-reads it"
         if all_hold and opt_hold
         else f"Not every registered H1-H4 decision above holds under every {which} that re-reads it"
-    ) + " (see [Robustness](#robustness-checks))."
+    ) + " (see the robustness checks below)."
     if opt is not None and "R6" in opt["order_run"]:
         mem = [o for o in opt["other_readings"] if o["check"] == "R6"]
         same = [o for o in mem if o["holds"]]
@@ -2678,7 +2787,9 @@ def readme_headline(
     return out
 
 
-def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
+def figure_caption(t: Trace, h: dict[str, Any]) -> str:
+    """Figure 1's full caption, at the head of the headline results (the image opens the
+    README)."""
     H = partial(t, "headline.json")
     h2 = h["H2"]
     best = max(h2["candidates"], key=lambda c: c["worst_decile_year"]["estimate"])
@@ -2700,25 +2811,19 @@ def readme_figure(t: Trace, h: dict[str, Any]) -> list[str]:
             "or more in every test year with a median width "
             f"{H(f'H2/candidates/{w}/width_ratio_to_scp_a/estimate', 'f3')} times SCP-A's."
         )
-    return [
-        "## Figure 1",
-        "",
-        "[![Figure 1: the rolling-origin design, coverage by predicted-price decile, and "
-        "interval width against the worst decile-year](figures/overview.png)]"
-        "(figures/overview.pdf)",
-        "",
-        "**Figure 1.** (a) Two LightGBM point models per test year, one per calibration arm: arm A "
-        "holds a random set of homes out of the four-year training window, arm B the window's "
-        f"last months. (b) Pooled over {H('test_years', 'first')}-{H('test_years', 'last')}, "
-        "SCP-A (split conformal calibrated on arm A) covers "
-        f"{H('H1/scp_a/top_decile/estimate', 'pct')} of sales in the most expensive "
-        f"predicted-price decile but {H('H1/scp_a/bottom_decile/estimate', 'pct')} in the "
-        f"cheapest, and {c} Shaded bands in (b) and whiskers in (c) are "
-        f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} intervals of the neighbourhood x "
-        "month block bootstrap; where a † marks a readout in the tables below, the reported "
-        "neighbourhood x year interval is wider (RESULTS.md has both).",
-        "",
-    ]
+    return (
+        "**Figure 1** (top of the page). (a) Two LightGBM point models per test year, one per "
+        "calibration arm: arm A holds a random set of homes out of the four-year training "
+        "window, arm B the window's last months. (b) Pooled over "
+        f"{H('test_years', 'first')}-{H('test_years', 'last')}, SCP-A (split conformal "
+        f"calibrated on arm A) covers {H('H1/scp_a/top_decile/estimate', 'pct')} of sales in "
+        "the most expensive predicted-price decile but "
+        f"{H('H1/scp_a/bottom_decile/estimate', 'pct')} in the cheapest, and {c} Shaded bands "
+        f"in (b) and whiskers in (c) are {t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} "
+        "intervals of the neighbourhood x month block bootstrap; where a † marks a readout in "
+        "the tables below, the reported neighbourhood x year interval is wider (RESULTS.md has "
+        "both)."
+    )
 
 
 def readme_why() -> list[str]:
@@ -2960,7 +3065,19 @@ def readme_evaluation(t: Trace) -> list[str]:
 
 
 COUNT_WORDS = {0: "none", 1: "one", 2: "two", 3: "all three"}
-NUMBER_WORDS = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+NUMBER_WORDS = {
+    0: "none",
+    1: "one",
+    2: "two",
+    3: "three",
+    4: "four",
+    5: "five",
+    6: "six",
+    7: "seven",
+    8: "eight",
+    9: "nine",
+    10: "ten",
+}
 
 
 def optional_reread(opt: dict[str, Any], cid: str) -> str:
@@ -3140,7 +3257,7 @@ def readme_robustness(
             "optional",
             "The previous vintage of the data file",
             "not run: skipped on an estimate of about half a day of compute made before the "
-            "pipeline was timed (see [Reproduce](#reproduce))",
+            "pipeline was timed (see [Run it](#run-it))",
         ],
         [
             "R8",
@@ -3465,6 +3582,212 @@ def readme_repo() -> list[str]:
     ]
 
 
+def readme_how(t: Trace, h: dict[str, Any], pm: dict[str, Any]) -> list[str]:
+    """How it works: the pipeline in plain steps and the tools, with the data, point model,
+    interval methods and evaluation folded below."""
+    H = partial(t, "headline.json")
+    D = partial(t, "data_2026.json")
+    n_methods = NUMBER_WORDS[len(h["H2"]["candidates"])]
+    return [
+        "## How it works",
+        "",
+        f"- **Data.** About {D('sample/rows', 'thousand')} home sales from "
+        f"{D('sample/by_sale_year/#keys', 'first')} to {D('sample/by_sale_year/#keys', 'last')}, "
+        "from the training data the Cook County Assessor's Office publishes for its own model. "
+        "The file is read column by column, so names and addresses are never downloaded, and no "
+        "sale record is republished.",
+        "- **Price model.** For each test year, a LightGBM model learns the log sale price from "
+        f"{t('point_metrics.json', 'feature_counts/full')} features of the home, its location "
+        "and the sale date, using the four years before that year. It is my own model, built on "
+        "the assessor's public data; the assessor's own model is not evaluated here.",
+        "- **Price ranges.** Conformal prediction sets each range from the model's errors on "
+        f"sales it did not learn from, so that {H('alpha', 'nominal')} of new sales should land "
+        f"inside. I compared {n_methods} ways of doing this, from {PLAIN_METHODS['scp_a']} (the "
+        f"standard) to {PLAIN_METHODS['mcp_dec']}, {PLAIN_METHODS['aci_dec']}, and "
+        f"{PLAIN_METHODS['cqr_b']}.",
+        "- **Year-ahead test.** Each test year's ranges are scored on that year's sales, from "
+        f"{H('test_years', 'first')} to {H('test_years', 'last')}, as a model would be used: "
+        "overall, by tenth of predicted price, by township and local income, and for homes that "
+        "had sold before. A bootstrap that resamples whole neighbourhood-months gives the "
+        f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} intervals.",
+        "- **Checks.** I wrote down the hypotheses and pass/fail rules before fitting any model "
+        "([PREREGISTRATION.md](PREREGISTRATION.md), which also discloses an earlier rough "
+        "pilot), re-read every conclusion under robustness checks, and wrote tests for leakage "
+        "between training and test data, for the conformal code against two independent "
+        "libraries and for anything row-level in the repo.",
+        "",
+        "Built with Python, LightGBM, pandas, NumPy, SciPy, scikit-learn and matplotlib, with "
+        "MAPIE and crepes for cross-checks; pytest, ruff, uv and GitHub Actions for tests and CI; "
+        "Chart.js on GitHub Pages for the demo.",
+        "",
+        *folded("Data: source, filters and privacy", readme_data(t)),
+        *folded("Point model: features, training windows and accuracy", readme_point(t, pm)),
+        *folded(
+            f"Interval methods: the {n_methods} ways of setting the ranges", readme_methods(t, h)
+        ),
+        *folded(
+            "Evaluation: groups, metrics, bootstrap and pre-registration", readme_evaluation(t)
+        ),
+    ]
+
+
+def readme_run(t: Trace, h: dict[str, Any]) -> list[str]:
+    """Run it: the three commands most readers need, the fresh-clone run in one sentence, and the
+    full step list, the demo and the repository map folded below."""
+    out = [
+        "## Run it",
+        "",
+        "```bash",
+        "make setup   # install the locked environment with uv",
+        "make all     # fetch the data and rerun every step, from the models to this README",
+        "make test    # the fast tests that CI runs (no data needed)",
+        "```",
+        "",
+    ]
+    if (RESULTS_DIR / "reproduce.json").exists():
+        X = partial(t, "reproduce.json")
+        rep = load("reproduce.json")
+        cmp = rep["comparison"]
+        if not cmp["differing_files"] and not cmp["not_rewritten"]:
+            earlier = (
+                " (of an earlier commit; only wording has changed since)"
+                if rep["commit"] in CHANGED_AFTER_RUN
+                else ""
+            )
+            out += [
+                f"A full rerun from a fresh clone{earlier} took about "
+                f"{X('total_seconds', 'minutes')} on an {X('machine', 'head')}, and all "
+                f"{X('comparison/files_compared', 'num')} results files it compared came out "
+                "byte for byte the same.",
+                "",
+            ]
+    return [
+        *out,
+        *folded("Every step, what it needs and how long it took", readme_reproduce(t, h)),
+        *folded("Demo: what the live page shows and how it is checked", readme_demo(t)),
+        *folded("Repository map and tests", readme_repo()),
+    ]
+
+
+def readme_results(
+    t: Trace,
+    h: dict[str, Any],
+    rob: dict[str, Any],
+    r: dict[str, dict[str, Any]],
+    opt: dict[str, Any] | None,
+    ro: dict[str, dict[str, Any]] | None,
+) -> list[str]:
+    """Results in more detail: each registered hypothesis in a sentence or two with its exact
+    numbers, then the headline tables, robustness checks, limitations and prior work folded."""
+    H = partial(t, "headline.json")
+    h1, h2, h4 = h["H1"], h["H2"], h["H4"]
+    lab = labels_of(h)
+    n_years = NUMBER_WORDS[len(h["test_years"])]
+    d = h1["decomposition"]["bottom_decile_pooled"]
+    dk = "H1/decomposition/bottom_decile_pooled"
+    most = (
+        "Most"
+        if d["tier_heteroscedasticity"]["estimate"] > d["shortfall"]["estimate"] / 2
+        else "Part"
+    )
+    mm_lo, mm_hi = d["market_movement"]["ci"]
+    h1_line = (
+        f"- **H1, the coverage gap: {'supported' if h1['decision']['supported'] else 'not supported'}.** "
+        "The standard split-conformal ranges (SCP-A) cover "
+        f"{H('H1/scp_a/overall/estimate', 'pct')} of sales overall, "
+        f"{H('H1/scp_a/bottom_decile/estimate', 'pct')} in the cheapest tenth of predicted prices "
+        f"and {H('H1/scp_a/top_decile/estimate', 'pct')} in the priciest. In the registered "
+        f"decomposition, {most.lower()} of the cheapest tenth's shortfall is there before the "
+        "market moves: it comes from the model's "
+        "errors being more spread out for cheaper homes, while market movement adds "
+        f"{H(f'{dk}/market_movement/estimate', 'pts')} points"
+        + (" (an interval that includes zero)." if mm_lo <= 0 <= mm_hi else ".")
+    )
+    best = h2["best_tier_aware_method"]
+    i = candidate(h, best)
+    if h2["winner"] is None:
+        closest = max(h2["candidates"], key=lambda c: c["worst_decile_year"]["estimate"])
+        j = candidate(h, closest["method"])
+        fb = "H2/fallback_framing/aci_dec_vs_mcp_dec"
+        h2_line = (
+            f"- **H2, the cost of honesty: {H('H2/decision')}.** No method keeps every tenth at "
+            f"{H('H2/threshold', 'pct')} or more in all {n_years} test years; the closest, "
+            f"{closest['label']}, reaches {H(f'H2/candidates/{j}/worst_decile_year/estimate', 'pct')} "
+            f"in its worst tier and year. {cap(METHOD_NAMES[best])} ({lab[best]}) lifts the cheapest "
+            f"tenth to {H(f'H2/candidates/{i}/pooled_bottom_decile_coverage/estimate', 'pct')} "
+            "with ranges there "
+            f"{H(f'H2/candidates/{i}/bottom_decile_width_ratio_to_scp_a/estimate', 'f2')} times "
+            "as wide as SCP-A's. The registered fallback compares MCP-dec with its "
+            "month-by-month update (ACI-dec): coverage in the worst tier and year changes by "
+            f"{H(f'{fb}/worst_decile_year_points/estimate', 'pts')} points for "
+            f"{H(f'{fb}/median_rel_width_ratio/estimate', 'more')} more median width."
+        )
+    else:
+        w = candidate(h, h2["winner"])
+        h2_line = (
+            f"- **H2, the cost of honesty: {H('H2/decision')}.** {lab[h2['winner']]} keeps every "
+            f"tenth at {H('H2/threshold', 'pct')} or more in all {n_years} test years with a "
+            f"median width {H(f'H2/candidates/{w}/width_ratio_to_scp_a/estimate', 'f2')} times "
+            "SCP-A's."
+        )
+    k3 = "H3/methods/scp_a/bottom_decile"
+    h3_line = (
+        f"- **H3, the evaluation sample: {H(f'{k3}/framing')}.** Adding the sales the "
+        "algorithmic flag marks as outliers moves SCP-A's coverage of the cheapest tenth from "
+        f"{H(f'{k3}/validated/estimate', 'pct')} to {H(f'{k3}/all/estimate', 'pct')} "
+        f"({H(f'{k3}/change/estimate', 'pts')} points)."
+    )
+    pk = "H4/scp_a/by_definition/validated_sale_in_window/pooled"
+    mk = "H4/memorization_check/bottom_decile"
+    h4_line = (
+        "- **H4, the repeat-sale effect: "
+        f"{'replicates' if h4['scp_a']['replicates'] else 'does not replicate'}.** In the "
+        "cheapest tenth, sales of homes with an earlier validated sale in the training window "
+        f"land above SCP-A's range {H(f'{pk}/repeat/above/estimate', 'pct')} of the time, against "
+        f"{H(f'{pk}/other/above/estimate', 'pct')} for other sales, and "
+        f"{H(f'{mk}/calibration_portion/above/estimate', 'pct')} when the model never saw the "
+        f"earlier sale: {h4_reading(h4['memorization_check'], 'the repeat-sale effect')}."
+    )
+    all_hold = all(v["holds_under_every_check_that_tests_it"] for v in rob["conclusions"].values())
+    opt_hold = opt is None or all(
+        ok for v in opt["conclusions"].values() for ok in v["by_check"].values()
+    )
+    hl = readme_headline(t, h, rob, opt)
+    return [
+        "## Results in more detail",
+        "",
+        "I registered four hypotheses, H1-H4, before fitting any model. The numbers below are "
+        f"pooled over the test years {H('test_years', 'first')}-{H('test_years', 'last')} on "
+        "validated sales (those the assessor's algorithmic check does not flag as outliers). The "
+        "folded sections give each with its "
+        f"{t('bootstrap_ci.json', 'settings/ci_level', 'pct0')} interval, and "
+        "[RESULTS.md](RESULTS.md) has every table.",
+        "",
+        h1_line,
+        h2_line,
+        h3_line,
+        h4_line,
+        "",
+        (
+            "Every registered decision holds under every robustness check that re-reads it."
+            if all_hold and opt_hold
+            else "Not every registered decision holds under every robustness check that "
+            "re-reads it; the robustness section below says which."
+        ),
+        "",
+        *folded(
+            "Headline results: H1-H4 with their intervals, and Figure 1's full caption",
+            [hl[0], hl[1], figure_caption(t, h), "", *hl[2:]],
+        ),
+        *folded(
+            "Robustness checks: what each one changes and whether the conclusions hold",
+            readme_robustness(t, h, rob, r, opt, ro),
+        ),
+        *folded("Limitations", readme_limitations(t, opt)),
+        *folded("Why it matters, and how this relates to earlier work", readme_why()),
+    ]
+
+
 def readme_body(t: Trace) -> str:
     h = load("headline.json")
     pm = load("point_metrics.json")
@@ -3473,18 +3796,9 @@ def readme_body(t: Trace) -> str:
     opt, ro = load_optional()
     lines = [
         *readme_top(t, h),
-        *readme_figure(t, h),
-        *readme_why(),
-        *readme_headline(t, h, rob, opt),
-        *readme_data(t),
-        *readme_point(t, pm),
-        *readme_methods(t, h),
-        *readme_evaluation(t),
-        *readme_robustness(t, h, rob, r, opt, ro),
-        *readme_limitations(t, opt),
-        *readme_reproduce(t, h),
-        *readme_demo(t),
-        *readme_repo(),
+        *readme_how(t, h, pm),
+        *readme_run(t, h),
+        *readme_results(t, h, rob, r, opt, ro),
         END,
         "",
     ]

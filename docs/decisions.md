@@ -1020,3 +1020,21 @@ the change and its reason.
      spelled out before the first table, and the opening gives the tier-aware method's width cost
      in the cheapest tier next to its coverage. This replaces decision 115's placement of Figure 1;
      its other choices stand.
+
+## 2026-12-22 (README for a general reader)
+
+139. **README for a general reader.** The README now opens for a reader who may not know machine
+     learning: a plain title, four sentences (the question, what I did, the main result and why
+     it matters), the links, Figure 1 with a one-line caption, four findings in plain words with
+     rounded numbers, and the note that this is research code, not a valuation. How it works (the
+     pipeline in plain steps and the tools), Run it (three commands and the fresh-clone run in one
+     sentence) and Results in more detail (each hypothesis with its exact numbers) follow. The
+     earlier technical sections keep their content but are folded into `<details>` blocks under
+     those three sections, so every traced number stays in the README and `tests/test_readme.py`
+     still re-reads them all; Figure 1's full caption heads the folded headline results. The
+     rounded numbers come from results keys like every other number, through four new formatters
+     (`thousand`, `minutes`, `more`, `head`). The hand-written sections are now Design decisions,
+     Data and license (formerly Attribution and license) and Author. The test's expected outline
+     lists the new headings and the folded sections' summary lines; its other checks are
+     unchanged. Decision 94's reading of the memorization check now comes from one helper, which
+     the opening and the H4 section share. This replaces decision 138's order; no value changed.

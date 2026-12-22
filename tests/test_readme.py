@@ -33,26 +33,32 @@ NAMES = (
     r"https://jinnn11\.github\.io/cook-county-avm-conformal/",  # the live demo
     r"github\.com/jinnn11/cook-county-avm-conformal",  # the repository
 )
-# The README's sections, in order.
+# The README's sections, in order: Figure 1, the headings, and the folded sections by their
+# <summary> line.
 SECTIONS = (
-    "## Figure 1",
-    "## Why it matters",
-    "## Headline results",
+    "[![Figure 1:",
+    "## What I found",
+    "## How it works",
+    "<summary>Data:",
+    "<summary>Point model:",
+    "<summary>Interval methods:",
+    "<summary>Evaluation:",
+    "## Run it",
+    "<summary>Every step,",
+    "<summary>Demo:",
+    "<summary>Repository map and tests",
+    "## Results in more detail",
+    "<summary>Headline results:",
     "### H1,",
     "### H2,",
     "### H3,",
     "### H4,",
-    "## Data",
-    "## Point model",
-    "## Interval methods",
-    "## Evaluation",
-    "## Robustness checks",
-    "## Limitations",
-    "## Reproduce",
-    "## Demo",
-    "## Repository map and tests",
+    "<summary>Robustness checks:",
+    "<summary>Limitations",
+    "<summary>Why it matters",
     "## Design decisions",
-    "## Attribution and license",
+    "## Data and license",
+    "## Author",
 )
 # Wording the decision log rules out (decisions 94 and 97) and claims the project never makes.
 FORBIDDEN = (
