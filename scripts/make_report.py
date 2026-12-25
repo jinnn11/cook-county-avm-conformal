@@ -2291,7 +2291,7 @@ def readme_top(t: Trace, h: dict[str, Any]) -> list[str]:
         "",
         f"When a home-value model gives a {nominal} price range, the sale price should land "
         f"inside it {nominal} of the time, for cheap homes as well as expensive ones. Using about "
-        f"{D('sample/rows', 'thousand')} Cook County (Chicago-area) home sales, I built a "
+        f"{D('sample/validated_algorithmic', 'thousand')} Cook County (Chicago-area) home sales, I built a "
         "LightGBM price model and added ranges with conformal prediction, a standard way to turn "
         f"any model's estimates into ranges that hold on average. {held} Assessors and lenders "
         "use models like this, and errors that fall hardest on cheaper homes are an old "
@@ -3591,7 +3591,7 @@ def readme_how(t: Trace, h: dict[str, Any], pm: dict[str, Any]) -> list[str]:
     return [
         "## How it works",
         "",
-        f"- **Data.** About {D('sample/rows', 'thousand')} home sales from "
+        f"- **Data.** About {D('sample/validated_algorithmic', 'thousand')} home sales from "
         f"{D('sample/by_sale_year/#keys', 'first')} to {D('sample/by_sale_year/#keys', 'last')}, "
         "from the training data the Cook County Assessor's Office publishes for its own model. "
         "The file is read column by column, so names and addresses are never downloaded, and no "
